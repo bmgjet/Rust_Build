@@ -1341,7 +1341,7 @@ public partial class Main
             {
                 Path = path,
                 Go = go,
-                Offset = xf.Origin,
+                Offset = xf.Origin, Basis = xf.Basis,
                 Yaw = Mathf.RadToDeg(Mathf.Atan2(xf.Basis.Z.X, xf.Basis.X.X)),
                 Scale = new Vector3(xf.Basis.X.Length(), xf.Basis.Y.Length(), xf.Basis.Z.Length()),
             });
@@ -1379,7 +1379,7 @@ public partial class Main
             var node = PlacePrefab(m.Go, m.Path, PasteAnchor(hit) + m.Offset, m.Yaw);
             if (node != null && CountMeshes(node) == 0) AddPrefabGizmo(node, m.Path);   // vol25: mesh-less prefabs paste too
             if (node == null || CountMeshes(node) == 0) { node?.QueueFree(); continue; }
-            node.Scale = m.Scale;
+            node.Transform = new Transform3D(m.Basis, PasteAnchor(hit) + m.Offset);   // pitch, roll and mirroring too
             world.AddChild(node);
             var ins = new Inst { Node = node, Id = 0, MapIndex = -1, IsNew = true, NewPath = m.Path, Modified = true };
             instances.Add(ins);
@@ -1588,7 +1588,7 @@ public partial class Main
         apply.Pressed += () =>
         {
             float F(LineEdit e, float d) => float.TryParse(e.Text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : d;
-            ApplyBulkTransform(new Vector3(F(_bulkDX, 0), F(_bulkDY, 0), F(_bulkDZ, 0)), F(_bulkYaw, 0), F(_bulkScale, 1));
+            ApplyBulkTransform(new Vector3(F(_bulkDX, 0), F(_bulkDY, 0), -F(_bulkDZ, 0)), -F(_bulkYaw, 0), F(_bulkScale, 1));
         };
         hb.AddChild(apply);
         var close = new Button { Text = "Close" }; close.Pressed += () => _bulkPanel.Visible = false; hb.AddChild(close);

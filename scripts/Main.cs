@@ -686,7 +686,7 @@ public partial class Main : Node3D
     Vector3 _clipScale = Vector3.One;
     // Multi-selection group clipboard (copies a whole selection and pastes the group with
     // relative offsets preserved). Offsets are relative to the group centroid, in world axes.
-    class ClipMember { public string Path; public GameObject Go; public Vector3 Offset; public float Yaw; public Vector3 Scale; }
+    class ClipMember { public string Path; public GameObject Go; public Vector3 Offset; public float Yaw; public Vector3 Scale; public Basis Basis; }
     readonly List<ClipMember> _clipGroup = new();
 
     // Prefab scatter brush : stamps N copies of the browser-armed prefab
