@@ -768,6 +768,8 @@ public partial class Main : Node3D
     float SampleTerrain(float x, float z)
     {
         if (_terrH == null) return 0f;
+        // the ground as the game has it; _terrH (the drawn mesh) holds only every 4th height, up to 1.5 m off on slopes
+        if (_heightRaw != null && _heightRes >= 2 && _heightRaw.Length == _heightRes * _heightRes) return HeightBilinear(x, z);
         int gj = (int)((x + _terrHalf) / _terrScale + 0.5f);
         int gi = (int)((z + _terrHalf) / _terrScale + 0.5f);
         if (gi < 0) gi = 0; if (gi >= _terrSamples) gi = _terrSamples - 1;
