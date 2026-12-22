@@ -56,7 +56,7 @@ public partial class Main
         var ap = new Button { Text = "Apply to Selected", FocusMode = Control.FocusModeEnum.None, TooltipText = "Give the selected sprays this spray" };
         ap.Pressed += () => { int n = SprApplySelected(); SprMsg(n > 0 ? $"{n} spray(s) changed" : "Select sprays first"); };
         bb.AddChild(ap);
-        var ed = new Button { Text = "Skin Editor…", FocusMode = Control.FocusModeEnum.None, TooltipText = "Make your own spray from a picture" };
+        var ed = new Button { Text = "Skin Creator…", FocusMode = Control.FocusModeEnum.None, TooltipText = "Make your own spray from a picture" };
         ed.Pressed += () => { if (_skWin == null || !_skWin.Visible) ToggleSkinEditor(); };
         bb.AddChild(ed);
         vb.AddChild(bb);

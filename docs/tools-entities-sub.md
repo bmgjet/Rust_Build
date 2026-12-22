@@ -16,7 +16,7 @@ NPC spawners, vehicle spawns, IO (electricity and industrial), the vending / loo
 - [Mission Creator](#te-missions)
 - [Dig loot areas](#te-dig)
 - [Spray decals](#te-sprays)
-- [Skin Editor](#tools-skineditor)
+- [Skin Creator](#tools-skineditor)
 - [Tattoo Editor](#tools-tattoo)
 - [Boombox stations](#te-boombox)
 - [Loot and vending profiles](#te-vending)
@@ -361,7 +361,7 @@ Paint areas on the map and give each one its own loot table: when a player digs 
 
 <b>Tools</b> ▸ <b>Entities</b> ▸ <b>Spray Decals…</b>
 
-Spray the game's spray can decals on walls, rocks, roads and the ground: the game's own sprays, your own pictures from the <a href="tools-entities-sub.md#tools-skineditor">Skin Editor</a>, or any spray from the Steam Workshop by its ID. Each spray is the game's spray entity in the map with its skin, so players see it on your server.
+Spray the game's spray can decals on walls, rocks, roads and the ground: the game's own sprays, your own pictures from the <a href="tools-entities-sub.md#tools-skineditor">Skin Creator</a>, or any spray from the Steam Workshop by its ID. Each spray is the game's spray entity in the map with its skin, so players see it on your server.
 
 1. Open <b>Tools ▸ Entities ▸ Spray Decals…</b>.
 2. Click a spray in the list (the game's sprays first, then your own pictures), or paste any Steam Workshop spray's ID or link into <b>Skin ID</b>: the Workshop icon and name show next to it, and the spray shows its real picture at full size.
@@ -377,7 +377,7 @@ Spray the game's spray can decals on walls, rocks, roads and the ground: the gam
 
 > **Tip:** In co-op everybody sees the sprays and your pictures straight away.
 
-> **Tip:** A picture without a Workshop ID shows only in Rust Build; in the game such a spray shows the game's default spray. Publish it from the Skin Editor first.
+> **Tip:** A picture without a Workshop ID shows only in Rust Build; in the game such a spray shows the game's default spray. Publish it from the Skin Creator first.
 
 > **Note:** The game washes sprays off in the rain and lets them fade after a few hours. With the <a href="tools-entities-sub.md#te-plugin">RustBuildHelper plugin</a> on your server the map's sprays stay and keep their size.
 
@@ -391,13 +391,13 @@ Spray the game's spray can decals on walls, rocks, roads and the ground: the gam
 
 <a name="tools-skineditor"></a>
 
-## Skin Editor: your own sprays, wallpapers and icons
+## Skin Creator: your own sprays, wallpapers and icons
 
-<b>Tools</b> ▸ <b>Skin Editor (sprays, wallpapers, icons)…</b>
+<b>Tools</b> ▸ <b>Skin Creator (sprays, wallpapers, icons)…</b>
 
 Make your own spray, wallpaper or item icon from a picture, see how it looks in the game, keep it in the map and, on Windows, publish it to the Steam Workshop so the game shows it on your server.
 
-1. Open <b>Tools ▸ Skin Editor</b> and click <b>New from Picture…</b>: a PNG, JPG, WebP, BMP or GIF (its first frame).
+1. Open <b>Tools ▸ Skin Creator</b> and click <b>New from Picture…</b>: a PNG, JPG, WebP, BMP or GIF (its first frame).
 2. Choose what it is in <b>Use as</b>: <i>Spray decal</i> (512 × 512), <i>Wallpaper</i> for walls, floors or ceilings (1024 × 1024) or <i>Item icon</i> (512 × 512).
 3. Frame it on the canvas: drag to move, mouse wheel or <b>Zoom</b> to scale, <b>Rotate</b>, <b>Mirror</b>, and <b>Fill</b> (crop to the square) or <b>Fit</b> (whole picture with see-through borders). <b>In the game</b> shows it as a spray on a wall, as wallpaper on a wall, floor or ceiling, or in an inventory slot. Click <b>Apply Changes</b> to keep it.
 4. Give it a <b>Name</b>. Pictures are saved in the map file (one undo step per change); <b>Save PNG…</b> saves a copy.
@@ -418,9 +418,9 @@ Make your own spray, wallpaper or item icon from a picture, see how it looks in 
 
 > **Note:** Publishing works in the Windows (x64) version of Rust Build with Steam running and signed in. On Windows ARM64, Linux and Android you can still make the pictures, keep them in the map and enter a Workshop ID.
 
-<img src="../help/img/skin_editor.webp" alt="The Skin Editor: a picture framed as a spray and how it looks on a wall">
+<img src="../help/img/skin_editor.webp" alt="The Skin Creator: a picture framed as a spray and how it looks on a wall">
 
-<sub>The Skin Editor: a picture framed as a spray and how it looks on a wall</sub>
+<sub>The Skin Creator: a picture framed as a spray and how it looks on a wall</sub>
 
 <a name="tools-tattoo"></a>
 

@@ -5053,7 +5053,7 @@
        "id": "te-sprays",
        "t": "Spray decals",
        "short": "Spray decals",
-       "what": "Spray the game's spray can decals on walls, rocks, roads and the ground: the game's own sprays, your own pictures from the [url=#tools-skineditor]Skin Editor[/url], or any spray from the Steam Workshop by its ID. Each spray is the game's spray entity in the map with its skin, so players see it on your server.",
+       "what": "Spray the game's spray can decals on walls, rocks, roads and the ground: the game's own sprays, your own pictures from the [url=#tools-skineditor]Skin Creator[/url], or any spray from the Steam Workshop by its ID. Each spray is the game's spray entity in the map with its skin, so players see it on your server.",
        "path": [
         "Tools",
         "Entities",
@@ -5071,7 +5071,7 @@
         "Workshop sprays show the picture the game draws: when Rust has already downloaded the spray it is the game's own texture, otherwise the item's full-size Workshop picture. Pictures are kept on your PC, so they also show offline. While a picture loads the spray shows [i]LOADING[/i]; offline (or for an ID that is not a Rust Workshop item) it shows [i]NO IMAGE[/i] with the ID, and the spray still keeps its skin ID in the map.",
         "Every skin ID field has ☆ and ▾ next to it: ☆ saves the ID in your [b]Saved[/b] list (with a name if you like), ▾ opens your [b]Saved[/b] IDs and the [b]Recent[/b] ones (the last 12 you used), each with its Workshop picture and name; click one to use it. The lists are the same in every window and for every map: sprays, wallpapers and item skins are kept apart, and item skins can show only the ones made for that item.",
         "In co-op everybody sees the sprays and your pictures straight away.",
-        "A picture without a Workshop ID shows only in Rust Build; in the game such a spray shows the game's default spray. Publish it from the Skin Editor first."
+        "A picture without a Workshop ID shows only in Rust Build; in the game such a spray shows the game's default spray. Publish it from the Skin Creator first."
        ],
        "warn": [
         "The game washes sprays off in the rain and lets them fade after a few hours. With the [url=#te-plugin]RustBuildHelper plugin[/url] on your server the map's sprays stay and keep their size."
@@ -5089,15 +5089,15 @@
       },
       {
        "id": "tools-skineditor",
-       "t": "Skin Editor: your own sprays, wallpapers and icons",
-       "short": "Skin Editor",
+       "t": "Skin Creator: your own sprays, wallpapers and icons",
+       "short": "Skin Creator",
        "what": "Make your own spray, wallpaper or item icon from a picture, see how it looks in the game, keep it in the map and, on Windows, publish it to the Steam Workshop so the game shows it on your server.",
        "path": [
         "Tools",
-        "Skin Editor (sprays, wallpapers, icons)…"
+        "Skin Creator (sprays, wallpapers, icons)…"
        ],
        "steps": [
-        "Open [b]Tools ▸ Skin Editor[/b] and click [b]New from Picture…[/b]: a PNG, JPG, WebP, BMP or GIF (its first frame).",
+        "Open [b]Tools ▸ Skin Creator[/b] and click [b]New from Picture…[/b]: a PNG, JPG, WebP, BMP or GIF (its first frame).",
         "Choose what it is in [b]Use as[/b]: [i]Spray decal[/i] (512 × 512), [i]Wallpaper[/i] for walls, floors or ceilings (1024 × 1024) or [i]Item icon[/i] (512 × 512).",
         "Frame it on the canvas: drag to move, mouse wheel or [b]Zoom[/b] to scale, [b]Rotate[/b], [b]Mirror[/b], and [b]Fill[/b] (crop to the square) or [b]Fit[/b] (whole picture with see-through borders). [b]In the game[/b] shows it as a spray on a wall, as wallpaper on a wall, floor or ceiling, or in an inventory slot. Click [b]Apply Changes[/b] to keep it.",
         "Give it a [b]Name[/b]. Pictures are saved in the map file (one undo step per change); [b]Save PNG…[/b] saves a copy.",
@@ -5129,7 +5129,7 @@
        "media": [
         {
          "p": "img/skin_editor.webp",
-         "cap": "The Skin Editor: a picture framed as a spray and how it looks on a wall"
+         "cap": "The Skin Creator: a picture framed as a spray and how it looks on a wall"
         }
        ]
       },

@@ -183,7 +183,7 @@ The same pages are built into the editor: press <kbd>Shift</kbd>+<kbd>F1</kbd>, 
 - [Mission Creator](tools-entities-sub.md#te-missions)
 - [Dig loot areas](tools-entities-sub.md#te-dig)
 - [Spray decals](tools-entities-sub.md#te-sprays)
-- [Skin Editor](tools-entities-sub.md#tools-skineditor)
+- [Skin Creator](tools-entities-sub.md#tools-skineditor)
 - [Tattoo Editor](tools-entities-sub.md#tools-tattoo)
 - [Boombox stations](tools-entities-sub.md#te-boombox)
 - [Loot and vending profiles](tools-entities-sub.md#te-vending)
