@@ -1,0 +1,463 @@
+embedded copy of the server spawn table (MonumentSpawns.cs)
+P	assets/bundled/prefabs/autospawn/monument/arctic_bases/arctic_research_base_a.prefab
+S	1	1	0	ScientistSpawnerPatrol (5)	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_patrol.prefab
+T	0	2.5	0.535	0	0	0	1
+S	1	1	0	ScientistSpawnerPatrol (4)	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_patrol.prefab
+T	10.997	2.5	-19.98	0	0	0	1
+S	1	1	0	ScientistSpawnerPatrol (3)	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_patrol.prefab
+T	-44.787	6.023	-34.847	0	0	0	1
+S	1	1	0	ScientistSpawnerPatrol (2)	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_patrol.prefab
+T	-10.574	4.512	13.293	0	0	0	1
+S	1	1	0	ScientistSpawnerPatrol (1)	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_patrol.prefab
+T	41.05	3.03	12.945	0	0	0	1
+S	1	1	0	ScientistSpawnerRoamTethered	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	11.15	0.95	-31.447	0	0	0	1
+S	1	1	0	ScientistSpawnerPatrolMainPath	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_patrol.prefab
+T	-23.57	0.29	-41.88	0	0	0	1
+S	1	3	0	ScientistSpawnerRoam	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roam.prefab
+T	48.12	0.282	-2.53	0	0	0	1
+T	18.046	0.153	7.56	0	0	0	1
+T	-22.83	0.153	-13.84	0	0	0	1
+S	0	5	0	BarrelSpawner	20|assets/bundled/prefabs/radtown/loot_barrel_1.prefab	20|assets/bundled/prefabs/radtown/loot_barrel_2.prefab
+T	-5.958	1.053	-39.6	0	0	0	1
+T	18.902	0.083	-20.02	0	0	0	1
+T	29.202	0.373	44.17	0	0	0	1
+T	-31.698	0.613	-7.8	0	0	0	1
+T	34.172	0.543	16.01	0	0	0	1
+T	-4.658	1.913	37.34	0	0	0	1
+T	-33.438	0.533	50.63	0	0	0	1
+T	-23.248	2.173	28.07	0	0	0	1
+T	47.982	0.003	-7.65	0	0	0	1
+S	0	14	0	Barrel Spawner	20|assets/bundled/prefabs/radtown/loot_barrel_1.prefab	30|assets/bundled/prefabs/radtown/loot_barrel_2.prefab
+T	-33.788	1.363	-5.76	0	0.17316	0	0.98489
+T	-32.928	1.373	-6.1	0	0.17316	0	0.98489
+T	48.702	0.013	-11.91	0	0.17316	0	0.98489
+T	49.272	0.003	-12.84	0	0.17316	0	0.98489
+T	48.312	0.013	4.62	0	0.17316	0	0.98489
+T	48.972	0.003	3.57	0	-0.46517	0	0.88522
+T	29.702	0.013	25.64	0	0.40958	0	0.91227
+T	11.582	1.161	49.299	0	0.40958	0	0.91227
+T	-18.968	0.003	51.3	0	0.40958	0	0.91227
+T	-17.528	0.003	51.85	0	0.40958	0	0.91227
+T	-50.318	0.363	-8.52	0	0.40958	0	0.91227
+T	-51.378	0.713	-7.4	0	0.40958	0	0.91227
+T	24.682	1.343	-34.1	0	0.40958	0	0.91227
+T	24.922	1.233	-32.75	0	0.40958	0	0.91227
+T	18.827	0.25	24.385	0	0.40958	0	0.91227
+T	-43.318	6.003	-39.41	0	0.40958	0	0.91227
+T	-44.378	6.003	-38.73	0	0.40958	0	0.91227
+T	-47.378	6.003	-36.3	0	0.40958	0	0.91227
+T	-14.724	0.839	-24.265	0	0.40958	0	0.91227
+T	-13.492	0.839	-24.448	0	0.40958	0	0.91227
+T	-13.236	0.818	-26.049	0	0.40958	0	0.91227
+T	11.394	1.136	46.89	0	0.40958	0	0.91227
+T	10.23	1.21	47.636	0	0.40958	0	0.91227
+S	0	5	0	Oil Barrel Spawner	10|assets/bundled/prefabs/radtown/loot_barrel_1.prefab	10|assets/bundled/prefabs/radtown/loot_barrel_2.prefab	150|assets/bundled/prefabs/radtown/oil_barrel.prefab
+T	31.542	3.003	-25.435	0	0	0	1
+T	-41.938	1.513	28.98	0	0	0	1
+T	10.822	0.875	-33.74	0	0	0	1
+T	2.342	0.873	-29.02	0	0	0	1
+T	24.052	1.423	-13.045	0	0	0	1
+S	0	5	0	Low Crate Spawner	40|assets/bundled/prefabs/radtown/underwater_labs/tech_parts_2.prefab	40|assets/bundled/prefabs/radtown/underwater_labs/crate_ammunition.prefab
+T	5.049	3.525	-0.463	0	0.18028	0	0.98362
+T	-20.232	5.361	14.466	0	0.99998	0	0.00677
+T	-20.578	5.55	21.262	0	0.69432	0	0.71967
+T	40.451	4.049	37.607	0	0.57652	0	0.81708
+T	9.307	3.841	-16.274	0	0.98167	0	-0.19061
+T	10.68	1.425	25.551	0	-0.25376	0	0.96727
+T	21.464	2.875	-7.191	0	-0.78191	0	0.62339
+T	-50.164	3.025	-4.713	0	0.97305	0	-0.23059
+S	0	4	0	Food Spawner	40|assets/bundled/prefabs/radtown/underwater_labs/crate_food_1.prefab
+T	39.813	4.055	31.331	0	0.18028	0	0.98362
+T	40.452	4.284	29.185	0	0.99998	0	0.00677
+T	41.61	4.378	37.429	0	0.69432	0	0.71967
+T	-39.512	5.575	17.56	0	0.01983	0	0.9998
+T	2.081	4.214	-5.669	0	0.57652	0	0.81708
+T	11.908	3.841	-13.723	0	0.57652	0	0.81708
+T	11.884	4.678	26.663	0	0.84821	0	0.52966
+S	0	6	0	Crate Spawner	40|assets/bundled/prefabs/radtown/underwater_labs/crate_normal.prefab	40|assets/bundled/prefabs/radtown/underwater_labs/crate_normal_2.prefab
+T	3.824	2.775	-17.079	0	0.18028	0	0.98362
+T	-12.43	0.674	-9.453	0	0.99998	0	0.00677
+T	-17.769	4.76	20.733	0	0.69432	0	0.71967
+T	43.019	3.275	32.684	0	0.57652	0	0.81708
+T	-48.025	6.275	-29.429	0	0.98167	0	-0.19061
+T	-31.701	4.794	17.238	0	0.98167	0	-0.19061
+T	36.11	2.875	-5.224	0	0.99973	0	-0.02322
+T	12.47	3.25	19.727	0	0.92754	0	-0.37373
+T	10.902	3.25	21.236	0	0.92754	0	-0.37373
+T	21.158	1.423	-10.301	0	0.99994	0	-0.01121
+T	8.979	1.056	46.413	0	0.98867	0	-0.15008
+T	-35.584	3.275	34.545	0	0.99979	0	-0.02036
+T	10.582	5.503	-15.73	0	0.99979	0	-0.02036
+S	0	4	0	Fuel	40|assets/bundled/prefabs/radtown/underwater_labs/crate_fuel.prefab
+T	36.112	1.505	-0.921	0	0.18028	0	0.98362
+T	39.537	3.025	15.995	0	0.99998	0	0.00677
+T	35.369	3.275	31.452	0	0.69432	0	0.71967
+T	18.558	0.873	-28.135	0	0.98339	0	0.18151
+T	-15.263	3.025	-39.178	0	0.72691	0	0.68673
+T	-31.885	4.189	37.783	0	0.98167	0	-0.19061
+T	-23.177	5.84	19.004	0	-0.71381	0	0.70034
+T	14.204	0.25	22.603	0	0.1531	0	0.98821
+S	0	100	0	SpawnGroupSnowmobile	1|assets/content/vehicles/snowmobiles/snowmobile.prefab
+T	39.12	1.505	-6.453	0	1	0	-0
+S	0	1	0	card_spawner_red	1|assets/prefabs/tools/keycard/keycard_red_pickup.entity.prefab
+T	21.514	2.615	-13.693	0	0.59387	0	0.80456
+S	0	1	0	basic_fragment_spawner	1|assets/prefabs/resource/blueprint fragment/basicblueprintfragment_pickup.entity.prefab
+T	21.527	2.615	-14.997	0	0.59387	0	0.80456
+S	0	1	0	Crate Spawner Tier2	1|assets/bundled/prefabs/radtown/crate_normal_2.prefab	1|assets/bundled/prefabs/radtown/crate_normal.prefab
+T	21.308	2.992	-1.93	0	-0.70711	0	0.70711
+S	0	3	0	Crate Spawner Tier2 (1)	1|assets/bundled/prefabs/radtown/crate_normal_2.prefab	1|assets/bundled/prefabs/radtown/crate_normal.prefab
+T	26.749	1.425	-1.878	0	-0.70711	0	0.70711
+T	21.188	2.95	-11.937	0	-0.70711	0	0.70711
+T	26.224	1.425	-5.777	0	-0.70711	0	0.70711
+P	assets/bundled/prefabs/autospawn/monument/medium/nuclear_missile_silo.prefab
+S	1	4	0	ScientistSpawner (1)	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roam_nvg_variant.prefab
+T	51.713	11.544	3.32	0	0	0	1
+T	64.859	17.567	16.704	0	0	0	1
+T	56.052	20.639	2.65	0	0	0	1
+T	1.663	11.384	3.99	0	0	0	1
+S	1	5	0	ScientistSpawner_L2Main	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roam_nvg_variant.prefab
+T	42.077	20.628	-2.906	0	0	0	1
+T	47.62	20.628	1.39	0	0	0	1
+T	40.834	20.628	5.458	0	0	0	1
+T	51.86	20.628	-0.2	0	0	0	1
+T	54.177	20.628	2.794	0	0	0	1
+T	72.059	17.513	11.74	0	0	0	1
+T	66.29	17.513	23.08	0	0	0	1
+T	78.14	17.513	20.39	0	0	0	1
+S	1	4	0	ScientistSpawner_Bunker	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roam_nvg_variant.prefab
+T	28.26	11.512	4.49	0	0	0	1
+T	30.73	11.512	0.9	0	0	0	1
+T	43.9	11.512	7.01	0	0	0	1
+T	53.02	11.512	1.67	0	0	0	1
+T	42.86	11.512	-0.12	0	0	0	1
+S	1	3	0	ScientistSpawner (2)	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roam_nvg_variant.prefab
+T	36.079	40.014	26.797	0	0	0	1
+T	53.492	32.651	1.447	0	0	0	1
+T	61.78	32.651	9.15	0	0	0	1
+S	1	1	0	ScientistSpawner (3)	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roam_nvg_variant.prefab
+T	-20.509	20.508	-0.177	0	0	0	1
+T	-23.19	20.508	4.07	0	-0.83797	0	0.54571
+S	1	3	0	ScientistSpawner (4)	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roam_nvg_variant.prefab
+T	-21.473	35.521	0.64	0	0	0	1
+T	-21.473	29.577	4.28	0	0	0	1
+T	-18.731	32.526	-13.534	0	0	0	1
+S	1	3	0	ScientistSpawner (5)	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roam_nvg_variant.prefab
+T	17.974	20.508	-0.177	0	0	0	1
+T	28.75	20.508	-1.02	0	0	0	1
+T	35.52	20.508	-0.96	0	0	0	1
+S	1	4	0	ScientistSpawner (6)	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roam.prefab
+T	14.1	46.38	16.06	0	0	0	1
+T	-10.4	46.38	-16.14	0	1	0	0
+T	-15.1	46.38	12.3	0	1	0	0
+T	14.49	46.38	20.67	0	1	0	0
+S	0	4	0	Crate Spawner Powergrid Loot Room	50|assets/bundled/prefabs/radtown/crate_normal_2.prefab	50|assets/bundled/prefabs/radtown/crate_normal.prefab
+T	2.235	13.022	18.826	0	0.99997	0	-0.00757
+T	2.212	11.676	18.903	0	0.99998	0	0.0063
+T	2.221	11.676	17.679	0	0.99997	0	-0.00757
+T	-0.483	11.625	18.724	0	0.76908	0	0.63915
+S	0	10	0	Crate Spawner Above	20|assets/bundled/prefabs/radtown/crate_normal.prefab	80|assets/bundled/prefabs/radtown/crate_normal_2.prefab
+T	7.189	46.753	30.583	0	0	0	1
+T	-3.21	47.803	22.18	0	0	0	1
+T	-5.205	47.815	22.096	0	0.18234	0	0.98324
+T	-22.469	46.769	20.627	0	-0.70711	0	0.70711
+T	-21.356	46.769	16.135	0	0	0	1
+T	-22.95	46.513	-6.439	0	0	0	1
+T	-29.741	47.74	-14.4	0	1	0	0
+T	-32.619	46.38	-14.504	0	1	0	0
+T	-33.788	47.747	-14.504	0	1	0	0
+T	14.335	46.798	-28.548	0	0.7106	0	0.70359
+S	0	9	0	Crate Spawner Interior - First	80|assets/bundled/prefabs/radtown/crate_normal.prefab	20|assets/bundled/prefabs/radtown/crate_normal_2.prefab
+T	-26.334	35.474	6.149	0	-0.53988	0	0.84174
+T	-30.724	33.618	-13.038	0	0.81436	0	0.58036
+T	-22.751	32.5	-11.463	0	0.7062	0	0.70802
+T	-23.434	30.632	2.825	0	0.79872	0	0.6017
+T	-29.388	30.538	2.997	0	0.65403	0	0.75647
+T	-20.64	29.584	12.049	0	0.72083	0	0.69311
+T	-26.025	29.584	12.465	0	-0.03575	0	0.99936
+T	-35.54	29.584	4.473	0	-0.70931	0	0.7049
+T	-33.929	29.584	4.438	0	-0.70931	0	0.7049
+S	0	12	0	Crate Spawner Interior - Second	70|assets/bundled/prefabs/radtown/crate_normal.prefab	30|assets/bundled/prefabs/radtown/crate_normal_2.prefab
+T	-24.21	20.48	6.712	0	-0.02274	0	0.99974
+T	-23.392	20.812	-1.014	0	0.99991	0	0.01355
+T	-0.224	20.777	-5.069	0	0.99991	0	0.01355
+T	37.669	20.505	0.892	0	0.00817	0	0.99997
+T	38.7	21.829	0.876	0	0.00817	0	0.99997
+T	51.429	20.506	-7.601	0	-0.74367	0	0.66855
+T	47.342	20.506	9.551	0	-0.69405	0	0.71993
+T	70.377	18.789	9.859	0	-0.21887	0	0.97575
+T	63.762	17.45	24.613	0	-0.70711	0	0.70711
+T	65.97	17.45	24.856	0	-0.70711	0	0.70711
+T	77.96	17.45	22.204	0	0	0	1
+T	58.175	14.594	38.69	0	0	0	1
+S	0	1	0	basic_fragment_spawner	1|assets/prefabs/resource/blueprint fragment/advancedblueprintfragment_pickup.entity.prefab
+T	35.009	12.282	5.489	0	0	0	1
+S	0	4	0	elite_crate_spawner	40|assets/bundled/prefabs/radtown/crate_elite.prefab
+T	41.176	12.724	2.424	0	0.68499	0	0.72855
+T	27.8	11.5	8.072	0	0.09993	0	0.99499
+T	59.211	11.5	2.185	0	0.22895	0	0.97344
+T	59.697	11.5	4.001	0	-0.0308	0	0.99953
+S	0	3	0	diesel_barrel_spawner	150|assets/content/structures/excavator/prefabs/diesel_collectable.prefab
+T	42.2	12.756	2.72	0	0	0	1
+T	42.667	12.756	1.839	0	0	0	1
+T	40.058	12.756	2.784	0	0	0	1
+T	40.333	12.756	1.829	0	0	0	1
+P	assets/bundled/prefabs/autospawn/monument/military_bases/desert_military_base_a.prefab
+S	1	1	0	MLRSSpawner	1|assets/content/vehicles/mlrs/mlrs.entity.prefab
+T	23.18	0	-23.92	0	0.99122	0	0.13221
+S	1	3	1	DwellingSpawner_Desert_Double	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_a.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_b.prefab	20|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_c.prefab	80|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_d.prefab	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_e.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_f.prefab	80|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_g.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_h.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_i.prefab
+T	25.5	0.01	15.5	0	0.70711	0	0.70711
+T	-19.5	0.01	-7.01	0	0	0	1
+T	-4.63	0.01	-29.39	0	1	0	-0
+S	1	4	1	DwellingSpawner_Desert_Single	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_a.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_b.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_c.prefab	70|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_d.prefab	70|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_e.prefab	33|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_f.prefab	33|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_g.prefab	80|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_h.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_i.prefab	70|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_j.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_k.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_l.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_m.prefab	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_n.prefab	70|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_o.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_p.prefab	80|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_q.prefab	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_r.prefab	33|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_s.prefab
+T	-27	0.01	-29.5	0	1	0	0
+T	25.5	0.01	-7	0	0.70711	0	0.70711
+T	3	0.01	8	0	-0.70711	0	0.70711
+T	3	0.01	23	0	-0.70711	0	0.70711
+P	assets/bundled/prefabs/autospawn/monument/military_bases/desert_military_base_b.prefab
+S	1	1	0	MLRSSpawner	1|assets/content/vehicles/mlrs/mlrs.entity.prefab
+T	1.423	0.001	-11.678	0	-0.32149	0	0.94691
+S	1	3	1	DwellingSpawner_Desert_Double	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_a.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_b.prefab	20|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_c.prefab	80|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_d.prefab	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_e.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_f.prefab	80|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_g.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_h.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_i.prefab
+T	3	0	15	0	-0.70711	0	0.70711
+T	25.5	0	0.01	0	0.70711	0	0.70711
+T	-19.5	0	22.5	0	0	0	1
+S	1	4	1	DwellingSpawner_Desert_Single	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_a.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_b.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_c.prefab	70|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_d.prefab	70|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_e.prefab	33|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_f.prefab	33|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_g.prefab	80|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_h.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_i.prefab	70|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_j.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_k.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_l.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_m.prefab	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_n.prefab	70|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_o.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_p.prefab	80|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_q.prefab	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_r.prefab	33|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_s.prefab
+T	-27	0	-6	0	-0.70711	0	0.70711
+T	-23.25	0	-24.75	0	0.92388	0	-0.38268
+T	25.5	0	-30	0	1	0	0
+T	25.5	0	22.5	0	0.70711	0	0.70711
+P	assets/bundled/prefabs/autospawn/monument/military_bases/desert_military_base_c.prefab
+S	1	1	0	MLRSSpawner	1|assets/content/vehicles/mlrs/mlrs.entity.prefab
+T	7.74	0	-19.29	0	0.15606	0	0.98775
+S	1	4	1	DwellingSpawner_Desert_Double	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_a.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_b.prefab	20|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_c.prefab	80|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_d.prefab	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_e.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_f.prefab	80|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_g.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_h.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_i.prefab
+T	25.5	0	15	0	0.70711	0	0.70711
+T	25.5	0	-37.5	0	0.70711	0	0.70711
+T	-19.5	0	-29.93	0	1	0	0
+T	-19.5	0	-7.43	0	-0	0	1
+S	1	6	1	DwellingSpawner_Desert_Single	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_a.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_b.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_c.prefab	70|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_d.prefab	70|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_e.prefab	33|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_f.prefab	33|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_g.prefab	80|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_h.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_i.prefab	70|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_j.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_k.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_l.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_m.prefab	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_n.prefab	70|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_o.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_p.prefab	80|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_q.prefab	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_r.prefab	33|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_s.prefab
+T	25.5	0	-7.5	0	0.70711	0	0.70711
+T	25.5	0	-60	0	0.70711	0	0.70711
+T	3	0	-60	0	-0.70711	0	0.70711
+T	3	0	-45.01	0	-0.70711	0	0.70711
+T	3	0	7.5	0	-0.70711	0	0.70711
+T	3	0	22.49	0	-0.70711	0	0.70711
+P	assets/bundled/prefabs/autospawn/monument/military_bases/desert_military_base_d.prefab
+S	1	1	0	MLRSSpawner	1|assets/content/vehicles/mlrs/mlrs.entity.prefab
+T	6.973	0.001	-2.438	0	0.95597	0	0.29345
+S	1	3	1	DwellingSpawner_Desert_Double	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_a.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_b.prefab	20|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_c.prefab	80|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_d.prefab	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_e.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_f.prefab	80|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_g.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_h.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_i.prefab
+T	30.125	0.02	4.75	0	1	0	0
+T	15.01	0.02	27.25	0	-0	0	1
+T	-22.5	0.02	-25.25	0	1	0	0
+S	1	6	1	DwellingSpawner_Desert_Single	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_a.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_b.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_c.prefab	70|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_d.prefab	70|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_e.prefab	33|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_f.prefab	33|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_g.prefab	80|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_h.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_i.prefab	70|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_j.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_k.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_l.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_m.prefab	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_n.prefab	70|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_o.prefab	100|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_p.prefab	80|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_q.prefab	50|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_r.prefab	33|assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_s.prefab
+T	37.5	0.02	27.25	0	0	0	1
+T	-11.23	0.02	23.51	0	-0.38268	0	0.92388
+T	3.7	0.02	-21.31	0	0.92388	0	0.38268
+T	-30	0.02	-2.76	0	0	0	1
+T	-45	0.02	-2.76	0	0	0	1
+T	-45	0.02	-25.26	0	1	0	0
+P	assets/bundled/prefabs/autospawn/monument/underwater_lab/underwater_lab_a.prefab
+S	1	1	0	DwellingSpawner_300_Corner	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_a.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_b.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_c.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_d.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_e.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_f.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_g.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_h.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_i.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_j.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_k.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_l.prefab
+T	3	6.75	4.5	0	1	0	-0
+S	1	1	0	DwellingSpawner_300_Edge_DEEP	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_a.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_b.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_c.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_d.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_e.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_f.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_g.prefab
+T	-3	6.75	0	0	0	0	1
+S	0	1	0	spawner_fuel	100|assets/bundled/prefabs/radtown/underwater_labs/crate_fuel.prefab
+T	4.85	7.051	-0.405	0	0.70709	0	0.70712
+T	4.866	8.353	-0.134	0	0.70709	0	0.70712
+S	0	2	0	spawner_oil_barrel	150|assets/bundled/prefabs/radtown/oil_barrel.prefab
+T	-3.179	6.76	-1.517	0	0	0	1
+T	2.246	6.577	-3.734	0	0	0	1
+T	4.862	6.737	-1.913	0	0	0	1
+S	0	1	0	spawner_normal_crates	50|assets/bundled/prefabs/radtown/underwater_labs/crate_normal.prefab	50|assets/bundled/prefabs/radtown/underwater_labs/crate_normal_2.prefab
+T	2.099	7.752	-4.749	-0	0.03162	0	0.9995
+P	assets/bundled/prefabs/autospawn/monument/underwater_lab/underwater_lab_c.prefab
+S	1	1	0	DwellingSpawner_300_Corner	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_a.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_b.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_c.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_d.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_e.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_f.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_g.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_h.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_i.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_j.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_k.prefab	1|assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_l.prefab
+T	3	6.75	4.5	0	1	0	0
+T	-3	6.75	4.5	0	0.70711	0	0.70711
+S	0	1	0	spawner_fuel	100|assets/bundled/prefabs/radtown/underwater_labs/crate_fuel.prefab
+T	2.657	6.876	-5.544	0	0.23272	0	0.97254
+T	-3.561	6.75	2.149	0	0.71192	0	0.70226
+S	0	2	0	spawner_oil_barrel	150|assets/bundled/prefabs/radtown/oil_barrel.prefab
+T	-3.218	6.76	-0.786	0	0	0	1
+T	3.196	6.753	-3.867	0	0	0	1
+T	-0.228	6.737	5.017	0	0	0	1
+S	0	1	0	spawner_normal_crates	50|assets/bundled/prefabs/radtown/underwater_labs/crate_normal.prefab	50|assets/bundled/prefabs/radtown/underwater_labs/crate_normal_2.prefab
+T	3.222	6.75	-2.473	-0	0.73046	-0	0.68296
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_a.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	5.72	0	-5.18	0	0	0	1
+S	0	1	0	spawner_fuel	100|assets/bundled/prefabs/radtown/underwater_labs/crate_fuel.prefab
+T	11.016	0.767	-2.114	0	0.70711	0	0.70711
+S	0	2	0	spawner_oil_barrel	150|assets/bundled/prefabs/radtown/oil_barrel.prefab
+T	11.559	0.126	3.334	0	0	0	1
+T	4.189	0	-3.849	0	0	0	1
+T	-4.461	0	6.029	0	0	0	1
+S	0	1	0	spawner_crate_normal_old_style	40|assets/bundled/prefabs/radtown/crate_normal.prefab	60|assets/bundled/prefabs/radtown/crate_normal_2.prefab
+T	12.56	0	1.57	0	-0.70711	0	0.70711
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_b.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	14.03	0	-2.91	0	0	0	1
+S	0	1	0	spawner_crate_normal_old_style	40|assets/bundled/prefabs/radtown/crate_normal.prefab	60|assets/bundled/prefabs/radtown/crate_normal_2.prefab
+T	11.92	0	-4.28	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_c.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	-7.6	0	-2.41	0	0	0	1
+S	0	2	0	spawner_crate_normal_old_style	40|assets/bundled/prefabs/radtown/crate_normal.prefab	60|assets/bundled/prefabs/radtown/crate_normal_2.prefab
+T	-4.51	0.126	4.85	0	0	0	1
+T	-6.37	0.126	-3.955	0	-0.15715	0	0.98758
+S	0	1	0	spawner_tools_crate	100|assets/bundled/prefabs/radtown/underwater_labs/crate_tools.prefab
+T	-4.343	0.126	-5.699	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_d.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	-9.81	0	-4.51	0	0	0	1
+S	0	1	0	spawner_crate_normal_old_style	40|assets/bundled/prefabs/radtown/crate_normal.prefab	60|assets/bundled/prefabs/radtown/crate_normal_2.prefab
+T	4.07	5.799	-0.214	0	0	0	1
+T	-8.85	0	-2.385	0	0.70711	0	0.70711
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_e.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	-6.18	0	-4.89	0	0	0	1
+S	0	1	0	spawner_crate_normal_old_style	40|assets/bundled/prefabs/radtown/crate_normal.prefab	60|assets/bundled/prefabs/radtown/crate_normal_2.prefab
+T	-11.547	0.123	-3.321	0	0	0	1
+S	0	2	0	spawner_oil_barrel	150|assets/bundled/prefabs/radtown/oil_barrel.prefab
+T	4.275	0	-5.005	0	0	0	1
+T	1.318	0	5.83	0	0	0	1
+T	-11.666	0	2.862	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_f.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	10.79	0	4.4	0	0	0	1
+S	0	1	0	spawner_tools_crate	100|assets/bundled/prefabs/radtown/underwater_labs/crate_tools.prefab
+T	-0.755	0.632	-6.762	0	0.94555	0	0.32548
+S	0	2	0	spawner_crate_normal_old_style	40|assets/bundled/prefabs/radtown/crate_normal.prefab	60|assets/bundled/prefabs/radtown/crate_normal_2.prefab
+T	3.23	0.005	-0.778	0	0	0	1
+T	10.57	0.005	-3.741	0	0	0	1
+T	-8.504	0	6.01	0	-0.13053	0	0.99144
+S	0	1	0	spawner_food_crates	50|assets/bundled/prefabs/radtown/underwater_labs/crate_food_1.prefab	50|assets/bundled/prefabs/radtown/underwater_labs/crate_food_2.prefab
+T	1.453	0.75	7.127	0	0	0	1
+T	-7.695	0.75	2.996	0	-0.70711	0	0.70711
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_g.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	-10.441	0	-2.527	0	0	0	1
+S	0	2	0	spawner_crate_normal_old_style	40|assets/bundled/prefabs/radtown/crate_normal.prefab	60|assets/bundled/prefabs/radtown/crate_normal_2.prefab
+T	-12.383	0	3.394	0	0	0	1
+T	0.952	0	-0.755	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_h.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	-9.253	0.005	-2.432	0	0	0	1
+S	0	2	0	spawner_crate_normal_old_style	40|assets/bundled/prefabs/radtown/crate_normal.prefab	60|assets/bundled/prefabs/radtown/crate_normal_2.prefab
+T	1.417	0.296	-0.212	0	0	0	1
+T	10.477	0	-5.516	0	0	0	1
+T	-0.339	0	4.121	0	0.99144	0	-0.13053
+S	0	3	0	spawner_food_crates	50|assets/bundled/prefabs/radtown/underwater_labs/crate_food_1.prefab	50|assets/bundled/prefabs/radtown/underwater_labs/crate_food_2.prefab
+T	10.167	0.916	-0.699	0	0	0	1
+T	11.496	0.916	4.203	0	-0.70711	0	0.70711
+T	10.301	0.307	5.621	0	1	0	-0
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_i.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	4.23	0	4.39	0	0	0	1
+S	0	2	0	spawner_tech_parts_crate	33|assets/bundled/prefabs/radtown/underwater_labs/tech_parts_1.prefab	66|assets/bundled/prefabs/radtown/underwater_labs/tech_parts_2.prefab
+T	5.864	0.815	-4.749	0	0.89403	0	0.44802
+T	7.342	0.752	3.707	0	0.80606	0	0.59184
+T	-11.885	1.138	0.258	0	0.95671	0	-0.29104
+S	0	2	0	spawner_crate_normal_old_style	40|assets/bundled/prefabs/radtown/crate_normal.prefab	60|assets/bundled/prefabs/radtown/crate_normal_2.prefab
+T	-4.75	0	-1.65	0	0	0	1
+T	-3.848	0	5.939	0	0.92388	0	0.38268
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_a.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	6.91	0	6.67	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_b.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	3.624	0.125	0.999	0	0	0	1
+S	0	2	0	spawner_vehicle_parts_crate	100|assets/bundled/prefabs/radtown/underwater_labs/vehicle_parts.prefab
+T	-4.249	1.427	1.14	0	-0.5902	0	0.80726
+T	4.362	1.036	3.195	0	0.65576	0	0.75497
+S	0	1	0	spawner_fuel	100|assets/bundled/prefabs/radtown/underwater_labs/crate_fuel.prefab
+T	4.523	1.036	4.043	0	0.70711	0	0.70711
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_c.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	-2.077	0.125	1.644	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_d.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	3.957	0.024	-2.05	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_e.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	3.179	0.037	-3.278	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_g.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	0	0	9.28	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_i.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	-1.61	0.005	-8.47	0	0	0	1
+S	0	1	0	spawner_medical_crate	100|assets/bundled/prefabs/radtown/underwater_labs/crate_medical.prefab
+T	-2.71	0.434	0.228	0	0.79581	0	0.60555
+T	-6.415	1.095	5.15	0	0.67098	0	0.74148
+S	0	1	0	spawner_food_crates	50|assets/bundled/prefabs/radtown/underwater_labs/crate_food_1.prefab	50|assets/bundled/prefabs/radtown/underwater_labs/crate_food_2.prefab
+T	-6.426	1.095	4.487	0	0	0	1
+S	0	2	0	spawner_crate_normal_old_style	40|assets/bundled/prefabs/radtown/crate_normal.prefab	60|assets/bundled/prefabs/radtown/crate_normal_2.prefab
+T	5.592	0.063	1.514	0	0.77468	0	0.63235
+T	-5.014	0.754	-7.661	0	0.77468	0	0.63235
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_k.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	2.371	0	-6.525	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_l.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	2.434	0.005	5.188	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_m.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	3.024	0	-0.953	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_n.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	4.7	0	-1.46	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_o.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	0	0	0	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_p.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	-4.631	0	2.697	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_q.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	-4.366	0	2.579	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_r.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	-2.047	0	3.981	0	0	0	1
+P	assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_s.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/scientist/scientistnpc_roamtethered.prefab
+T	0.68	0	4.69	0	-0.38268	0	0.92388
+P	assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_a.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/underwaterdweller/npc_underwaterdweller.prefab
+T	-0.62	0	-0.809	0	0	0	1
+P	assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_b.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/underwaterdweller/npc_underwaterdweller.prefab
+T	-0.55	0	-0.602	0	0	0	1
+P	assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_c.prefab
+S	0	1	0	spawner_normal_crates	50|assets/bundled/prefabs/radtown/underwater_labs/crate_normal.prefab	50|assets/bundled/prefabs/radtown/underwater_labs/crate_normal_2.prefab
+T	-1.646	1.002	-0.679	0	0.64139	0	0.76721
+P	assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_e.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/underwaterdweller/npc_underwaterdweller.prefab
+T	-0.73	0	-0.568	0	0	0	1
+P	assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_f.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/underwaterdweller/npc_underwaterdweller.prefab
+T	-0.566	0	-0.59	0	0	0	1
+P	assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_h.prefab
+S	0	1	0	spawner_tech_parts_crate	33|assets/bundled/prefabs/radtown/underwater_labs/tech_parts_1.prefab	66|assets/bundled/prefabs/radtown/underwater_labs/tech_parts_2.prefab
+T	-0.574	1.09	-1.745	0	0.98957	0	-0.14408
+P	assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_i.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/underwaterdweller/npc_underwaterdweller.prefab
+T	-0.478	0.127	-1.337	0	0	0	1
+S	0	1	0	spawner_normal_crates	0|assets/bundled/prefabs/radtown/underwater_labs/crate_normal.prefab	100|assets/bundled/prefabs/radtown/underwater_labs/crate_normal_2.prefab
+T	-1.647	0.901	-1.057	0	0.51278	0	0.85852
+P	assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_k.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/underwaterdweller/npc_underwaterdweller.prefab
+T	-0.555	0.006	-0.582	0	0	0	1
+P	assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_a.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/underwaterdweller/npc_underwaterdweller.prefab
+T	-0.905	0	0.824	0	0	0	1
+P	assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_d.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/underwaterdweller/npc_underwaterdweller.prefab
+T	-0.553	0	0.51	0	0	0	1
+P	assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_f.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/underwaterdweller/npc_underwaterdweller.prefab
+T	-0.752	0	0.793	0	0	0	1
+S	0	1	0	spawner_normal_crates	50|assets/bundled/prefabs/radtown/underwater_labs/crate_normal.prefab	50|assets/bundled/prefabs/radtown/underwater_labs/crate_normal_2.prefab
+T	-1.838	0	0.572	-0	0.69933	0	0.71479
+P	assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_g.prefab
+S	0	1	0	NPCSpawner	1|assets/rust.ai/agents/npcplayer/humannpc/underwaterdweller/npc_underwaterdweller.prefab
+T	-0.687	0	-0.909	0	0	0	1

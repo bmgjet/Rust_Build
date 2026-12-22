@@ -1,0 +1,30 @@
+# build output and caches
+/.godot/
+/build/
+bin/
+obj/
+
+# build tools downloaded by build.bat
+/.tools/
+
+# Android signing key made by build.bat: keep a backup, never publish it
+/android_key/
+*.keystore
+*.jks
+
+# written by the editor when it runs from source
+/data/stringpool.txt.sig
+/data/stringpool.txt.guids
+
+# local files
+*.user
+*.suo
+.vs/
+.idea/
+.vscode/
+*.log
+*.tmp
+*.part
+Thumbs.db
+Desktop.ini
+.DS_Store

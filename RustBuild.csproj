@@ -1,0 +1,64 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <!-- Godot 4.8's GodotSharp packages target net10.0 only (desktop and Android) -->
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- C# 12 as before: C# 14 (the net10.0 default) changes `field` in members and picks ReadOnlySpan overloads for arrays -->
+    <LangVersion>12</LangVersion>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <RootNamespace>RustBuild</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The garbage collector on several cores: a heap per GC thread, collected in parallel,
+         with far larger young generations, so map loading (12 load threads allocating) pauses far less. -->
+    <ServerGarbageCollector>true</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <!-- libs\ holds separate projects, build\ the finished programs, .tools\ the downloaded build tools: none of them are
+         part of this project (Godot skips them through .gdignore) -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);libs/**;help/**;build/**;plugins/**;.tools/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="libs/**;help/**;build/**;plugins/**;.tools/**" />
+    <None Remove="libs/**;help/**;build/**;plugins/**;.tools/**" />
+    <EmbeddedResource Remove="libs/**;help/**;build/**;plugins/**;.tools/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Help > About > Third-party notices: carried inside the exe -->
+    <EmbeddedResource Include="THIRD_PARTY_NOTICES.txt" LogicalName="RustBuild.THIRD_PARTY_NOTICES.txt" />
+    <!-- Tools > Entities > Save Server Plugin: the Oxide plugin that applies RustBuild map data on a server (MapExtUi.cs) -->
+    <EmbeddedResource Include="plugins/RustBuildHelper.cs" LogicalName="RustBuild.RustBuildHelper.cs" />
+    <EmbeddedResource Include="plugins/README.md" LogicalName="RustBuild.RustBuildHelper.README.md" />
+    <ProjectReference Include="libs\RustBuildCore\RustBuildCore.csproj" />
+    <!-- Ferrite engine content readers (Rust's new-engine client: data\content\*.fpack + store\*.fblk) — FerriteAssets.cs -->
+    <ProjectReference Include="libs\FerriteContent\FerriteContent.csproj" />
+    <!-- Rust server .sav reader / writer (File > Server Save, SaveEdit*.cs) -->
+    <ProjectReference Include="libs\RustSave\RustSave.csproj" />
+    <!-- Rust's world generator (ported). Aliased: its game types live in the global namespace. -->
+    <ProjectReference Include="libs\RustWorldGen\RustWorldGen.csproj" Aliases="wg" />
+  </ItemGroup>
+  <!-- Help > How To works offline: help\ (help.json + pictures) is packed into one zip inside the exe (HowTo.cs) -->
+  <ItemGroup>
+    <HelpFile Include="help/help.json;help/img/*.webp;help/anim/*.webp" />
+  </ItemGroup>
+  <Target Name="HelpPack" Inputs="@(HelpFile)" Outputs="$(IntermediateOutputPath)help.zip">
+    <RemoveDir Directories="$(IntermediateOutputPath)help_pack" />
+    <Copy SourceFiles="@(HelpFile)" DestinationFiles="@(HelpFile->'$(IntermediateOutputPath)help_pack/%(RelativeDir)%(Filename)%(Extension)')" />
+    <ZipDirectory SourceDirectory="$(IntermediateOutputPath)help_pack/help" DestinationFile="$(IntermediateOutputPath)help.zip" Overwrite="true" />
+  </Target>
+  <Target Name="HelpEmbed" DependsOnTargets="HelpPack" BeforeTargets="BeforeBuild">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)help.zip" LogicalName="RustBuild.help.zip" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <!-- FSB5 Vorbis setup headers by CRC32 (FsbVorbis.cs; python-fsb5, MIT) -->
+    <EmbeddedResource Include="data/fsb_vorbis_setup.bin" LogicalName="fsb_vorbis_setup.bin" />
+  </ItemGroup>
+  <!-- Skin Editor > Publish to Steam Workshop (Skin37Steam.cs): Facepunch.Steamworks + steam_api64, Windows builds only; extracted and
+       loaded by reflection on Windows x64 when you publish (no reference: other platforms build and run without them) -->
+  <ItemGroup Condition=" '$(GodotTargetPlatform)' == '' Or '$(GodotTargetPlatform)' == 'windows' ">
+    <EmbeddedResource Include="libs/steamworks/Facepunch.Steamworks.Win64.dll" LogicalName="RustBuild.steam.Facepunch.Steamworks.Win64.dll" />
+    <EmbeddedResource Include="libs/steamworks/steam_api64.dll" LogicalName="RustBuild.steam.steam_api64.dll" />
+  </ItemGroup>
+</Project>

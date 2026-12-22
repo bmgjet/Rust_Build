@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>RustBuild.Save</AssemblyName>
+    <RootNamespace>RustBuild.Save</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="tools/**" />
+  </ItemGroup>
+</Project>

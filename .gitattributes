@@ -1,0 +1,40 @@
+# Files are stored exactly as they are: no line-ending conversion on commit or checkout, whatever core.autocrlf is set
+# to. The source has mixed endings on purpose (.bat / .ps1 / .csproj files are CRLF, most .cs files LF, some .cs files
+# mix both) and must not be renormalised.
+* -text
+
+# C# diffs show the method name in hunk headers
+*.cs diff=csharp
+
+# binary files: never diffed or merged as text
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.bin binary
+*.map binary
+*.sav binary
+*.dem binary
+*.apk binary
+*.aab binary
+*.zip binary
+*.tpz binary
+*.gz binary
+*.7z binary
+*.exe binary
+*.dll binary
+*.pdb binary
+*.so binary
+*.pck binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.mp4 binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.keystore binary
+*.jks binary
