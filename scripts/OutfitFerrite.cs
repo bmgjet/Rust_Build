@@ -26,6 +26,42 @@ public partial class Main
         return b == null ? null : _ferrite.Pin(b);
     }
 
+    // The item's icon (ItemDefinition.iconSprite): Ferrite installs have no Bundles\items folder with PNGs.
+    Dictionary<string, string> _ofFItemPaths; object _ofFItemPathsPool;
+    unsafe Image OfIconImageF(string shortname)
+    {
+        if (pool == null) return null;
+        if (_ofFItemPaths == null || _ofFItemPathsPool != pool)
+        {
+            _ofFItemPaths = new(StringComparer.OrdinalIgnoreCase); _ofFItemPathsPool = pool;
+            const string ext = ".item.prefab";
+            foreach (var p in pool.Paths)
+                if (p.EndsWith(ext, StringComparison.OrdinalIgnoreCase)) { int i = p.LastIndexOf('/') + 1; _ofFItemPaths.TryAdd(p.Substring(i, p.Length - i - ext.Length), p); }
+        }
+        if (!_ofFItemPaths.TryGetValue(shortname, out var path))   // the file is named otherwise: the catalog knows the short name
+        {
+            ItemCatalog();
+            if (_itemByShort == null || !_itemByShort.TryGetValue(shortname, out var def)) return null;
+            path = def.Path;
+        }
+        using var pin = OfFPin(path);
+        if (pin == null || !CookedAsset.TryOpen(pin.Pointer, pin.Length, out CookedAsset ca)) return null;
+        int root = OfFRootGo(ca);
+        if (root < 0) return null;
+        var si = FerriteSiView(); bool siOk = _ferriteSi != null && si.IsValid;
+        foreach (int co in ca.ComponentsOf(root))
+        {
+            if (FerriteClassAt(ca, co, si, siOk) != "ItemDefinition") continue;
+            var g = OfFGuid(ca.FieldsOf(co), "iconSprite"u8);
+            if (g.IsEmpty) return null;
+            var img = FerriteSmallImage(g, 64);
+            img?.FlipY();   // bottom-up rows
+            if (img != null && (img.GetWidth() != 40 || img.GetHeight() != 40)) img.Resize(40, 40, Image.Interpolation.Bilinear);
+            return img;
+        }
+        return null;
+    }
+
     // The MonoBehaviour of a ScriptableObject .asset (first one; the only object in practice).
     static int OfFMain(CookedAsset ca)
     {

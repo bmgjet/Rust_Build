@@ -355,8 +355,8 @@ public partial class Main
             if (pool == null || pool.Count == 0) return;
             _pidHistory = PrefabIdHistory.Load(PidHistoryFile);
             // only record a pool read from this client's bundles (a stringpool.txt fallback may be from another build)
-            string sigPath = GeneratedPoolPath + ".sig", sig = BundleSignature();
-            if (sig == "" || !System.IO.File.Exists(sigPath) || System.IO.File.ReadAllText(sigPath).Trim() != sig)
+            string sigPath = GeneratedPoolPath + ".sig", sig = System.IO.File.Exists(sigPath) ? BundleSignature() : "";   // (a Ferrite client has no such file)
+            if (sig == "" || System.IO.File.ReadAllText(sigPath).Trim() != sig)
             { GD.Print($"[pidhist] string pool not read from the client's bundles — history not updated ({_pidHistory.Count} ids)"); return; }
             _pidUpdate = _pidHistory.Update(CurrentPoolSnapshot(), System.DateTime.UtcNow, out bool changed);
             if (changed) _pidHistory.Save(PidHistoryFile);

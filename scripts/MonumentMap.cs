@@ -159,12 +159,12 @@ public partial class Main
                 }
             };
             _monLabelRoot.AddChild(b);
-            _monLabelPool.Add(b);
+            _monLabelPool.Add(b); _monLabelOf.Add(null);
         }
         return _monLabelPool[i];
     }
 
-    readonly List<Inst> _monLabelTargets = new();
+    readonly List<Inst> _monLabelTargets = new(), _monLabelOf = new();   // the monument of each label shown / each button was last made up for
     void MonLabelPressed(int idx)
     {
         if (idx < _monLabelTargets.Count) SelectAndFocus(_monLabelTargets[idx]);
@@ -199,6 +199,7 @@ public partial class Main
         }
         cand.Sort((a, b) => a.d.CompareTo(b.d));
         var placed = new List<Rect2>();
+        bool bar = _menuBar != null && _menuBar.Visible;
         bool interact = !_captured && !Input.IsMouseButtonPressed(MouseButton.Left) && !Input.IsMouseButtonPressed(MouseButton.Right);
         _monLabelTargets.Clear();
         int n = 0;
@@ -213,15 +214,20 @@ public partial class Main
             var sz = b.GetCombinedMinimumSize();
             var r = new Rect2(sp.X - sz.X * 0.5f, sp.Y - sz.Y, sz.X, sz.Y);
             bool clash = false;
+            if (bar && r.Position.Y < TopBarH) continue;   // not over the menu bar
             foreach (var q in placed) if (q.Grow(2f).Intersects(r)) { clash = true; break; }
             if (clash) continue;   // nearer labels win; far ones that overlap wait until there is room
             placed.Add(r);
             b.Position = r.Position; b.Size = sz;
             float fade = Mathf.Clamp((d - (en.Marker ? 25f : 60f)) / 40f, 0f, 1f);
             b.Modulate = new Color(1, 1, 1, fade);
-            b.AddThemeColorOverride("font_color", en.Marker ? new Color(0.55f, 0.8f, 1f) : new Color(0.96f, 0.94f, 0.86f));
-            b.AddThemeColorOverride("font_hover_color", Colors.White);
-            b.TooltipText = $"{MonEntryName(en.Ins)} — click to select and focus";
+            if (_monLabelOf[n] != en.Ins)   // (a theme colour set again makes the button work its style out again: only when it changes hands)
+            {
+                _monLabelOf[n] = en.Ins;
+                b.AddThemeColorOverride("font_color", en.Marker ? new Color(0.55f, 0.8f, 1f) : new Color(0.96f, 0.94f, 0.86f));
+                b.AddThemeColorOverride("font_hover_color", Colors.White);
+                b.TooltipText = $"{MonEntryName(en.Ins)} — click to select and focus";
+            }
             b.MouseFilter = interact ? Control.MouseFilterEnum.Stop : Control.MouseFilterEnum.Ignore;
             b.Visible = true;
             _monLabelTargets.Add(en.Ins);

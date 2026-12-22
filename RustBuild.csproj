@@ -9,10 +9,6 @@
     <Nullable>disable</Nullable>
     <RootNamespace>RustBuild</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <!-- The garbage collector on several cores: a heap per GC thread, collected in parallel,
-         with far larger young generations, so map loading (12 load threads allocating) pauses far less. -->
-    <ServerGarbageCollector>true</ServerGarbageCollector>
-    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
     <TieredPGO>true</TieredPGO>
     <!-- libs\ holds separate projects, build\ the finished programs, .tools\ the downloaded build tools: none of them are
          part of this project (Godot skips them through .gdignore) -->
@@ -61,4 +57,33 @@
     <EmbeddedResource Include="libs/steamworks/Facepunch.Steamworks.Win64.dll" LogicalName="RustBuild.steam.Facepunch.Steamworks.Win64.dll" />
     <EmbeddedResource Include="libs/steamworks/steam_api64.dll" LogicalName="RustBuild.steam.steam_api64.dll" />
   </ItemGroup>
+  <!-- Desktop builds: .NET parts nothing uses are left out (they were a third of the exe). Rust Build's own code, its libraries and
+       the .NET libraries reached by reflection (JSON, protobuf) stay whole. -->
+  <PropertyGroup Condition=" '$(Configuration)' == 'ExportRelease' And ('$(GodotTargetPlatform)' == 'windows' Or '$(GodotTargetPlatform)' == 'linuxbsd') ">
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <!-- Godot starts the C# side through this -->
+    <_EnableConsumingManagedCodeFromNativeHosting>true</_EnableConsumingManagedCodeFromNativeHosting>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <RustBuildTrim>true</RustBuildTrim>
+  </PropertyGroup>
+  <ItemGroup Condition=" '$(RustBuildTrim)' == 'true' ">
+    <TrimmerRootAssembly Include="System.Private.CoreLib;System.Collections;System.Collections.Concurrent;System.Linq;System.Text.Json" />
+    <!-- the biggest ones are not compiled ahead: 40 MB more for a one second faster start -->
+    <PublishReadyToRunExclude Include="RustBuild.dll;RustWorldGen.dll;GodotSharp.dll" />
+    <!-- what Facepunch.Steamworks (loaded at run time, so the trimmer never sees it) takes from .NET -->
+    <TrimmerRootDescriptor Include="libs/steamworks/trim_keep.xml" />
+  </ItemGroup>
+  <Target Name="TrimExtras" AfterTargets="ComputeResolvedFilesToPublishList" Condition=" '$(RustBuildTrim)' == 'true' ">
+    <ItemGroup>
+      <!-- debugger parts of the .NET runtime -->
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition=" $([System.String]::new('%(Filename)').StartsWith('mscordaccore')) Or '%(Filename)' == 'mscordbi' Or '%(Filename)' == 'libmscordbi' Or '%(Filename)' == 'libmscordaccore' Or $([System.String]::new('%(Filename)').StartsWith('Microsoft.DiaSymReader')) Or '%(Filename)' == 'createdump' " />
+      <!-- the old assembly names Facepunch.Steamworks refers to -->
+      <_OldName Include="@(RuntimePackAsset)" Condition=" '%(Filename)' == 'mscorlib' Or '%(Filename)' == 'System' Or '%(Filename)' == 'System.Core' " />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition=" '%(Filename)%(Extension)' == 'mscorlib.dll' Or '%(Filename)%(Extension)' == 'System.dll' Or '%(Filename)%(Extension)' == 'System.Core.dll' " />
+      <ResolvedFileToPublish Include="@(_OldName)" RelativePath="%(Filename)%(Extension)" />
+    </ItemGroup>
+  </Target>
 </Project>

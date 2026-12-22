@@ -668,9 +668,8 @@ public partial class Main
         _realTerrainTex = false; _realTerrainNrm = false; _realTerrainMask = false;
         if (_splat == null) return;
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        _layerAlbedo = new byte[8][]; _layerAlbedoSize = new int[8];
-        int ok = DecodeLayerSet(LayerTexNames, _layerAlbedo, _layerAlbedoSize);
-        GD.Print($"terrain tex: decoded {ok}/8 albedo layers in {sw.ElapsedMilliseconds} ms");
+        int ok = TerrLayersGet(out _layerAlbedo, out _layerAlbedoSize);   // TerrainLayerCache.cs: read once per client
+        GD.Print($"terrain tex: {ok}/8 albedo layers in {sw.ElapsedMilliseconds} ms");
         if (ok < 8) { _layerAlbedo = null; return; } // need all 8 for a clean bake
         if (UseSplatShader && BuildTerrainSplatMaterial())
         {
@@ -876,26 +875,8 @@ void fragment() {
         {
             var mat = new ShaderMaterial { Shader = new Godot.Shader { Code = TerrainSplatShader } };
             for (int j = 0; j < 8; j++) if (_layerAlbedoSize[j] < 2 || _layerAlbedo[j] == null) return false;
-            TerrainLayerHeights();   // (read once here: the workers below only use them)
-            // each layer with its height in alpha and its mip chain, made on worker threads; only the textures are made here
-            var lay = new (byte[] top, byte[] all)[8];
-            System.Threading.Tasks.Parallel.For(0, 8, j =>
-            {
-                int sz = _layerAlbedoSize[j];
-                byte[] d = _layerAlbedo[j];
-                if (d.Length > sz * sz * 4) d = d[..(sz * sz * 4)]; // DDS GetData() carries mip chain; CreateFromData wants mip0 only
-                var top = TerrainLayerWithHeight(j, d, sz);
-                lay[j] = (top, IsPo2(sz) ? MipChain(top, sz, 4) : null);
-            });
-            for (int j = 0; j < 8; j++)
-            {
-                int sz = _layerAlbedoSize[j];
-                var ld = lay[j].top;
-                var img = Image.CreateFromData(sz, sz, lay[j].all != null, Image.Format.Rgba8, lay[j].all ?? ld); // Rust layer albedo bytes are sRGB; source_color sampler converts to linear; a = height (TerrainOverlay.cs)
-                var lt = ImageTexture.CreateFromImage(img);
-                mat.SetShaderParameter("tex" + j, lt);
-                TexCheckNoteLayer(j, lt, ld, sz);   // TexCheck.cs: compared with what the graphics card holds after the load
-            }
+            var lt = TerrLayerTextures(_layerAlbedo, _layerAlbedoSize);   // TerrainLayerCache.cs
+            for (int j = 0; j < 8; j++) mat.SetShaderParameter("tex" + j, lt[j]);
             var til = new Godot.Collections.Array();
             foreach (float t in LayerTiling) til.Add(t);
             mat.SetShaderParameter("tiling", til);
@@ -905,9 +886,10 @@ void fragment() {
             // Per-layer normal maps (optional — albedo-only if any layer is missing).
             try
             {
-                var nrms = new Godot.Texture2D[8];
+                var nrms = _tlNrm ?? new Godot.Texture2D[8];
                 int okN = 0;
-                if (FerriteReady)
+                if (_tlNrm != null) okN = 8;   // TerrainLayerCache.cs
+                else if (FerriteReady)
                 {
                     // FerriteAssets.cs: FGTX layer normals (soil_nrm, …) under Terrain/TextureSource
                     nrms = BuildFerriteNormalTextures(LayerNrmNames);
@@ -922,6 +904,7 @@ void fragment() {
                 }
                 if (okN == 8)
                 {
+                    if (_layerAlbedo == _tlAlbedo) _tlNrm = nrms;
                     for (int j = 0; j < 8; j++) mat.SetShaderParameter("nrm" + j, nrms[j]);
                     mat.SetShaderParameter("use_normals", true);
                 }

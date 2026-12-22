@@ -141,7 +141,7 @@ public partial class Main
     }
 
     // ---------------------------------------------------------------- item catalog (ItemDefinition on *.item.prefab roots)
-    public sealed class ItemDef { public string Short, Name; public int Cat, Id; }
+    public sealed class ItemDef { public string Short, Name, Path; public int Cat, Id; }
     List<ItemDef> _items; Dictionary<string, ItemDef> _itemByShort;
 
     static string PhraseText(object o)
@@ -176,7 +176,7 @@ public partial class Main
                         if (!dumped && t["displayName"] is System.Collections.IDictionary dd) { dumped = true; GD.Print("[items] displayName fields: " + string.Join(",", dd.Keys.Cast<object>())); }
                         string nm = PhraseText(t["displayName"]);
                         int cat = 0, iid = 0; try { cat = System.Convert.ToInt32(t["category"]); } catch { } try { iid = System.Convert.ToInt32(t["itemid"]); } catch { }
-                        list.Add(new ItemDef { Short = sn, Name = string.IsNullOrEmpty(nm) ? sn : nm, Cat = cat, Id = iid });
+                        list.Add(new ItemDef { Path = p, Short = sn, Name = string.IsNullOrEmpty(nm) ? sn : nm, Cat = cat, Id = iid });
                         break;
                     }
                 }

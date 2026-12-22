@@ -172,6 +172,8 @@ public partial class Main
                 break;   // prefabs build from their first root (the engine's BuildPlan does the same)
             }
             if (root == null) return null;
+            // some prefabs (harbours, …) keep the place they were edited at; the game spawns a prefab from its origin
+            root.LocalPosition = new float[3]; root.LocalRotation = new float[] { 0f, 0f, 0f, 1f };
             foreach (var (node, comps) in ctx.Pending)
                 foreach (int co in comps)
                     node.Components.Add(ConvertComponent(ca, ctx, co));
@@ -494,17 +496,30 @@ public partial class Main
             byte[] blob = _store.ReadBlob(pack, entry);
             if (blob == null) return null;
             using var pin = _store.Pin(blob);
+            // monument stamps (height, blend, splat, alpha, biome, topology) are source textures: RGBA pixels, not a GPU format
+            if (CookedTexture.TryOpen(pin.Pointer, pin.Length, out CookedTexture st))
+            {
+                if ((long)st.Width * st.Height > 64_000_000) return null;
+                var raw = new byte[st.Width * st.Height * 4];
+                st.DecodePixels(raw);
+                return TextureFromRgba(raw, st.Width, st.Height, topDown: false);
+            }
             if (!CookedGpuTexture.TryOpen(pin.Pointer, pin.Length, out CookedGpuTexture t) || t.MipCount <= 0) return null;
             var mip0 = t.Mips[0];
             int w = mip0.Width, h = mip0.Height;
             if (w <= 0 || h <= 0 || (long)w * h > 64_000_000) return null;
             ReadOnlySpan<byte> src = (t.IsArray || t.IsCube || t.IsVolume) ? t.Layer(0, 0) : t.Level(0);
             byte[] rgba = GpuTexturePixels.Decode(src, w, h, t.Format);
-            // TextureData: row 0 = bottom (Unity order); ferrite/GPU rows are top-down -> flip
+            return TextureFromRgba(rgba, w, h, topDown: true);
+        }
+
+        // TextureData: row 0 = bottom (Unity order); ferrite's GPU rows are top-down -> flip, its source textures are bottom-up already
+        static WGData.TextureData TextureFromRgba(byte[] rgba, int w, int h, bool topDown)
+        {
             var px = new float[w * h * 4];
             for (int y = 0; y < h; y++)
             {
-                int sy = h - 1 - y;
+                int sy = topDown ? h - 1 - y : y;
                 for (int x = 0; x < w; x++)
                 {
                     int si = (sy * w + x) * 4, di = (y * w + x) * 4;

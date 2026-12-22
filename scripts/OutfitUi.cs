@@ -43,6 +43,7 @@ public partial class Main
         {
             var f = System.IO.Path.Combine(ClientRoot ?? "", "Bundles", "items", shortname + ".png");
             if (System.IO.File.Exists(f)) { var img = Image.LoadFromFile(f); img.Resize(40, 40, Image.Interpolation.Bilinear); tex = ImageTexture.CreateFromImage(img); }
+            else if (FerriteReady && OfIconImageF(shortname) is Image fi) tex = ImageTexture.CreateFromImage(fi);   // OutfitFerrite.cs
         }
         catch { }
         _ofIcons[shortname] = tex;

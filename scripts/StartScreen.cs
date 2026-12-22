@@ -19,6 +19,8 @@ public partial class Main
     CanvasLayer _startScreenTop;
     Control _startScreenPage; GridContainer _startScreenCols, _terrainSetupGrid; VBoxContainer _startScreenLeft, _terrainSetupRight; ScrollContainer _startScreenScroll; HFlowContainer _startScreenFoot;
     readonly List<(Button b, Action act)> _startScreenTiles = new();
+    readonly List<(Button b, Label title, Label desc, Action fit)> _startScreenTexts = new();   // for the layout: every tile fits on the screen
+    float _startScreenTileMin = 84f;
     Label _startScreenTitle;
 
     CanvasLayer StartScreenTop()
@@ -30,7 +32,7 @@ public partial class Main
     // Hook: Main.EnsureStartMenu, after the background. Returns true = the start screen is built.
     bool StartScreenBuild()
     {
-        _startScreenTiles.Clear();
+        _startScreenTiles.Clear(); _startScreenTexts.Clear();
         var margin = new MarginContainer();
         margin.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         foreach (var s in new[] { "margin_left", "margin_right" }) margin.AddThemeConstantOverride(s, 16);
@@ -185,7 +187,13 @@ public partial class Main
         hb.AddChild(key);
         m.AddChild(hb);
         b.AddChild(m);
-        b.Resized += () => b.CustomMinimumSize = new Vector2(0, Mathf.Max(84, hb.GetCombinedMinimumSize().Y + 16));
+        void Fit()
+        {
+            float h = Mathf.Max(_startScreenTileMin, hb.GetCombinedMinimumSize().Y + 16);
+            if (!Mathf.IsEqualApprox(b.CustomMinimumSize.Y, h)) b.CustomMinimumSize = new Vector2(0, h);
+        }
+        b.Resized += Fit; hb.MinimumSizeChanged += Fit;
+        _startScreenTexts.Add((b, t, d, Fit));
         b.Pressed += () => StartScreenRun(title, act);
         _terrainSetupGrid.AddChild(b);
         _startScreenTiles.Add((b, act));
@@ -232,20 +240,77 @@ public partial class Main
         return vb;
     }
 
-    // Two columns (tiles | new map + recent) on wide windows, one on narrow ones; 3 / 2 / 1 tile columns.
-    void StartScreenLayout() => StartScreenLayoutW(GetViewport().GetVisibleRect().Size.X);
-    void StartScreenLayoutW(float viewW)
+    // Two columns (tiles | new map + recent) on wide windows, one on narrow ones. The tiles take as many columns (3 to 6) as
+    // it needs to show every tile and the buttons below without scrolling; a low window also shortens the descriptions.
+    void StartScreenLayout() => StartScreenLayoutW(GetViewport().GetVisibleRect().Size);
+    void StartScreenLayoutW(Vector2 view)
     {
         if (_startScreenPage == null || !IsInstanceValid(_startScreenPage)) return;
-        float w = Mathf.Clamp(viewW - 32f - 12f, 280f, 1180f);   // margins + scroll bar
-        _startScreenPage.CustomMinimumSize = new Vector2(w, 0);
+        float maxW = Mathf.Max(280f, view.X - 32f - 12f);   // margins + scroll bar
+        float w = Mathf.Min(maxW, 1180f);
         bool two = w >= 860f;
-        _startScreenCols.Columns = two ? 2 : 1;
         float left = two ? Mathf.Round(w * 0.64f) : w, right = two ? w - left - 16f : w;
+        int cols = left >= 720f ? 3 : left >= 420f ? 2 : 1, lines = -1;   // -1: the whole description
+        _startScreenTileMin = 84f;
+        if (two)
+        {
+            float free = view.Y - 24f - 4f; int parts = 0;   // the height left for the tiles
+            foreach (var c in _startScreenPage.GetChildren())
+                if (c is Control k && k.Visible && k != _startScreenCols) { free -= k == _startError ? 44f : k.GetCombinedMinimumSize().Y; parts++; }
+            free -= parts * 12f;
+            bool fits = false;
+            foreach (int ln in new[] { -1, 3, 2, 1, 0 })
+            {
+                float min = ln < 0 ? 84f : 60f, least = ln < 0 ? 235f : ln == 0 ? 180f : 205f;
+                for (int n = cols; n <= 6 && !fits; n++)
+                {
+                    float r = Mathf.Clamp(maxW * 0.36f, 300f, 409f), l = Mathf.Min(maxW - r - 16f, n * 262f);
+                    if (n == 3) { r = right; l = left; }
+                    float tw = (l - (n - 1) * 8f) / n;
+                    if (n > 3 && tw < least) break;
+                    if (StartScreenTilesHeight(n, tw, ln, min) > free) continue;
+                    fits = true; cols = n; lines = ln; left = l; right = r; _startScreenTileMin = min;
+                }
+                if (fits) break;
+            }
+            w = left + right + 16f;
+        }
+        foreach (var (b, _, d, fit) in _startScreenTexts)
+        {
+            d.Visible = lines != 0;
+            d.MaxLinesVisible = lines > 0 ? lines : -1;
+            d.TextOverrunBehavior = lines > 0 ? TextServer.OverrunBehavior.TrimWordEllipsis : TextServer.OverrunBehavior.NoTrimming;
+            b.CustomMinimumSize = new Vector2(0, _startScreenTileMin);
+            Callable.From(fit).CallDeferred();
+        }
+        _startScreenPage.CustomMinimumSize = new Vector2(w, 0);
+        _startScreenCols.Columns = two ? 2 : 1;
         _startScreenLeft.CustomMinimumSize = new Vector2(left, 0);
         _terrainSetupRight.CustomMinimumSize = new Vector2(right, 0);
-        _terrainSetupGrid.Columns = left >= 720f ? 3 : left >= 420f ? 2 : 1;
+        _terrainSetupGrid.Columns = cols;
         if (_startScreenTitle != null) _startScreenTitle.CustomMinimumSize = new Vector2(Mathf.Max(100f, w - 90f), 0);
+    }
+
+    // The height of the tile grid with this many columns; lines = description lines shown (-1 all, 0 none).
+    float StartScreenTilesHeight(int cols, float tileW, int lines, float min)
+    {
+        float textW = Mathf.Max(120f, tileW - 22f - 44f - 24f - 16f), sum = 0f, row = 0f;   // margins, icon, gaps, number
+        for (int i = 0; i < _startScreenTexts.Count; i++)
+        {
+            var (_, t, d, _) = _startScreenTexts[i];
+            float h = 16f + StartScreenTextHeight(t, 16, textW, -1) + (lines == 0 ? 0f : 2f + StartScreenTextHeight(d, 12, textW, lines));
+            row = Mathf.Max(row, Mathf.Max(min, h));
+            if (i % cols == cols - 1 || i == _startScreenTexts.Count - 1) { sum += row + (sum > 0f ? 8f : 0f); row = 0f; }
+        }
+        return sum;
+    }
+    static float StartScreenTextHeight(Label l, int size, float width, int lines)
+    {
+        var f = l.GetThemeFont("font"); int gap = l.GetThemeConstant("line_spacing");
+        float line = f.GetHeight(size);
+        int n = Mathf.Max(1, Mathf.RoundToInt(f.GetMultilineStringSize(l.Text, HorizontalAlignment.Left, width, size).Y / line));
+        if (lines > 0) n = Mathf.Min(n, lines);
+        return n * line + (n - 1) * gap;
     }
 
     bool StartScreenDialogOpen => _startScreenTop != null && _startScreenTop.GetChildren().OfType<Control>().Any(c => c.Visible);

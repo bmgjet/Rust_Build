@@ -14,6 +14,13 @@ The first open-source release.
 - <b>Less memory on a Ferrite client</b>: about 2 GB less after a large map has loaded. Unused models and textures are now unloaded, and the video memory limit in Preferences also applies to Ferrite textures.
 - <b>Native environment</b>: grass and plants reuse their memory while the camera moves, and switching native water or native environment off frees what they used.
 - <b>Play mode</b>: leaving play mode gives its collision memory back.
+- <b>Smaller download</b>: the Windows and Linux programs leave out the parts of .NET that Rust Build does not use (the Windows program is about 38 MB smaller).
+- <b>Faster start and map loading</b>: the game files and ground textures are read while the splash screen shows, and the ground textures are kept when you open another map.
+- <b>Start screen</b>: all tiles and buttons fit on the screen. The tiles use more columns, and shorter descriptions on low windows, before the page scrolls.
+- <b>Monument labels</b> no longer cover the menu bar.
+- <b>New Procedural Map on a Ferrite client</b> makes the same map as on the normal client: monuments now shape the ground and stand in the same places. Prefab Terrain, its ghost and placing monuments with their terrain work there too.
+- <b>Item icons</b> show on a Ferrite client (spawn loadout, dig loot, CopyPaste loot, skins, outfit).
+- <b>New pictures</b>: the how-to pictures and animations show the current windows.
 
 The versions below were released before the source was published.
 

@@ -41,6 +41,9 @@ public partial class Main
             BootMark("bundles");
             if (!ferrite) bundles.BuildGameObjectNameIndex();   // Ferrite: nothing to index (Boot explains)
             BootMark("goIndex");
+            if (ferrite && !FerriteOpenStore()) return;   // FerriteAssets.cs (Boot tries again and says so)
+            TerrLayersPrefetch();   // TerrainLayerCache.cs
+            BootMark("groundTextures");
         });
     }
 

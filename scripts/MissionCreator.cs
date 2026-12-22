@@ -220,7 +220,7 @@ public partial class Main
         _misWin.AddChild(vb);
         var intro = new Label { Text = "Missions for Rust Royale's PVE mode. Make the places on the Points tab, the steps on the Stages tab, then Save. Checks run as you type.", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(600, 0), Modulate = new Color(1, 1, 1, 0.7f) };
         vb.AddChild(intro);
-        _misTabs = new TabContainer { CustomMinimumSize = new Vector2(600, 640), SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        _misTabs = new TabContainer { CustomMinimumSize = new Vector2(600, 616), SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         vb.AddChild(_misTabs);
         _misTabs.AddChild(MisBuildMissionTab()); _misTabs.SetTabTitle(0, "Mission");
         _misTabs.AddChild(MisBuildPointsTab()); _misTabs.SetTabTitle(1, "Points");

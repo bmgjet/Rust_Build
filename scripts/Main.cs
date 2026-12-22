@@ -1215,7 +1215,7 @@ public partial class Main : Node3D
             // A Ferrite install keeps its content in data\content\*.fpack (the new engine's packs), not Bundles\*.bundle.
             // FerriteAssets.cs reads the packs (libs/FerriteContent) and converts cooked prefabs to Godot nodes.
             await PerfBootBundlesAsync();   // PerfLoad.cs: consume the (proto-only) prefetch started under the splash
-            if (!FerriteOpenStore())
+            if (!FerriteReady && !FerriteOpenStore())   // (normally opened by the prefetch)
                 GD.PrintErr($"[boot] Ferrite client detected ({ClientLayout.ContentDir(ClientRoot)}) but its content packs could not be read");
         }
         else if (!await PerfBootBundlesAsync()) try   // PerfLoad.cs: started under the splash
