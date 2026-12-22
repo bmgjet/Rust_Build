@@ -5,12 +5,13 @@
     "file":  "RustBuildEditor-1.0.0-beta-win64.zip",
     "url":  "https://github.com/bmgjet/Rust_Build/releases/download/v1.0.0-beta/RustBuildEditor-1.0.0-beta-win64.zip",
     "page":  "https://github.com/bmgjet/Rust_Build/releases/tag/v1.0.0-beta",
-    "bytes":  92247337,
-    "sha256":  "a4c3c684b02085190eb305617eb1274b3a235df215afea8d0457ebfd3076462d",
+    "bytes":  92247333,
+    "sha256":  "42179e24728a3e587f1e7bd19b3f3b90fcd77afef6d47a02f23f173531cf6783",
     "date":  "2026-12-22",
     "notes":  [
                   "Open source: Rust Build can now be built from source by anyone. build.bat downloads everything it needs.",
                   "Help on GitHub: the how-to, this change log and the downloads are now in the GitHub repository. The how-to in the editor still works offline.",
-                  "Updates from GitHub: Help ▸ Check for Updates… asks this repository."
+                  "Updates from GitHub: Help ▸ Check for Updates… asks this repository.",
+                  "Starts on more PCs: on Windows Rust Build now starts with Direct3D 12 instead of Vulkan. Some AMD Vulkan drivers crashed before the window was ready."
               ]
 }
