@@ -136,7 +136,7 @@ public partial class Main
                         if (!CondTestPassesRef(cls, t, mb)) pass = false;
                     }
                 }
-                if (wallpaper && (cgo.m_Name ?? "").EndsWith("wallpaper", System.StringComparison.OrdinalIgnoreCase)) { s.Skip.Add(cgo.m_PathID); continue; }
+                if (wallpaper && (cgo.m_Name ?? "").EndsWith("wallpaper", System.StringComparison.OrdinalIgnoreCase)) { s.Skip.Add(cgo.m_PathID); s.SkipNames.Add(cgo.m_Name); continue; }
                 if (model != null && pass) s.Conds.Add((model, cxf));
                 Walk(cgo, cxf, depth + 1);
             }

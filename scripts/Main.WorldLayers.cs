@@ -655,6 +655,7 @@ public partial class Main
         // same spot (z-fighting at launch site and labs), destroyed-state models, disabled LOD copies
         if (!isRoot && !go.m_IsActive && !_biomeVisKeep.Contains(go.m_PathID) && !LodKeepChild(go)) { if (_fxBuildEffect) FxInactiveLight(go, parent as Node3D, ut); return; }   // FxShot.cs: an effect's switched-off light
         if (!isRoot && (IsLodProxy(go) || IsMotionBlurProxy(go) || GoIsImpostorCard(go))) return;   // Lod.cs: impostor cards
+        if (!isRoot && IsBirthdayDecor(go.m_Name)) return;   // Visuals.cs
         if (!isRoot && IsDamageStateGo(go)) return;   // Visuals.cs: damaged / destroyed entity states
         bool entPush = !isRoot && EntityGoEnter(go);   // MonumentEntities.cs: entities nested in a prefab keep their own LOD
         bool hasBiomeVis = ApplyBiomeVisuals(go, parent, isRoot ? null : ut);

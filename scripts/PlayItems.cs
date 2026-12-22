@@ -638,7 +638,7 @@ public partial class Main
         _piToast.HorizontalAlignment = HorizontalAlignment.Center; _piToast.OffsetTop = -134; _piToast.OffsetBottom = -106; _piToast.OffsetLeft = -400; _piToast.OffsetRight = 400;
         _piHud.AddChild(_piToast);
         _piInvLbl = L(14, new Color(0.85f, 1f, 0.85f));
-        _piInvLbl.SetAnchorsPreset(Control.LayoutPreset.BottomLeft); _piInvLbl.GrowVertical = Control.GrowDirection.Begin; _piInvLbl.OffsetLeft = 16; _piInvLbl.OffsetTop = -40; _piInvLbl.OffsetBottom = -16;
+        _piInvLbl.SetAnchorsPreset(Control.LayoutPreset.BottomLeft); _piInvLbl.GrowVertical = Control.GrowDirection.Begin; _piInvLbl.OffsetLeft = 16; _piInvLbl.OffsetTop = -164; _piInvLbl.OffsetBottom = -140;   // above the hotbar, its hint and the messages
         _piHud.AddChild(_piInvLbl);
         _piHint = L(13, new Color(1f, 1f, 1f, 0.75f));
         _piHint.Text = $"1–{PiTools.Length} / wheel: item   LMB: hit / chop / mine   E: use · open · pick up   {KBText("play.wires")}: powered wires";

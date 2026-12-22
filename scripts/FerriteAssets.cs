@@ -835,6 +835,8 @@ partial class Main
         int layer = 0;
         if (goFields.TryGet("m_Layer"u8, out var layv) && FerriteInt(layv, out int lay)) layer = lay;
 
+        if (!isRoot && IsBirthdayDecor(name)) return;   // Visuals.cs
+
         // components of this GameObject
         var comps = ca.ComponentsOf(goIndex);
         int transformObj = -1, filterObj = -1, rendererObj = -1, psObj = -1, psrObj = -1;
@@ -1329,6 +1331,8 @@ partial class Main
     SkinScan ScanSkinFerrite(string skinPath)
     {
         if (_skinScan.TryGetValue(skinPath, out var s)) return s;
+        if (ResolveDataGo(skinPath) is { } dgo)   // the full graph: conditions with their fields (references, angles, wallpaper, neighbours)
+            try { return ScanSkin(dgo, skinPath); } catch (System.Exception ex) { GD.PrintErr($"[ferrite] ScanSkin '{skinPath}': {ex.Message}"); }
         s = new SkinScan();
         var blob = FerriteBlobByPath(skinPath);
         if (blob == null) return s;

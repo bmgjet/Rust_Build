@@ -23,6 +23,9 @@ public partial class Main
     static readonly System.Text.RegularExpressions.Regex DmgCounterRx = new(@"\s*\(\d+\)$", System.Text.RegularExpressions.RegexOptions.Compiled);
 
     // State containers carry no mesh of their own (decals named "damage (3)" do and are kept).
+    // the balloons on crates (child "bday"): only shown in the game during the birthday event
+    static bool IsBirthdayDecor(string name) => name != null && (name == "bday" || name.StartsWith("bday ", System.StringComparison.Ordinal));
+
     bool IsDamageStateGo(GameObject go)
     {
         string n = go?.m_Name;
