@@ -41,9 +41,18 @@ public partial class Main
         return _bsSig;
     }
 
+    // The false-colour layer view replaces the terrain material, so nothing can be drawn over it.
+    void LayerViewOffFor(bool on, string what)
+    {
+        if (!on || !_layerViewOn) return;
+        SetLayerView(0);
+        Notify($"{what}: Terrain Layer View switched off to show it.");
+    }
+
     void SetBeachSpawnOverlay(bool on)
     {
         _bsOn = on;
+        LayerViewOffFor(on, "Beach spawn areas");
         _ovDirty = true;
         if (on && _topo == null) Notify("Beach spawn areas: open a map with a topology layer first.");
         BsLegendSync();
@@ -193,7 +202,7 @@ public partial class Main
         BsLegendSync();
     }
 
-    string BsSummary() => $"{BsAreaKm2:0.####} km² ({BsAreaKm2 * 1e6f:0} m²) of beach spawn area in {BsSpots} spot{(BsSpots == 1 ? "" : "s")} ({(BsLandKm2 > 0 ? BsAreaKm2 / BsLandKm2 * 100f : 0):0.###} % of the {BsLandKm2:0.##} km² of land)";
+    string BsSummary() => $"{(BsAreaKm2 < 0.01f ? $"{BsAreaKm2 * 1e6f:0} m²" : $"{BsAreaKm2:0.####} km² ({BsAreaKm2 * 1e6f:0} m²)")} of beach spawn area in {BsSpots} spot{(BsSpots == 1 ? "" : "s")} ({(BsLandKm2 > 0 ? BsAreaKm2 / BsLandKm2 * 100f : 0):0.###} % of the {BsLandKm2:0.##} km² of land)";
 
     void BsLegendSync()
     {

@@ -145,7 +145,7 @@ public partial class Main
             // positive handles reach full radius; negative handles are shorter stubs
             float len = i % 2 == 0 ? r : r * 0.5f;
             pts[i] = c + new Vector2(v.X, -v.Y) * len;
-            depth[i] = v.Z;                          // <0 = toward viewer (nearer)
+            depth[i] = v.Z;                          // >0 = toward viewer (nearer)
         }
     }
 
@@ -158,11 +158,11 @@ public partial class Main
         _gizmo.DrawCircle(c, GizmoSize * 0.46f, new Color(0f, 0f, 0f, 0.22f));
         // draw far handles first so near ones sit on top; iterate pairs (axis 0..2)
         var order = new[] { 0, 1, 2, 3, 4, 5 };
-        System.Array.Sort(order, (a, b) => depth[b].CompareTo(depth[a])); // descending depth = far first
+        System.Array.Sort(order, (a, b) => depth[a].CompareTo(depth[b])); // far first
         foreach (int i in order)
         {
             bool pos = i % 2 == 0;
-            float near = Mathf.Clamp(-depth[i] * 0.5f + 0.5f, 0f, 1f);   // 1 = pointing at viewer
+            float near = Mathf.Clamp(depth[i] * 0.5f + 0.5f, 0f, 1f);   // 1 = pointing at viewer
             Color col = GizmoAxisCol[i];
             col.A = (pos ? 0.55f + 0.45f * near : 0.35f + 0.3f * near);
             _gizmo.DrawLine(c, pts[i], col, pos ? 3f : 1.5f);

@@ -210,11 +210,13 @@ public partial class Main
         if (pv != null && pv.Promoted && v.Pivot.GetParent() == pv.Pivot) local = v.Pivot.Transform;
         else if (pv != null) local = pv.World.AffineInverse() * v.Pivot.GlobalTransform;
         else local = v.Pivot.GlobalTransform;
-        return !SavXfNear(local, v.Local);
+        // a child nobody touched: float noise of parent^-1 * world grows with the distance from the map centre
+        float tol = pv != null ? 1e-4f + v.Pivot.GlobalPosition.Length() * 1e-6f : 1e-4f;
+        return !SavXfNear(local, v.Local, tol);
     }
 
-    static bool SavXfNear(GTransform a, GTransform b) =>
-        a.Origin.DistanceTo(b.Origin) < 1e-4f && (a.Basis.X - b.Basis.X).Length() < 1e-4f && (a.Basis.Y - b.Basis.Y).Length() < 1e-4f && (a.Basis.Z - b.Basis.Z).Length() < 1e-4f;
+    static bool SavXfNear(GTransform a, GTransform b, float tol) =>
+        a.Origin.DistanceTo(b.Origin) < tol && (a.Basis.X - b.Basis.X).Length() < 1e-4f && (a.Basis.Y - b.Basis.Y).Length() < 1e-4f && (a.Basis.Z - b.Basis.Z).Length() < 1e-4f;
 
     // Moved nodes → entity pos/rot (an entity moved back to where it was keeps its original values).
     int SavSyncTransforms()

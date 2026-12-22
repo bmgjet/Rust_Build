@@ -83,6 +83,7 @@ public partial class Main
             bool foundation = e.IsBlock && (e.Path ?? "").Contains("foundation");
             if (player && inMon && (e.IsBlock || e.Category is SaveCategory.Deployable or SaveCategory.Storage or SaveCategory.Electrical) && (e.BuildingId == 0 || monBuildings.Add(e.BuildingId)))
                 Add(v, "Inside a monument", e.BuildingId != 0 ? $"building {e.BuildingId}: {_savV.Count(x => !x.E.Deleted && x.E.BuildingId == e.BuildingId)} parts" : "deployable");
+            if (e.Category == SaveCategory.MapEntity && !onMap && up > 200f) continue;   // dungeons the server builds high in the sky
             if (e.Category == SaveCategory.MapEntity && !onMap) { Add(v, "Monument part without a monument", "no map prefab around it"); continue; }
             if (e.Category == SaveCategory.MapEntity || onMap) continue;   // monument parts, things on rocks / in tunnels
             bool ground = SavGroundCats.Contains(e.Category);

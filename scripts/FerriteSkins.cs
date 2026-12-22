@@ -22,7 +22,8 @@ public partial class Main
         if (!FerriteReady) return d;
         var paths = new List<string>();
         _ferrite.ForEachEntry((p, i, path, k) => { if (k == CookedKind.Data && path.EndsWith(".itemskin.asset", StringComparison.OrdinalIgnoreCase)) paths.Add(path); });
-        foreach (var path in paths.OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
+        // the client and the server pack both hold them
+        foreach (var path in paths.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
         {
             try
             {

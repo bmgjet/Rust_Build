@@ -296,9 +296,16 @@ public partial class Main
         }
         catch (System.Exception ex) { return "Could not save the plugin: " + ex.Message; }
     }
+    AcceptDialog _notice;   // two notices in a row share one window
     void ShowNotice(string title, string text)
     {
-        var d = new AcceptDialog { Title = title, DialogText = text };
+        if (_notice != null && IsInstanceValid(_notice) && !_notice.IsQueuedForDeletion() && _notice.Visible)
+        {
+            if (_notice.Title == title) _notice.DialogText += "\n\n" + text; else _notice.DialogText += $"\n\n{title}\n{text}";
+            _notice.PopupCentered();
+            return;
+        }
+        var d = _notice = new AcceptDialog { Title = title, DialogText = text };
         AddChild(d); d.Confirmed += d.QueueFree; d.Canceled += d.QueueFree;
         d.PopupCentered();
     }

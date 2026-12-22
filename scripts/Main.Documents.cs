@@ -314,11 +314,12 @@ public partial class Main
             // _yaw convention: atan2(-fwd.X, -fwd.Z); north = -Z = 0°, east (+X) = 90° → heading = -yaw.
             float heading = -Mathf.RadToDeg(_yaw) % 360f;
             if (heading < 0) heading += 360f;
+            heading = Mathf.Round(heading) % 360f + 0f;   // no "-0" or "360"
             string[] card = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
             var p = _cam != null ? _cam.GlobalPosition : Vector3.Zero;
             _compass.Text = _topBarBg != null   // TopBar.cs: two lines in a fixed-width pill
-                ? $"{card[(int)(heading / 45f + 0.5f) % 8]}  {heading:F0}°\n({p.X:F0}, {p.Y:F0}, {-p.Z:F0})"
-                : $"{card[(int)(heading / 45f + 0.5f) % 8]}  {heading:F0}°   ({p.X:F0}, {p.Y:F0}, {-p.Z:F0})";
+                ? $"{card[(int)(heading / 45f + 0.5f) % 8]}  {heading:F0}°\n({Mathf.Round(p.X) + 0f:F0}, {Mathf.Round(p.Y) + 0f:F0}, {Mathf.Round(-p.Z) + 0f:F0})"
+                : $"{card[(int)(heading / 45f + 0.5f) % 8]}  {heading:F0}°   ({Mathf.Round(p.X) + 0f:F0}, {Mathf.Round(p.Y) + 0f:F0}, {Mathf.Round(-p.Z) + 0f:F0})";
             // Right-aligned inside the full-width top menu bar; re-positioned each frame
             // because the window can be resized/maximized and the text width changes.
             if (_topBarBg != null) return;   // TopBar.cs places the compass and the fullscreen button

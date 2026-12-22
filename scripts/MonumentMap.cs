@@ -262,7 +262,7 @@ public partial class Main
         var p = ins.Node.GlobalPosition;
         var want = new Transform3D(Basis.Identity, p);   // upright, unscaled whatever the prefab's scale/rotation
         if (!viz.GlobalTransform.IsEqualApprox(want)) viz.GlobalTransform = want;
-        viz.Visible = !_playMode;
+        viz.Visible = !_playMode && _gizmosShown;
         var lbl = viz.GetNode<Label3D>("MarkerName");
         bool rich = RtSync3D(lbl, MarkerName(ins));   // RichTextNames.cs: one Label3D per styled run
         bool nameVis = (!_monLabelsOn || _selection.Contains(ins)) && _ovMarkerNames;   // the clickable 2D label replaces it while monument labels are on; TextOverlays.cs

@@ -1277,7 +1277,12 @@ public partial class Main
         // Entity settings (code, sign images, respawn, deployable skin) were not copied, so a duplicated coded door had no code
         // and a duplicated sign was blank. DuplicateCarry.cs explains the fix.
         ExtCarryApply(ioDup, k => k is Inst s && _ext.TryGetValue(s, out var r) ? r : null, ops);
-        if (last != null) Select(last);
+        if (last != null)   // all copies stay selected, as after a paste
+        {
+            Select(last);
+            _selection.Clear();
+            foreach (var c in ioDup.Values) _selection.Add(c);
+        }
         GD.Print($"[dup] duplicated {ops.Count} prefab(s) totalNew={_newPlacements.Count}");
         // Copied building blocks kept a lone block's trims and corner caps; re-join them as the planner does (DuplicateCarry.cs).
         Push(BpRejoinCopies(ops.Count == 1 ? ops[0] : new CompositeOp("duplicate", ops), ioDup.Values));

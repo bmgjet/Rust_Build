@@ -1532,6 +1532,7 @@ public partial class Main
     void SetGrid(bool on)
     {
         _gridOn = on;
+        LayerViewOffFor(on, "Map grid");
         if (_terrainSplatMat != null) { _terrainSplatMat.SetShaderParameter("grid_on", on); _terrainSplatMat.SetShaderParameter("grid_cells", GridShaderCells); }
         GD.Print($"[view] map grid={on} ({GridCellCount}x{GridCellCount} cells)");
     }

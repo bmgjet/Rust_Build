@@ -21,8 +21,11 @@ public partial class Main
     {
         float sx = b.X.Length(), sy = b.Y.Length(), sz = b.Z.Length();
         if (sx < 1e-6f) sx = 1f; if (sy < 1e-6f) sy = 1f; if (sz < 1e-6f) sz = 1f;
+        if (b.Determinant() < 0f) sx = -sx;   // mirrored: the rotation without the flip (as UnityRotScale)
         return GodotQuatToUnityEuler(new Basis(b.X / sx, b.Y / sy, b.Z / sz).GetRotationQuaternion());
     }
+    // two decimals, never "-0.00"
+    static string NoNegZero(float v) { string s = v.ToString("F2", InvCulture); return s == "-0.00" ? "0.00" : s; }
     static string EulerStr(float d, string f) { string s = d.ToString(f, InvCulture); float r = float.Parse(s, InvCulture); return r >= 360f || r == 0f ? 0f.ToString(f, InvCulture) : s; }
 
     // ---------- Inspector transform fields ----------
@@ -35,7 +38,7 @@ public partial class Main
         var b = xf.Basis; var e = GameEuler(b); var p = xf.Origin;
         return new[]
         {
-            p.X.ToString("F2", InvCulture), p.Y.ToString("F2", InvCulture), (-p.Z).ToString("F2", InvCulture),
+            NoNegZero(p.X), NoNegZero(p.Y), NoNegZero(-p.Z),
             EulerStr(e.X, "F1"), EulerStr(e.Y, "F1"), EulerStr(e.Z, "F1"),
             b.X.Length().ToString("F3", InvCulture), b.Y.Length().ToString("F3", InvCulture), b.Z.Length().ToString("F3", InvCulture),
         };
@@ -77,7 +80,7 @@ public partial class Main
         var scl = new Vector3(Val(6, sx), Val(7, sy), Val(8, sz));
         Basis rot;
         if (Same(3) && Same(4) && Same(5)) rot = new Basis((sx > 1e-6f ? b.X / sx : Vector3.Right), (sy > 1e-6f ? b.Y / sy : Vector3.Up), (sz > 1e-6f ? b.Z / sz : Vector3.Back));
-        else { var e = GameEuler(b); rot = new Basis(UnityEulerToGodot(Val(3, e.X), Val(4, e.Y), Val(5, e.Z))); }
+        else { var e = GameEuler(b); rot = new Basis(UnityEulerToGodot(Val(3, e.X), Val(4, e.Y), Val(5, e.Z))); if (b.Determinant() < 0f) rot.X = -rot.X; }   // mirrored stays mirrored
         rot.X *= scl.X; rot.Y *= scl.Y; rot.Z *= scl.Z;
         return new Transform3D(rot, pos);
     }

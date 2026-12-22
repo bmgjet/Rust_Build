@@ -159,7 +159,7 @@ Rust's map grid on the terrain with the cell names (A0, B1…), exactly as on th
 Runs the game's own zip-line cable search for every launch point and draws the cables a server would make.
 
 1. Tick <b>Zip Lines</b>.
-2. Green sagging cables are valid; red lines and labels mark <i>zip line blocked</i> or <i>no zip target</i>.
+2. A dark sagging cable with a green start marker and length label is a valid line; red lines and labels mark <i>zip line blocked</i> or <i>no zip target</i>.
 3. Move a pylon: the cables are re-checked after a moment.
 
 <a name="view-labels"></a>

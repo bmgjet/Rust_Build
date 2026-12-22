@@ -635,15 +635,15 @@ public partial class Main
         _piHud.AddChild(_piHover);
         _piToast = L(17, new Color(1f, 0.92f, 0.6f));
         _piToast.SetAnchorsPreset(Control.LayoutPreset.CenterBottom); _piToast.GrowHorizontal = Control.GrowDirection.Both; _piToast.GrowVertical = Control.GrowDirection.Begin;
-        _piToast.HorizontalAlignment = HorizontalAlignment.Center; _piToast.OffsetTop = -120; _piToast.OffsetBottom = -92; _piToast.OffsetLeft = -400; _piToast.OffsetRight = 400;
+        _piToast.HorizontalAlignment = HorizontalAlignment.Center; _piToast.OffsetTop = -134; _piToast.OffsetBottom = -106; _piToast.OffsetLeft = -400; _piToast.OffsetRight = 400;
         _piHud.AddChild(_piToast);
         _piInvLbl = L(14, new Color(0.85f, 1f, 0.85f));
         _piInvLbl.SetAnchorsPreset(Control.LayoutPreset.BottomLeft); _piInvLbl.GrowVertical = Control.GrowDirection.Begin; _piInvLbl.OffsetLeft = 16; _piInvLbl.OffsetTop = -40; _piInvLbl.OffsetBottom = -16;
         _piHud.AddChild(_piInvLbl);
         _piHint = L(13, new Color(1f, 1f, 1f, 0.75f));
         _piHint.Text = $"1–{PiTools.Length} / wheel: item   LMB: hit / chop / mine   E: use · open · pick up   {KBText("play.wires")}: powered wires";
-        _piHint.SetAnchorsPreset(Control.LayoutPreset.BottomRight); _piHint.GrowHorizontal = Control.GrowDirection.Begin; _piHint.GrowVertical = Control.GrowDirection.Begin;
-        _piHint.OffsetLeft = -520; _piHint.OffsetRight = -16; _piHint.OffsetTop = -40; _piHint.OffsetBottom = -16; _piHint.HorizontalAlignment = HorizontalAlignment.Right;
+        _piHint.SetAnchorsPreset(Control.LayoutPreset.CenterBottom); _piHint.GrowHorizontal = Control.GrowDirection.Both; _piHint.GrowVertical = Control.GrowDirection.Begin;
+        _piHint.OffsetLeft = -400; _piHint.OffsetRight = 400; _piHint.OffsetTop = -102; _piHint.OffsetBottom = -82; _piHint.HorizontalAlignment = HorizontalAlignment.Center;   // above the hotbar
         _piHud.AddChild(_piHint);
         _piLootPanel = new PanelContainer { Name = "LootPanel", Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
         _piLootPanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.1f, 0.09f, 0.08f, 0.88f), ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 10, ContentMarginBottom = 10, CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4, BorderColor = new Color(0.55f, 0.45f, 0.3f), BorderWidthLeft = 1, BorderWidthRight = 1, BorderWidthTop = 1, BorderWidthBottom = 1 });

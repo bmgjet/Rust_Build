@@ -225,6 +225,7 @@ public partial class Main
         _ovDirty = true;
         if (_bsOn) UpdateLayerOverlay();
         var after = SpawnBeachesCheck(true);
+        newSpots = Math.Max(newSpots, after.Spots - before.Spots);
         SpawnBeachesLast = $"spawn areas: {newSpots} spot{(newSpots == 1 ? "" : "s")} painted ({paint.Count * cell * cell:0} m²{(bioChanged > 0 ? $", biome changed on {bioChanged * (size / br) * (size / br):0} m²" : "")}){relaxed} — now {SpawnBeachesText(after)} (was {before.Area:0} m² in {before.Spots})";
         GD.Print("[spawns] " + SpawnBeachesLast);
         if (notify) Notify("Beach spawn areas: " + SpawnBeachesLast.Substring(14) + ". Edit ▸ Undo removes it in one step.");

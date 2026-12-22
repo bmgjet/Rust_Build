@@ -69,6 +69,19 @@ public partial class Main
         return 0;
     }
 
+    // A sprite field of a ScriptableObject .asset, upright, size x size.
+    unsafe Image FerriteAssetSprite(string path, ReadOnlySpan<byte> key, int size)
+    {
+        using var pin = OfFPin(path);
+        if (pin == null || !CookedAsset.TryOpen(pin.Pointer, pin.Length, out CookedAsset ca)) return null;
+        var g = OfFGuid(ca.FieldsOf(OfFMain(ca)), key);
+        if (g.IsEmpty) return null;
+        var img = FerriteSmallImage(g, size);
+        img?.FlipY();   // bottom-up rows
+        if (img != null && (img.GetWidth() != size || img.GetHeight() != size)) img.Resize(size, size, Image.Interpolation.Bilinear);
+        return img;
+    }
+
     static int OfFRootGo(CookedAsset ca)
     {
         foreach (int r in ca.Roots) if ((ca.Object(r).Flags & CookedObjectFlags.GameObject) != 0) return r;

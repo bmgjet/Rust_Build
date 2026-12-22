@@ -20,7 +20,7 @@ What each part of the screen is for.
 | Control | What it does |
 | --- | --- |
 | Menu bar | File (with the Co-op submenu), Edit, View, Tools, Help. Every item shows its shortcut (your own keys if you changed them); items co-op viewers may not use are greyed out |
-| Toolbar | Prefabs, Prefab Brush &#124; Terrain Tool, Terrain Painter &#124; Move, Rotate, Scale, Global/Local &#124; Nearby. The active tool lights up. Sockets, Paths and the Building Planner are in the menus: <b>View ▸ Show Sockets</b>, <b>View ▸ Show Paths</b>, <b>Tools ▸ Path Tools</b>, <b>Tools ▸ Building Planner</b> |
+| Toolbar | Prefabs, Nearby &#124; Terrain Tool, Terrain Painter &#124; Select, Move, Rotate, Scale, Global/Local. The active tool lights up. Sockets, Paths and the Building Planner are in the menus: <b>View ▸ Show Sockets</b>, <b>View ▸ Show Paths</b>, <b>Tools ▸ Path Tools</b>, <b>Tools ▸ Building Planner</b> |
 | 3-D view | the map. Hold the right mouse button to fly |
 | Inspector | a narrow window that appears when something is selected: name, category, transform, grade, prefab terrain, Break, layouts; the prefab's parts open in their own <b>Components</b> window |
 | Prefab Library | <kbd>Tab</kbd>: search, preview and place every prefab of the game |
@@ -230,7 +230,9 @@ Arrows, <kbd>PgUp</kbd> <kbd>PgDn</kbd>  nudge (Shift = ×10)
 
 <kbd>M</kbd>  next weather
 
-<kbd>{</kbd> / <kbd>)</kbd>  Time / Weather window / IO connection lines
+<kbd>{</kbd> / <kbd>}</kbd>  Time / Weather window / IO connection lines
+
+<kbd>)</kbd> / <kbd>!</kbd>  Merge Map / Terrain Data window
 
 <kbd>N</kbd> / <kbd>B</kbd> / <kbd>H</kbd>  night / noon / golden hour (H only when nothing is selected)
 
@@ -252,7 +254,7 @@ Arrows, <kbd>PgUp</kbd> <kbd>PgDn</kbd>  nudge (Shift = ×10)
 
 <kbd>O</kbd>  show / hide the IO wires (green = powered)
 
-<kbd>1</kbd>–<kbd>8</kbd> / wheel  hotbar: hand, rock, hatchet, pickaxe, torch, flashlight, Building Plan, revolver (<kbd>R</kbd> reloads)
+<kbd>1</kbd>–<kbd>9</kbd> / wheel  hotbar: hand, rock, hatchet, pickaxe, torch, flashlight, Building Plan, revolver (<kbd>R</kbd> reloads), spray can
 
 <kbd>LMB</kbd>  swing the held item: hit, chop, mine
 

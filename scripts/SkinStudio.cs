@@ -341,7 +341,8 @@ public partial class Main
         try
         {
             var sk = OfAsset(asset); var d = sk?.ToType();
-            if (d != null && d["icon"] is System.Collections.IDictionary ip && FxRef(sk, ip) is Sprite sp && SpriteImage(sp) is Image im) { im.Resize(64, 64, Image.Interpolation.Bilinear); t = ImageTexture.CreateFromImage(im); }
+            if (FerriteReady && FerriteAssetSprite(asset, "icon"u8, 64) is Image fi) t = ImageTexture.CreateFromImage(fi);
+            else if (d != null && d["icon"] is System.Collections.IDictionary ip && FxRef(sk, ip) is Sprite sp && SpriteImage(sp) is Image im) { im.Resize(64, 64, Image.Interpolation.Bilinear); t = ImageTexture.CreateFromImage(im); }
         }
         catch { }
         return _stSkinIcons[asset] = t;

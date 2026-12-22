@@ -62,7 +62,7 @@
 
 <b>Edit</b> ▸ <b>Preferences…</b> ▸ <b>Keybindings</b>
 
-Every key and shortcut of the editor can be changed: about 140 actions for the camera, editing, tools, windows, the Terrain Tool, the Building Planner, play mode and more. (Only the play mode hotbar keys <kbd>1</kbd>–<kbd>8</kbd> and the mouse buttons are fixed.)
+Every key and shortcut of the editor can be changed: about 140 actions for the camera, editing, tools, windows, the Terrain Tool, the Building Planner, play mode and more. (Only the play mode hotbar keys <kbd>1</kbd>–<kbd>9</kbd> and the mouse buttons are fixed.)
 
 1. Open <b>Edit ▸ Preferences ▸ Keybindings</b> (or <b>Change keys…</b> on the Camera &amp; Controls page).
 2. Find the action: scroll the groups or type in <b>filter actions / keys</b> (for example <i>planner</i> or <i>F5</i>).

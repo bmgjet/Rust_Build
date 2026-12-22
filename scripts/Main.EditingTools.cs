@@ -389,7 +389,7 @@ public partial class Main
         }
         if (ops.Count == 0) return 0;
         Push(ops.Count == 1 ? ops[0] : new CompositeOp("drop to ground", ops));
-        if (_selected != null) Select(_selected);
+        if (_selected != null) SelectNoRebuild(_selected);
         GD.Print($"[drop] dropped {n} prefab(s) to terrain");
         return n;
     }
@@ -412,7 +412,7 @@ public partial class Main
         }
         if (ops.Count == 0) return 0;
         Push(ops.Count == 1 ? ops[0] : new CompositeOp("randomize", ops));
-        if (_selected != null) Select(_selected);
+        if (_selected != null) SelectNoRebuild(_selected);
         GD.Print($"[rand] randomized {n} prefab(s)");
         return n;
     }
@@ -445,7 +445,7 @@ public partial class Main
         }
         if (ops.Count == 0) return 0;
         Push(ops.Count == 1 ? ops[0] : new CompositeOp("align to surface", ops));
-        if (_selected != null) Select(_selected);
+        if (_selected != null) SelectNoRebuild(_selected);
         GD.Print($"[align] aligned {n} prefab(s) to terrain normal");
         return n;
     }
@@ -469,7 +469,7 @@ public partial class Main
         }
         if (ops.Count == 0) { GD.Print($"[snap] already on {g}m grid"); return 0; }
         Push(ops.Count == 1 ? ops[0] : new CompositeOp("snap to grid", ops));
-        if (_selected != null) Select(_selected);
+        if (_selected != null) SelectNoRebuild(_selected);
         GD.Print($"[snap] snapped {n} prefab(s) to {g}m grid");
         return n;
     }
@@ -503,7 +503,7 @@ public partial class Main
         }
         if (ops.Count == 0) { GD.Print($"[align] nothing changed ({label})"); return 0; }
         Push(ops.Count == 1 ? ops[0] : new CompositeOp(label, ops));
-        if (_selected != null) Select(_selected);
+        if (_selected != null) SelectNoRebuild(_selected);
         GD.Print($"[align] {label}: {n} prefab(s)");
         return n;
     }
@@ -648,11 +648,11 @@ public partial class Main
         _pf2CoordSel = _selected; _pf2CoordTool = pf2Tool; _pf2CoordMs = pf2Now;
         var o = _cam.ProjectRayOrigin(mp); var d = _cam.ProjectRayNormal(mp);
         if (RayTerrain(o, d, out var hit))
-            SetPointerReadout($"{pf2Tool}  ({hit.X:F2}, {hit.Y:F2}, {-hit.Z:F2})", GridCell(hit.X, hit.Z));
+            SetPointerReadout($"{pf2Tool}  ({NoNegZero(hit.X)}, {NoNegZero(hit.Y)}, {NoNegZero(-hit.Z)})", GridCell(hit.X, hit.Z));
         else if (_selected != null && _selected.Node != null && _selected.Node.IsInsideTree())
         {
             var p = _selected.Node.GlobalPosition;
-            SetPointerReadout($"Selected  ({p.X:F2}, {p.Y:F2}, {-p.Z:F2})", GridCell(p.X, p.Z));
+            SetPointerReadout($"Selected  ({NoNegZero(p.X)}, {NoNegZero(p.Y)}, {NoNegZero(-p.Z)})", GridCell(p.X, p.Z));
         }
         else SetPointerReadout("", GridCell(_cam.GlobalPosition.X, _cam.GlobalPosition.Z));
     }

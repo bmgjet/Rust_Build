@@ -68,7 +68,7 @@ Drag a box to select many prefabs, then narrow the result by type and distance.
 
 ## Transform gizmo
 
-<kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd>
+<kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd>
 
 Move, rotate and scale with handles, like in other map editors.
 
@@ -77,6 +77,7 @@ Move, rotate and scale with handles, like in other map editors.
 3. Rotate: drag a ring to spin about that axis, drag inside the rings to rotate freely, the outer ring spins about the view.
 4. Scale: drag an axis cube or the centre cube (uniform).
 5. Hold <kbd>Ctrl</kbd> to snap (1 m / 15° / 0.1 by default, set in Preferences). <kbd>4</kbd> switches global / local axes. <kbd>Esc</kbd> or <kbd>RMB</kbd> cancels a drag.
+6. <kbd>5</kbd> or <b>Select</b> on the toolbar hides the gizmo: a drag that starts on a prefab then draws a selection box.
 
 > **Tip:** The read-out next to the cursor shows the distance, angle or scale while you drag. Each drag is one undo step.
 

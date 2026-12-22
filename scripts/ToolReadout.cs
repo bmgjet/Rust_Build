@@ -45,13 +45,13 @@ public partial class Main
             _playHud.AddChild(_playCoord);
         }
         var p = _player.GlobalPosition;
-        string t = $"Play Mode  ({p.X:F2}, {p.Y:F2}, {-p.Z:F2})";
+        string t = $"Play Mode  ({NoNegZero(p.X)}, {NoNegZero(p.Y)}, {NoNegZero(-p.Z)})";
         if (_playCoord.Text != t) _playCoord.Text = t;
         _playCoord.Visible = true;
         var vs = GetViewport().GetVisibleRect().Size;
         var sz = _playCoord.GetCombinedMinimumSize();
         _playCoord.Size = sz;
-        _playCoord.Position = new Vector2(Mathf.Round(vs.X - sz.X - 12f), 8f);   // top right: the hotbar owns the bottom
+        _playCoord.Position = new Vector2(Mathf.Round(vs.X - TitleBarReserve - sz.X - 12f), 8f);   // top right: the hotbar owns the bottom
     }
 
 }

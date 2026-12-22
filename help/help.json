@@ -1364,7 +1364,7 @@
         ],
         [
          "Toolbar",
-         "Prefabs, Prefab Brush | Terrain Tool, Terrain Painter | Move, Rotate, Scale, Global/Local | Nearby. The active tool lights up. Sockets, Paths and the Building Planner are in the menus: [b]View ▸ Show Sockets[/b], [b]View ▸ Show Paths[/b], [b]Tools ▸ Path Tools[/b], [b]Tools ▸ Building Planner[/b]"
+         "Prefabs, Nearby | Terrain Tool, Terrain Painter | Select, Move, Rotate, Scale, Global/Local. The active tool lights up. Sockets, Paths and the Building Planner are in the menus: [b]View ▸ Show Sockets[/b], [b]View ▸ Show Paths[/b], [b]Tools ▸ Path Tools[/b], [b]Tools ▸ Building Planner[/b]"
         ],
         [
          "3-D view",
@@ -1479,7 +1479,7 @@
        "id": "shortcuts",
        "t": "Keyboard shortcuts",
        "what": "The default keys, the same list the editor shows in [b]Help ▸ Keyboard Shortcuts[/b]. Changed a key? The editor's list shows your own keys.",
-       "after": "[b][font_size=15]Camera[/font_size][/b]\n\n{{k:RMB}} hold  look around (the mouse is captured)\n{{k:W}} {{k:A}} {{k:S}} {{k:D}}  fly forward / left / back / right (while holding RMB)\n{{k:Space}} / {{k:C}} or {{k:E}} / {{k:Q}}  camera up / down (while holding RMB)\n{{k:Shift}}  fly faster (Preferences: Fast speed)\nMouse wheel  fly speed down / up\n{{k:F}}  focus the camera on the selection\n{{k:Alt+Enter}}  fullscreen\n\n[b][font_size=15]Selecting and moving[/font_size][/b]\n\n{{k:LMB}}  select; drag a prefab to move it over the terrain\n{{k:Ctrl}}+click  add / remove from the selection\n{{k:Alt}}+click  next prefab under the cursor (nearest first)\n{{k:MMB}}  list of every prefab under the cursor\nDrag on ground / {{k:Alt}}+drag  box selection (also from a road or river); hold {{k:Alt}} to start it on top of prefabs or the gizmo in a crowded spot, with {{k:Shift}} to add the boxed prefabs to the selection or {{k:Ctrl}} to remove them from it; then the filter window\n{{k:1}} / {{k:2}} / {{k:3}}  gizmo: move / rotate / scale ({{k:Ctrl}} snaps)\n{{k:4}}  gizmo axes global / local\n{{k:R}} / {{k:Shift+R}}  rotate +45° / −45° about Y, or about the axis you clicked in the Inspector (a group or several selected prefabs turn as one around their centre)\nArrows, {{k:PgUp}} {{k:PgDn}}  nudge (Shift = ×10)\n{{k:Shift+G}}  drop to ground\n{{k:Ctrl+Shift+T}}  move the selection to the terrain under the mouse\n\n[b][font_size=15]Edit[/font_size][/b]\n\n{{k:Ctrl+Z}} / {{k:Ctrl+Y}}  undo / redo\n{{k:Ctrl+C}} {{k:Ctrl+X}} {{k:Ctrl+V}}  copy, cut, paste (in the middle of the view)\n{{k:Ctrl+D}}  duplicate (5 m away)\n{{k:Del}}  delete the selection (or the selected path nodes)\n{{k:Ctrl+A}} / {{k:Ctrl+I}} / {{k:F3}}  select all / invert / all of this type\n{{k:Ctrl+G}} / {{k:Ctrl+Shift+G}}  group / ungroup\n{{k:H}} / {{k:Alt+H}}  hide selected / unhide all\n{{k:Insert}}  save the selection as a custom prefab (asks for a name) and arm it\n{{k:F5}}  save (writes [code]<map>_edited.map[/code])\n{{k:Esc}}  back to Select: leaves every tool, cancels placing\n\n[b][font_size=15]Tools[/font_size][/b]\n\n{{k:T}}  Terrain Tool ({{k:1}}–{{k:0}} pick the operation)\n{{k:G}}  Terrain Painter ({{k:1}}–{{k:8}} pick the channel)\n{{k:I}}  Terrain Sampler (height, textures, biome, topology at a point)\n{{k:;}} / {{k:'}}  brush opacity down / up by 5 %: the Terrain Painter while it is on, otherwise the Terrain Tool\n{{k:[}} / {{k:]}}  brush smaller / bigger: the Terrain Tool and Terrain Painter brush, the Scatter brush radius or the Prefab Brush radius, whichever tool is on\n{{k:Alt}} while painting  invert (lower, erase)\n{{k:Z}} / {{k:Q}}  NPC Spawners & Vehicles window (NPC / vehicle tab)\n{{k:E}}  IO place mode on / off (the IO window ticks [i]place mode (E)[/i])\n{{k:`}}  Vending Profile Manager\n{{k:V}}  show / hide paths\n{{k:F9}} / {{k:Home}}  scatter / fill region with the armed prefab\n{{k:Ctrl+P}}  play mode (walk the map)\n{{k:PgUp}} / {{k:PgDn}} (planner)  Building Planner: foundation height on the terrain ±0.25 m ({{k:Shift}} ±0.75 m); with Ignore placement rules the free height ±1 m ({{k:Shift}} ±3 m); {{k:Shift}}+wheel works too\n{{k:F18}} {{k:F19}} {{k:F20}}  prefab brush, wire/stretch, auto-texture brush (or use the menus: most keyboards have no F18–F20)\n\n[b][font_size=15]View[/font_size][/b]\n\n{{k:Tab}}  Prefab Library\n{{k:F1}}  Scene Hierarchy; over a window or a menu item: its how-to\n{{k:Shift+F1}}  How To (built in, works offline)\n{{k:,}} / {{k:.}}  time of day − / + half an hour\n{{k:M}}  next weather\n{{k:{}} / {{k:)}}  Time / Weather window / IO connection lines\n{{k:N}} / {{k:B}} / {{k:H}}  night / noon / golden hour (H only when nothing is selected)\n{{k:Ctrl+L}}  flashlight\n{{k:Ctrl+Shift+C}}  Cinematic Mode window\n{{k:F16}}  keyboard shortcut list (also Help menu)\n{{k:Ctrl+F}}  Find: search any menu item, button, window or setting by name and run it\n\n[b][font_size=15]Play mode[/font_size][/b]\n\n{{k:W}} {{k:A}} {{k:S}} {{k:D}}  walk, {{k:Shift}} runs\n{{k:Space}} / {{k:C}}  jump or swim up / crouch\n{{k:V}}  first / third person\n{{k:O}}  show / hide the IO wires (green = powered)\n{{k:1}}–{{k:8}} / wheel  hotbar: hand, rock, hatchet, pickaxe, torch, flashlight, Building Plan, revolver ({{k:R}} reloads)\n{{k:LMB}}  swing the held item: hit, chop, mine\n{{k:E}}  use: doors, hatches, elevators, switches, buttons, card readers, computer stations, loot, pick up\n{{k:F}}  flashlight\n{{k:T}}  one hour later\n{{k:N}} / double {{k:Shift}}  noclip flying\n{{k:Esc}} / {{k:Ctrl+P}}  leave play mode\n\nThese are the default keys. Every keyboard key except the play mode hotbar keys can be changed in [b]Edit ▸ Preferences ▸ Keybindings[/b] (see [url=#prefs-keys]Keybindings[/url]); the menus, [b]Help ▸ Keyboard Shortcuts[/b] and the key hints in the editor always show your own keys.",
+       "after": "[b][font_size=15]Camera[/font_size][/b]\n\n{{k:RMB}} hold  look around (the mouse is captured)\n{{k:W}} {{k:A}} {{k:S}} {{k:D}}  fly forward / left / back / right (while holding RMB)\n{{k:Space}} / {{k:C}} or {{k:E}} / {{k:Q}}  camera up / down (while holding RMB)\n{{k:Shift}}  fly faster (Preferences: Fast speed)\nMouse wheel  fly speed down / up\n{{k:F}}  focus the camera on the selection\n{{k:Alt+Enter}}  fullscreen\n\n[b][font_size=15]Selecting and moving[/font_size][/b]\n\n{{k:LMB}}  select; drag a prefab to move it over the terrain\n{{k:Ctrl}}+click  add / remove from the selection\n{{k:Alt}}+click  next prefab under the cursor (nearest first)\n{{k:MMB}}  list of every prefab under the cursor\nDrag on ground / {{k:Alt}}+drag  box selection (also from a road or river); hold {{k:Alt}} to start it on top of prefabs or the gizmo in a crowded spot, with {{k:Shift}} to add the boxed prefabs to the selection or {{k:Ctrl}} to remove them from it; then the filter window\n{{k:1}} / {{k:2}} / {{k:3}}  gizmo: move / rotate / scale ({{k:Ctrl}} snaps)\n{{k:4}}  gizmo axes global / local\n{{k:R}} / {{k:Shift+R}}  rotate +45° / −45° about Y, or about the axis you clicked in the Inspector (a group or several selected prefabs turn as one around their centre)\nArrows, {{k:PgUp}} {{k:PgDn}}  nudge (Shift = ×10)\n{{k:Shift+G}}  drop to ground\n{{k:Ctrl+Shift+T}}  move the selection to the terrain under the mouse\n\n[b][font_size=15]Edit[/font_size][/b]\n\n{{k:Ctrl+Z}} / {{k:Ctrl+Y}}  undo / redo\n{{k:Ctrl+C}} {{k:Ctrl+X}} {{k:Ctrl+V}}  copy, cut, paste (in the middle of the view)\n{{k:Ctrl+D}}  duplicate (5 m away)\n{{k:Del}}  delete the selection (or the selected path nodes)\n{{k:Ctrl+A}} / {{k:Ctrl+I}} / {{k:F3}}  select all / invert / all of this type\n{{k:Ctrl+G}} / {{k:Ctrl+Shift+G}}  group / ungroup\n{{k:H}} / {{k:Alt+H}}  hide selected / unhide all\n{{k:Insert}}  save the selection as a custom prefab (asks for a name) and arm it\n{{k:F5}}  save (writes [code]<map>_edited.map[/code])\n{{k:Esc}}  back to Select: leaves every tool, cancels placing\n\n[b][font_size=15]Tools[/font_size][/b]\n\n{{k:T}}  Terrain Tool ({{k:1}}–{{k:0}} pick the operation)\n{{k:G}}  Terrain Painter ({{k:1}}–{{k:8}} pick the channel)\n{{k:I}}  Terrain Sampler (height, textures, biome, topology at a point)\n{{k:;}} / {{k:'}}  brush opacity down / up by 5 %: the Terrain Painter while it is on, otherwise the Terrain Tool\n{{k:[}} / {{k:]}}  brush smaller / bigger: the Terrain Tool and Terrain Painter brush, the Scatter brush radius or the Prefab Brush radius, whichever tool is on\n{{k:Alt}} while painting  invert (lower, erase)\n{{k:Z}} / {{k:Q}}  NPC Spawners & Vehicles window (NPC / vehicle tab)\n{{k:E}}  IO place mode on / off (the IO window ticks [i]place mode (E)[/i])\n{{k:`}}  Vending Profile Manager\n{{k:V}}  show / hide paths\n{{k:F9}} / {{k:Home}}  scatter / fill region with the armed prefab\n{{k:Ctrl+P}}  play mode (walk the map)\n{{k:PgUp}} / {{k:PgDn}} (planner)  Building Planner: foundation height on the terrain ±0.25 m ({{k:Shift}} ±0.75 m); with Ignore placement rules the free height ±1 m ({{k:Shift}} ±3 m); {{k:Shift}}+wheel works too\n{{k:F18}} {{k:F19}} {{k:F20}}  prefab brush, wire/stretch, auto-texture brush (or use the menus: most keyboards have no F18–F20)\n\n[b][font_size=15]View[/font_size][/b]\n\n{{k:Tab}}  Prefab Library\n{{k:F1}}  Scene Hierarchy; over a window or a menu item: its how-to\n{{k:Shift+F1}}  How To (built in, works offline)\n{{k:,}} / {{k:.}}  time of day − / + half an hour\n{{k:M}}  next weather\n{{k:{}} / {{k:}}}  Time / Weather window / IO connection lines\n{{k:)}} / {{k:!}}  Merge Map / Terrain Data window\n{{k:N}} / {{k:B}} / {{k:H}}  night / noon / golden hour (H only when nothing is selected)\n{{k:Ctrl+L}}  flashlight\n{{k:Ctrl+Shift+C}}  Cinematic Mode window\n{{k:F16}}  keyboard shortcut list (also Help menu)\n{{k:Ctrl+F}}  Find: search any menu item, button, window or setting by name and run it\n\n[b][font_size=15]Play mode[/font_size][/b]\n\n{{k:W}} {{k:A}} {{k:S}} {{k:D}}  walk, {{k:Shift}} runs\n{{k:Space}} / {{k:C}}  jump or swim up / crouch\n{{k:V}}  first / third person\n{{k:O}}  show / hide the IO wires (green = powered)\n{{k:1}}–{{k:9}} / wheel  hotbar: hand, rock, hatchet, pickaxe, torch, flashlight, Building Plan, revolver ({{k:R}} reloads), spray can\n{{k:LMB}}  swing the held item: hit, chop, mine\n{{k:E}}  use: doors, hatches, elevators, switches, buttons, card readers, computer stations, loot, pick up\n{{k:F}}  flashlight\n{{k:T}}  one hour later\n{{k:N}} / double {{k:Shift}}  noclip flying\n{{k:Esc}} / {{k:Ctrl+P}}  leave play mode\n\nThese are the default keys. Every keyboard key except the play mode hotbar keys can be changed in [b]Edit ▸ Preferences ▸ Keybindings[/b] (see [url=#prefs-keys]Keybindings[/url]); the menus, [b]Help ▸ Keyboard Shortcuts[/b] and the key hints in the editor always show your own keys.",
        "path": [
         "Help",
         "Keyboard Shortcuts"
@@ -2975,7 +2975,7 @@
        ],
        "steps": [
         "Tick [b]Zip Lines[/b].",
-        "Green sagging cables are valid; red lines and labels mark [i]zip line blocked[/i] or [i]no zip target[/i].",
+        "A dark sagging cable with a green start marker and length label is a valid line; red lines and labels mark [i]zip line blocked[/i] or [i]no zip target[/i].",
         "Move a pylon: the cables are re-checked after a moment."
        ]
       },
@@ -8313,10 +8313,6 @@
          "Prefab Library ({{k:Tab}})"
         ],
         [
-         "Prefab Brush",
-         "paint prefabs ({{k:F18}})"
-        ],
-        [
          "Terrain Tool",
          "sculpt ({{k:T}})"
         ],
@@ -8325,8 +8321,8 @@
          "paint layers ({{k:G}})"
         ],
         [
-         "Move / Rotate / Scale",
-         "gizmo mode ({{k:1}} / {{k:2}} / {{k:3}}; {{k:Ctrl}} snaps)"
+         "Select / Move / Rotate / Scale",
+         "select without a gizmo ({{k:5}}), gizmo mode ({{k:1}} / {{k:2}} / {{k:3}}; {{k:Ctrl}} snaps)"
         ],
         [
          "Global / Local",
@@ -8335,10 +8331,6 @@
         [
          "Nearby",
          "Prefabs Near Camera"
-        ],
-        [
-         "Find",
-         "search any feature by name and run it ({{k:Ctrl+F}}, see [url=#edit-find]Find[/url])"
         ]
        ],
        "media": [
@@ -8424,13 +8416,14 @@
        "id": "sel-gizmo",
        "t": "Transform gizmo",
        "what": "Move, rotate and scale with handles, like in other map editors.",
-       "keys": "1 / 2 / 3 / 4",
+       "keys": "1 / 2 / 3 / 4 / 5",
        "steps": [
         "Select a prefab and press {{k:1}} (move), {{k:2}} (rotate) or {{k:3}} (scale), or use the toolbar.",
         "Move: drag an arrow (one axis), a square (a plane) or the centre (in the view plane).",
         "Rotate: drag a ring to spin about that axis, drag inside the rings to rotate freely, the outer ring spins about the view.",
         "Scale: drag an axis cube or the centre cube (uniform).",
-        "Hold {{k:Ctrl}} to snap (1 m / 15° / 0.1 by default, set in Preferences). {{k:4}} switches global / local axes. {{k:Esc}} or {{k:RMB}} cancels a drag."
+        "Hold {{k:Ctrl}} to snap (1 m / 15° / 0.1 by default, set in Preferences). {{k:4}} switches global / local axes. {{k:Esc}} or {{k:RMB}} cancels a drag.",
+        "{{k:5}} or [b]Select[/b] on the toolbar hides the gizmo: a drag that starts on a prefab then draws a selection box."
        ],
        "tips": [
         "The read-out next to the cursor shows the distance, angle or scale while you drag. Each drag is one undo step."
@@ -8967,7 +8960,7 @@
        "id": "prefs-keys",
        "t": "Keybindings: change any key",
        "short": "Keybindings",
-       "what": "Every key and shortcut of the editor can be changed: about 140 actions for the camera, editing, tools, windows, the Terrain Tool, the Building Planner, play mode and more. (Only the play mode hotbar keys {{k:1}}–{{k:8}} and the mouse buttons are fixed.)",
+       "what": "Every key and shortcut of the editor can be changed: about 140 actions for the camera, editing, tools, windows, the Terrain Tool, the Building Planner, play mode and more. (Only the play mode hotbar keys {{k:1}}–{{k:9}} and the mouse buttons are fixed.)",
        "path": [
         "Edit",
         "Preferences…",

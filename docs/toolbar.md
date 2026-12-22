@@ -13,13 +13,11 @@ The buttons at the top of the view. The active tool lights up orange; hover a bu
 | Control | What it does |
 | --- | --- |
 | Prefabs | Prefab Library (<kbd>Tab</kbd>) |
-| Prefab Brush | paint prefabs (<kbd>F18</kbd>) |
 | Terrain Tool | sculpt (<kbd>T</kbd>) |
 | Terrain Painter | paint layers (<kbd>G</kbd>) |
-| Move / Rotate / Scale | gizmo mode (<kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd>; <kbd>Ctrl</kbd> snaps) |
+| Select / Move / Rotate / Scale | select without a gizmo (<kbd>5</kbd>), gizmo mode (<kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd>; <kbd>Ctrl</kbd> snaps) |
 | Global / Local | gizmo axes (<kbd>4</kbd>) |
 | Nearby | Prefabs Near Camera |
-| Find | search any feature by name and run it (<kbd>Ctrl</kbd>+<kbd>F</kbd>, see <a href="menu-edit.md#edit-find">Find</a>) |
 
 #### Where the other buttons went
 
