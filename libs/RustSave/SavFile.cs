@@ -10,7 +10,7 @@ namespace RustBuild.Save;
 // The loader skips an entity whose uid is already used and a second player with the same userid.
 public sealed class SavFile
 {
-    public const uint CurrentSaveVersion = 289;   // Rust.Protocol.save of the server this was built against
+    public const uint CurrentSaveVersion = 291;   // Rust.Protocol.save of the server this was built against
     public string Path;
     public byte[] Data;                 // the file as read (entity records point into it)
     public bool HasJson, HasDate;

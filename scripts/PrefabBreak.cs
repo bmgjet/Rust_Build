@@ -75,7 +75,8 @@ public partial class Main
     }
 
     // GameObject name → pooled prefab path (exact file-name match like MapGenny's Find; ties → longest shared folder prefix).
-    string BreakMatch(string goName, string rootPath)
+    // `mesh`: what the object itself draws; of several prefabs with the name, one that draws the same mesh wins.
+    string BreakMatch(string goName, string rootPath, string mesh = null)
     {
         if (string.IsNullOrEmpty(goName) || pool == null) return null;
         if (_prefabNameIndex == null)
@@ -100,6 +101,7 @@ public partial class Main
         {
             if (c == rootPath || !Resolvable(c)) continue;
             int s = 0; while (s < c.Length && s < rootPath.Length && c[s] == rootPath[s]) s++;
+            if (mesh != null && cands.Count > 1 && BreakPrefabMeshes(c) is { } cm && cm.Any(x => x.mesh == mesh)) s += 100000;
             if (s > bestScore) { bestScore = s; best = c; }
         }
         return best;
@@ -141,13 +143,13 @@ public partial class Main
         var here = isRoot ? GTransform.Identity : xf * LocalTransform(ut);
         if (!isRoot)
         {
-            string path = BreakMatch(go.m_Name, rootPath);
+            string path = BreakMatch(go.m_Name, rootPath, BreakMeshName(go));
             if (path != null)
             {
                 parts.Add((path, here));
                 if (!deep) return;
             }
-            else if (go.m_MeshFilter != null && go.m_MeshRenderer != null)
+            else if ((go.m_MeshFilter != null && go.m_MeshRenderer != null) || BreakShimMesh(go) != null)
             {
                 unmatchedMeshes++;
                 string mn = BreakMeshName(go);

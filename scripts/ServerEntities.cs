@@ -188,6 +188,7 @@ public partial class Main
                 LodStateKeep(() =>
                 {
                     int budget = MaxPrefabGameObjects; Recurse(go, n, true, ref budget, new HashSet<long>());
+                    if (proxy && p.Contains("npc", System.StringComparison.OrdinalIgnoreCase)) { n.AddToGroup("npc_standin", true); n.Visible = !SavShowsNpcs; }   // SaveEdit.cs
                     if (proxy && CountMeshes(n) == 0) { _nestedProxyDepth++; try { AddVisualProxy(n, go, p); } finally { _nestedProxyDepth--; } }
                     if (lift is var (lgo, lxf))
                     {

@@ -580,7 +580,8 @@ public partial class Main
         try
         {
             var want = new HashSet<string>(PvpSoundNames.Values.SelectMany(x => x));
-            foreach (var (n, r) in bundles.FindByName(ClassIDType.AudioClip, want))
+            if (FerriteReady) FaSoundClips(want);   // FerriteAnims.cs
+            else foreach (var (n, r) in bundles.FindByName(ClassIDType.AudioClip, want))
                 if (r.sf.assetsManager.LoadObjectByPathID(r.sf, r.pathID) is AudioClip ac) _pvpSounds[n] = FxClip(ac);
         }
         catch (System.Exception e) { GD.PrintErr("[pvp] sounds: " + e.Message); }

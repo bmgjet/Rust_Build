@@ -325,7 +325,14 @@ public partial class Main
     }
 
     // distinct faces of a gender (preferences)
-    List<OfSkinSet> OfFaces(bool female) => OfCollection(female).SelectMany(x => x).GroupBy(s => s.Name).Select(g => g.First()).OrderBy(s => s.Label).ToList();
+    List<OfSkinSet> OfFaces(bool female)
+    {
+        var l = OfCollection(female).SelectMany(x => x).GroupBy(s => s.Name).Select(g => g.First()).ToList();
+        // the game's labels repeat (nine times "Female Amy"): those get the last part of the asset's name (Player.Female.Hazel)
+        foreach (var s in l.GroupBy(s => s.Label).Where(g => g.Count() > 1).SelectMany(g => g).ToList())
+            if (s.Name?.Split('.', '_', ' ')[^1] is { Length: > 1 } last) s.Label = (female ? "Female " : "Male ") + char.ToUpperInvariant(last[0]) + last[1..];
+        return l.OrderBy(s => s.Label, StringComparer.OrdinalIgnoreCase).ToList();
+    }
 
     // the concrete body of an outfit: skin set, hair entries, dye colour
     sealed class OfLook { public OfSkinSet Set; public OfHair HeadHair, Brow, Beard; public Color? Dye; public bool Female; }

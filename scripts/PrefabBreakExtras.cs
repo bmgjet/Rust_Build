@@ -120,6 +120,8 @@ public partial class Main
     // Mesh a GameObject really draws (null: none / disabled / shadow-only / LOD proxy / static-batch combined mesh).
     string BreakMeshName(GameObject go)
     {
+        if (BreakShimMesh(go) is { } sm)
+            return (go.m_Name ?? "").Replace("_", "").Contains("shadowproxy", System.StringComparison.OrdinalIgnoreCase) || IsMotionBlurProxy(go) ? null : sm.name;
         var mf = go.m_MeshFilter; var mr = go.m_MeshRenderer;
         if (mf == null || mr == null || !mr.m_Enabled || mr.m_CastShadows == 3) return null;
         if (go.m_Name != null && go.m_Name.Replace("_", "").Contains("shadowproxy", System.StringComparison.OrdinalIgnoreCase)) return null;
@@ -127,6 +129,57 @@ public partial class Main
         if (mf.m_Mesh == null || !mf.m_Mesh.TryGet(out ASM mesh) || string.IsNullOrEmpty(mesh.m_Name)) return null;
         if (mesh.m_Name.StartsWith("Combined Mesh", System.StringComparison.OrdinalIgnoreCase)) return null;
         return mesh.m_Name;
+    }
+
+    // Ferrite: the shim's objects carry their mesh filter and renderer as plain components (FerriteShim.cs)
+    sealed class BreakShimM { public string name; public Ferrite.Content.AssetGuid guid; public long fid; public System.Collections.IList mats; }
+    readonly Dictionary<long, BreakShimM> _breakShimMesh = new();
+    readonly Dictionary<(Ferrite.Content.AssetGuid, long), string> _breakShimName = new();
+    BreakShimM BreakShimMesh(GameObject go)
+    {
+        if (go == null || _fShimFile == null || go.assetsFile != _fShimFile || go.m_Components == null) return null;
+        if (_breakShimMesh.TryGetValue(go.m_PathID, out var have)) return have;
+        BreakShimM r = null;
+        System.Collections.IDictionary mf = null, mr = null;
+        foreach (var cp in go.m_Components)
+        {
+            if (!cp.TryGet<AssetStudio.Object>(out var c)) continue;
+            if (c.type == ClassIDType.MeshFilter) mf ??= c.ToType();
+            else if (c.type == ClassIDType.MeshRenderer) mr ??= c.ToType();
+        }
+        if (mf?["m_Mesh"] is System.Collections.IDictionary mp && mr != null
+            && (mr["m_Enabled"] == null || System.Convert.ToInt32(mr["m_Enabled"]) != 0) && (mr["m_CastShadows"] == null || System.Convert.ToInt32(mr["m_CastShadows"]) != 3))
+        {
+            (Ferrite.Content.AssetGuid guid, long fid) key; bool ok;
+            lock (_fShimLock) ok = _fShimKeys.TryGetValue(System.Convert.ToInt64(mp["m_PathID"]), out key);
+            if (ok && !key.guid.IsEmpty)
+            {
+                if (!_breakShimName.TryGetValue(key, out var nm))
+                {
+                    nm = GetFerriteMesh(key.guid, key.fid)?.ResourceName;
+                    if (string.IsNullOrEmpty(nm) && FerritePathByGuid(key.guid) is string fp) nm = System.IO.Path.GetFileNameWithoutExtension(fp) + "_" + key.fid;
+                    _breakShimName[key] = nm;
+                }
+                if (!string.IsNullOrEmpty(nm)) r = new BreakShimM { name = nm, guid = key.guid, fid = key.fid, mats = mr["m_Materials"] as System.Collections.IList };
+            }
+        }
+        return _breakShimMesh[go.m_PathID] = r;
+    }
+
+    // the object in the question window's left preview
+    Node3D BreakShimPreview(BreakShimM m)
+    {
+        var am = GetFerriteMesh(m.guid, m.fid);
+        if (am == null) return null;
+        var mi = new MeshInstance3D { Mesh = am };
+        for (int s = 0; s < am.GetSurfaceCount() && m.mats is { Count: > 0 }; s++)
+        {
+            if (m.mats[System.Math.Min(s, m.mats.Count - 1)] is not System.Collections.IDictionary p) continue;
+            (Ferrite.Content.AssetGuid guid, long fid) key; bool ok;
+            lock (_fShimLock) ok = _fShimKeys.TryGetValue(System.Convert.ToInt64(p["m_PathID"]), out key);
+            if (ok && GetFerriteMaterial(key.guid) is { } mat) mi.SetSurfaceOverrideMaterial(s, mat);
+        }
+        return mi;
     }
 
     // Meshes of a GameObject subtree with their transforms relative to it (same visibility rules as BreakWalk).
@@ -326,7 +379,7 @@ public partial class Main
             _breakDlgList.SetItemTooltip(_breakDlgList.ItemCount - 1, c.Path);
         }
         if (q.Cands.Count > 0) { _breakDlgList.Select(0); BreakPreviewCand(0); }
-        BreakPreviewFill(_breakVpA, _breakRootA, _breakCamA, () => q.Items.Count > 0 ? PlacePrefabXf(q.Items[0].Go, q.Items[0].Go.m_Name ?? "part", GTransform.Identity) : null);
+        BreakPreviewFill(_breakVpA, _breakRootA, _breakCamA, () => q.Items.Count > 0 && BreakShimMesh(q.Items[0].Go) is { } shm ? BreakShimPreview(shm) : q.Items.Count > 0 ? PlacePrefabXf(q.Items[0].Go, q.Items[0].Go.m_Name ?? "part", GTransform.Identity) : null);
         _breakDlg.Visible = true; _breakDlg.MoveToFront();
         _breakTcs = new TaskCompletionSource<string>();
         GD.Print($"[break] asking about '{q.GoName}' mesh '{q.Mesh}' ×{q.Items.Count}: {string.Join(", ", q.Cands.Take(5).Select(c => System.IO.Path.GetFileNameWithoutExtension(c.Path) + (c.HasMesh ? "*" : "")))}");

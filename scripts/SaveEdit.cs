@@ -328,6 +328,7 @@ public partial class Main
         SavProxySet.Clear(); _savByIns.Clear(); _savPromoted.Clear(); _savV.Clear(); _savOf.Clear(); _savOrigXf.Clear();
         if (_savRoot != null && GodotObject.IsInstanceValid(_savRoot)) _savRoot.QueueFree();
         _savRoot = null; _savCell = null; _savReady = false; _savDirtyCells.Clear();
+        SavNpcStandins();
         if (_savTicker != null && GodotObject.IsInstanceValid(_savTicker)) { _savTicker.OnTick = null; _savTicker.OnExit = null; _savTicker.QueueFree(); }
         _savTicker = null;
         bool had = _sav != null;
@@ -380,6 +381,7 @@ public partial class Main
             if (_savTplQueue.Count > 0) { if ((_savUi += dt) > 0.25) { _savUi = 0; SavMsg($"building models {_savTplTotal - _savTplQueue.Count}/{_savTplTotal}…"); } return; }
             SavIndexCells();
             _savReady = true; _savDirtyView = true;
+            SavNpcStandins();
             var cc = _sav.CategoryCounts();
             SavMsg($"server save ready: {_sav.Count} entities, {_savTpls.Count} models ({string.Join(", ", Enumerable.Range(0, cc.Length).Where(i => cc[i] > 0).OrderByDescending(i => cc[i]).Select(i => $"{cc[i]} {SaveClassify.CategoryNames[i].ToLowerInvariant()}"))})");
         }
@@ -874,9 +876,14 @@ public partial class Main
         foreach (var k in _savBuiltCells.Keys) _savDirtyCells.Add(k);
     }
 
+    // the save brings the monuments' vendors itself: the map's stand-ins (ServerEntities.cs) hide while it is shown
+    bool SavShowsNpcs => _savReady && _savShow && _savRoot != null;
+    void SavNpcStandins() { bool on = !SavShowsNpcs; foreach (var n in GetTree().GetNodesInGroup("npc_standin")) if (n is Node3D s) s.Visible = on; }
+
     public void SavSetShown(bool on)
     {
         _savShow = on; _savDirtyView = true;
+        SavNpcStandins();
         foreach (var v in _savPromoted) SavSetVisible(v, !v.E.Deleted);
         if (!on) { _selection.RemoveAll(i => SavProxySet.Contains(i)); if (SavProxySet.Contains(_selected ?? new Inst())) SetPrimaryBox(_selection.Count > 0 ? _selection[^1] : null); }
     }

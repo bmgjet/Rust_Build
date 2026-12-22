@@ -100,6 +100,21 @@ public partial class Main
         foreach (var (n, c) in FaRead(names)) if (names.Contains(n)) _pvpClips[n] = HumanClip.FromBones(n, c.Length, false, c.Tracks, _humAv, Crc32);
     }
 
+    // the weapon / hit sounds by their file names
+    void FaSoundClips(HashSet<string> want)
+    {
+        foreach (var p in _ferrite.Packs)
+        {
+            var entries = p.Entries;
+            for (int i = 0; i < entries.Length && _pvpSounds.Count < want.Count; i++)
+            {
+                if (entries[i].Kind != CookedKind.AudioClip || entries[i].IsTombstone) continue;
+                string n = System.IO.Path.GetFileNameWithoutExtension(_ferrite.PathOf(p, i) ?? "");
+                if (want.Contains(n) && !_pvpSounds.ContainsKey(n) && FxClipF(entries[i].Id.Guid) is { } st) _pvpSounds[n] = System.Threading.Tasks.Task.FromResult(FxOnceF(st));
+            }
+        }
+    }
+
     // A suit prefab as an animated avatar (BuildAnimAvatar on Ferrite); null when it can't be read.
     AnimAvatar FaSuitAvatar(string suitPath)
     {
