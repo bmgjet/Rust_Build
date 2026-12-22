@@ -231,7 +231,7 @@ public partial class Main
         ConCount();
     }
 
-    void ConCount() { if (_conCount != null) _conCount.Text = $"{_conText.GetParagraphCount() - 1} shown · {_log.Count} kept (newest {LogCap})"; }
+    void ConCount() { if (_conCount != null) _conCount.Text = $"{_conText.GetParagraphCount() - 1} lines shown · {_log.Count} messages kept (newest {LogCap})"; }
 
     // ---------------------------------------------------------------- multi-word search ("generator static" = both words, any order)
     static string[] SearchTokens(string f) => (f ?? "").ToLowerInvariant().Split((char[])null, StringSplitOptions.RemoveEmptyEntries);

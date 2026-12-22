@@ -39,7 +39,7 @@ Every how-to on the GitHub page, built into the editor: it works with no interne
 1. Open <b>Help ▸ How To…</b> (or press <kbd>Shift</kbd>+<kbd>F1</kbd>). The list on the left has the same groups and topics as the GitHub page.
 2. Type in the search box: results appear as you type, ranked by title, menu path, keys and text. Small typos are fine (<i>terain paintr</i> finds the Terrain Painter). <kbd>Enter</kbd> opens the first result, <kbd>↓</kbd> moves into the list.
 3. Click a topic to read it. Links between topics work offline; <b>◀</b> / <b>▶</b> go back and forward, <b>⌂</b> shows all topics.
-4. <b>Open on the website</b> opens the same topic in your browser (when you are online), for example to watch its animation.
+4. <b>Open on GitHub</b> opens the same topic in your browser (when you are online), for example to watch its animation.
 
 > **Tip:** Most windows have a <b>?</b> in their title bar that opens their own how-to. <kbd>F1</kbd> with the mouse over a window, or over a menu item while a menu is open, does the same; over the 3-D view <kbd>F1</kbd> still opens the Scene Hierarchy.
 

@@ -4495,7 +4495,7 @@
          "tell the site owner about a broken, offensive, stolen or spam custom prefab; after several reports it is hidden until the site owner has looked at it"
         ],
         [
-         "Open on the website",
+         "Open on GitHub",
          "the custom prefab's page on the Rust Build website"
         ]
        ],
@@ -8182,7 +8182,7 @@
         "Open [b]Help ▸ How To…[/b] (or press {{k:Shift+F1}}). The list on the left has the same groups and topics as the GitHub page.",
         "Type in the search box: results appear as you type, ranked by title, menu path, keys and text. Small typos are fine ([i]terain paintr[/i] finds the Terrain Painter). {{k:Enter}} opens the first result, {{k:↓}} moves into the list.",
         "Click a topic to read it. Links between topics work offline; [b]◀[/b] / [b]▶[/b] go back and forward, [b]⌂[/b] shows all topics.",
-        "[b]Open on the website[/b] opens the same topic in your browser (when you are online), for example to watch its animation."
+        "[b]Open on GitHub[/b] opens the same topic in your browser (when you are online), for example to watch its animation."
        ],
        "tips": [
         "Most windows have a [b]?[/b] in their title bar that opens their own how-to. {{k:F1}} with the mouse over a window, or over a menu item while a menu is open, does the same; over the 3-D view {{k:F1}} still opens the Scene Hierarchy.",

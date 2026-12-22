@@ -193,7 +193,7 @@ Download custom prefabs other Rust Build users have shared, and publish your own
 | Control | What it does |
 | --- | --- |
 | Report… | tell the site owner about a broken, offensive, stolen or spam custom prefab; after several reports it is hidden until the site owner has looked at it |
-| Open on the website | the custom prefab's page on the Rust Build website |
+| Open on GitHub | the custom prefab's page on the Rust Build website |
 
 > **Tip:** Only the file, its picture, the title, description, tags and author name are sent; there are no accounts. The key that lets you edit or delete your uploads is kept on your PC with Rust Build's settings, so publish from the PC you want to manage them from.
 
