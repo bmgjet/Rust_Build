@@ -134,8 +134,10 @@ public partial class Main
         return res;
     }
 
+    string _pmStop = "";   // why the last run changed nothing: "cancelled" / "failed: …"
     public async Task<string> RunProcManagerAsync(List<int> steps, uint seed)
     {
+        _pmStop = "";
         if (_pmBusy || _genRunning || _pftBusy) { PmMsg("busy — wait for the running generation / stamp"); return _pmLast; }
         if (_heightRaw == null || _world == null) { PmMsg("no map loaded"); return _pmLast; }
         if ((steps == null || steps.Count == 0) && PmAnyExtra()) { PmMsg(await PmRunExtras("", _undoTop)); return _pmLast; }
@@ -177,8 +179,8 @@ public partial class Main
             });
             _genWarm = true;
         }
-        catch (System.OperationCanceledException) { PmMsg("cancelled — the map was not changed"); }
-        catch (System.Exception ex) { GD.PrintErr("[procmanager] " + ex); PmMsg("failed: " + ex.Message); }
+        catch (System.OperationCanceledException) { _pmStop = "cancelled"; PmMsg("cancelled — the map was not changed"); }
+        catch (System.Exception ex) { GD.PrintErr("[procmanager] " + ex); PmMsg(_pmStop = "failed: " + ex.Message); }
         finally { BusyEnd(busy); _pmBusy = false; RefreshGenPanel(); if (_pmProgress != null && IsInstanceValid(_pmProgress)) _pmProgress.Value = 0; }
         GD.Print($"[procmanager] steps ran in {sw.Elapsed.TotalSeconds:F1} s"); LogGeneratorMemory("steps generated");
         if (r == null) return _pmLast;

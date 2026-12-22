@@ -47,7 +47,7 @@ public class PrefabBrushFile
     // Files from other editors keep their layers in sidecar PNGs (<file>.heights/.splat0/.splat1/.biome/.alpha/.topology);
     // the editor reads those into these fields after loading.
     [ProtoMember(28)] public List<PBTerrLayer> terrLayers = new();
-    [ProtoMember(29)] public float[] region = System.Array.Empty<float>();
+    [ProtoMember(29, IsPacked = true)] public float[] region = System.Array.Empty<float>();
     [ProtoMember(30)] public float regionFade;
 
     [ProtoIgnore] public uint Version { get; set; } = Version_;

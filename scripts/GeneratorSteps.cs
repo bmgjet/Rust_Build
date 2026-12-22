@@ -120,13 +120,16 @@ public partial class Main
     }
 
     /// <summary>New Procedural Map after the (first part of the) map loaded: tunnels + the rest of the steps, then the extras; all one undo step.</summary>
+    // null = the second part was cancelled or failed: the caller brings the old map back.
     async Task<string> GeneratorStepsNewMapAfterLoad(List<int> rest, uint seed)   // Hook (RunProcGen)
     {
         int mark = _undoTop;
         var msgs = new List<string>();
         if (rest != null)
         {
+            _pmStop = "";
             msgs.Add(await GeneratorStepsTunnelsAsync()); LogGeneratorMemory("road tunnels (early)");
+            if (_pmStop != "") return null;
             if (_fastGenerationFast) msgs.Add(await FastGenerationRestSteps(rest, seed));   // FastGeneration.cs: as map data, then the scene is built once
             else
             {
@@ -135,6 +138,7 @@ public partial class Main
             finally { _pmNoExtras = false; }
             LogGeneratorMemory("generator steps after the tunnels");
             }
+            if (_pmStop != "") return null;
         }
         msgs.Add(await GenRunExtras(true, true, true, "procedural extras"));
         UndoFold(mark, "procedural map");
@@ -240,7 +244,7 @@ public partial class Main
         RtlPrepObstacles();
         var b = BusyBegin("Road tunnels: searching", true);
         List<RtlPlan> plans;
-        try { plans = await Task.Run(() => RtlAutoPlans(s, () => b.Cancelled, (f, t) => BusyReport(b, f, t))); }
+        try { plans = await Task.Run(() => RtlAutoPlans(s, () => b.Cancelled, (f, t) => BusyReport(b, f, t))); if (b.Cancelled) _pmStop = "cancelled"; }
         finally { BusyEnd(b); }
         if (plans.Count == 0) { GD.Print("[gensteps] road tunnels: none — " + _rtlAutoLog); return "road tunnels: none found (" + _rtlAutoLog + ")"; }
         _generatorStepsTunnelRoads = s.Roads; s.Roads = false;   // roads to the nearest road once the roads exist (GeneratorStepsTunnelRoadsAsync)

@@ -29,6 +29,8 @@ The first open-source release.
 - <b>Merge Map</b> takes Z the way it is shown everywhere else (north +), and says on screen when a value does not fit.
 - <b>Co-op play mode</b>: every player sees the same loot in the same crate.
 - <b>Small plants</b> of several monuments are all drawn (gas station, airfield, supermarket, junkyard and others showed only one of each kind).
+- <b>New Procedural Map</b>: Cancel with <b>Road tunnels (early)</b> on brings the open map back.
+- <b>Online Custom Prefabs</b>: prefabs with terrain can be published.
 - <b>Play mode</b> no longer slows to a crawl after a door barricade was deleted.
 - <b>Fit Terrain to Selected Prefab</b> and <b>Double Check</b> give a monument its own ground instead of raising the terrain over it. <b>Wire / Stretch</b> ends on the prefab you click, or 2 m above bare ground.
 - <b>Break Prefab into Parts</b> on a Ferrite client no longer drops parts that are only a mesh without a word: they are matched by their mesh or asked about, as on the Unity client.

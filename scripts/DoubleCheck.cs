@@ -157,11 +157,12 @@ public partial class Main
         bool isMon = (InstPath(i.Ins) ?? "").Contains("/monument/", System.StringComparison.OrdinalIgnoreCase) && AnchorFit(i.Ins).n > 0;
         if (isMon && allowFit && GenBool("dc.fitterrain")) { int c = BigMapDoubleCheckBand(i.Ins); i.Fixed = c > 0; return i.Fixed ? 1 : 0; }   // big53: only the anchors out of their band
         float dy;
-        if (isMon)   // back into the anchors' band, no further
+        if (isMon)   // as the game places one: the origin on the ground, then into the anchors' band
         {
-            float up = 0f, down = 0f;
-            foreach (var a in WorldAnchors(i.Ins)) { float now = HeightAt(a.x, a.z), off = now - AnchorGround(a, now); up = Mathf.Max(up, off); down = Mathf.Min(down, off); }
-            dy = up + down;
+            float lo = float.MinValue, hi = float.MaxValue;   // shifts that keep every anchor in its band
+            foreach (var a in WorldAnchors(i.Ins)) { float now = HeightAt(a.x, a.z), t = Mathf.Max(0f, a.tol - 0.1f); lo = Mathf.Max(lo, now - a.h - t); hi = Mathf.Min(hi, now - a.h + t); }
+            var org = i.Ins.Node.GlobalPosition;
+            dy = lo <= hi ? Mathf.Clamp(HeightAt(org.X, org.Z) - org.Y, lo, hi) : (lo + hi) * 0.5f;
         }
         else if (!DcWorldAabb(i.Ins, out var box)) return 0;
         else dy = i.Kind == "floating" ? -i.Amount : i.Amount + box.Size.Y * 0.5f;

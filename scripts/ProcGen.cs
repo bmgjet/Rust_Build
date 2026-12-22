@@ -216,17 +216,45 @@ public partial class Main
         if (mapPath != null)
         {
             if (_genPanel != null) _genPanel.Visible = false;
+            // the rest of the steps runs on the loaded map: cancelling or failing there brings the old one back
+            var old = generatorStepsRest != null ? GenKeepOpenMap(mapPath) : null;
             await ReloadMapAsync(mapPath);
             LogGeneratorMemory("map loaded");
+            if (LoadCancelled) GenDropKept(old);
             if (!LoadCancelled) FastGenerationOverlayOn("Applying procedural steps…", mapPath);
             if (LoadCancelled) { GeneratorMemoryRunEnd(); GenStatus($"Loading the generated map was cancelled; it is kept as {System.IO.Path.GetFileName(mapPath)} (File ▸ Open Recent)."); return; }   // MapLoadingView.cs
             string ex = await GeneratorStepsNewMapAfterLoad(generatorStepsRest, seed);   // GeneratorSteps.cs: road tunnels + the rest of the steps, then the extras
+            if (ex == null)
+            {
+                string why = _pmStop == "cancelled" ? "Generation cancelled." : "Generation " + _pmStop;
+                FastGenerationOverlayOff(); _fastGenerationFast = false;
+                GeneratorMemoryRunEnd();
+                try { if (old.HadMap && string.Equals(old.PrevFile, mapPath, System.StringComparison.OrdinalIgnoreCase) && old.Snapshot != null) System.IO.File.Copy(old.Snapshot, mapPath, true); else System.IO.File.Delete(mapPath); } catch { }   // it holds only the first steps
+                LoadSessBegin(old);
+                await LoadRestoreAsync();   // MapLoadingView.cs
+                GenStatus(why);
+                return;
+            }
+            GenDropKept(old);
             if (ex.Length > 0) GenStatus(_genLastStatus + " " + ex);
             GenShowLandWarn();   // ProcLandSeed.cs
         }
         if (_fastGenerationFast) { if (mapPath != null) await FastGenerationTrim(); FastGenerationOverlayOff(); _fastGenerationFast = false; }
         GeneratorMemoryRunEnd();
     }
+
+    LoadSess GenKeepOpenMap(string newPath)
+    {
+        var s = new LoadSess { Path = MapFile ?? "", Fast = true, Cancellable = false, PrevFile = MapFile ?? "", HadMap = _world != null && !string.IsNullOrEmpty(MapFile), PrevPw = _mapPassword, PrevPwLocked = _mapPasswordLocked };
+        if (!s.HadMap) return s;
+        if (_cam != null) { s.CamPos = _cam.GlobalPosition; s.Yaw = _yaw; s.Pitch = _pitch; s.Speed = _moveSpeed; s.CamSaved = true; }
+        if (!LoadNeedsSnapshot() && !string.Equals(MapFile, newPath, System.StringComparison.OrdinalIgnoreCase)) return s;   // same size and seed again: the file is already the new one
+        string tmp = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(LoadSnapshotPath()), $"generate_restore_{System.Environment.ProcessId}.map");
+        try { if (SaveTo(tmp)) s.Snapshot = tmp; } catch (System.Exception e) { GD.PrintErr("[procgen] copy of the open map failed: " + e.Message); }
+        try { System.IO.File.Delete(tmp + "_cctv_ids.txt"); } catch { }
+        return s;
+    }
+    static void GenDropKept(LoadSess s) { if (s?.Snapshot != null) try { System.IO.File.Delete(s.Snapshot); } catch { } }
 
     void GenProgress(string step, float frac)
     {

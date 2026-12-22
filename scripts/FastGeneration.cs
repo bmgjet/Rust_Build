@@ -135,6 +135,7 @@ public partial class Main
         _pmNoExtras = true; _generatorMemoryDataCommit = true;
         try { msg = await RunProcManagerAsync(rest, seed); }
         finally { _pmNoExtras = false; _generatorMemoryDataCommit = false; }
+        if (_pmStop != "") return msg;   // cancelled / failed: the old map comes back (ProcGen.cs)
         LogGeneratorMemory("generator steps after the tunnels (data)");
         string path = MapFile;
         if (!await FastGenerationRebuildOnce(path, null)) return msg + " | the map could not be opened again";
