@@ -31,7 +31,7 @@ public partial class Main
     sealed class PdState
     {
         public ProtectedContainer Raw;
-        public bool Protected, Broken;
+        public bool Protected, Broken, LockedTold;
         public List<ProtectedEntry> Plain;    // decrypted blocks as read (null = not unlocked: written back as read)
         public List<ProtectedEntry> Saved;    // plain blocks of the last save
         public string Password;               // password it was unlocked with
@@ -281,6 +281,11 @@ public partial class Main
         AzBeforeWrite();   // AiZones.cs: so do AI zones
         NpcSettingsBeforeWrite();   // ExtensionData.cs: and NPC spawn points with NPC settings
         if (_pd == null && !_pdCreate) return maps;
+        if (_pd != null && _pd.Plain == null && !_pd.LockedTold)
+        {
+            _pd.LockedTold = true;
+            Notify("This map's protected data is locked or damaged, so it is kept as it is. Rust Build settings of the prefabs inside it (crate events, names, groups) are not in this copy: keep the original map file.", LogNotice);
+        }
         if (_pd != null && _pd.Plain == null) { if (NpLive.Any()) GD.PrintErr("[npcpatrol] the map's protected data is locked here: NPC patrols not saved"); return maps; }   // never unlocked here: the file's block stays as it was
         var plain = _pd?.Plain?.Select(e => new ProtectedEntry { name = e.name, data = e.data }).ToList() ?? new List<ProtectedEntry>();
         var wp = PdWorldPrefabsBytes(newPrefabs, out int moved, out int dropped);
