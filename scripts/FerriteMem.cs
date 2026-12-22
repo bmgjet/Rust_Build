@@ -129,13 +129,21 @@ public partial class Main
     // ---- after a map load ----
     // The textures' decoded bytes (1-3 GB on a big map) were garbage only after LoadMemAfterBuild's collection, and stayed
     // committed. Unused entries go first, so that the same collection releases them.
+    int _fSettleRun;
     void FerriteLoadSettled() => _ = FerriteLoadSettledAsync();
     async Task FerriteLoadSettledAsync()
     {
         try
         {
-            await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
-            if (MapLoading || !FerriteReady) return;
+            // the end of the load: textures all swapped in and the load's own steps over (seconds on a slow PC)
+            int run = ++_fSettleRun;
+            double t0 = NowS;
+            do
+            {
+                await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
+                if (run != _fSettleRun || !FerriteReady || NowS - t0 > 300) return;   // another load started
+            }
+            while (MapLoading || !_ferriteTexDoneQ.IsEmpty);
             var sw = System.Diagnostics.Stopwatch.StartNew();
             long before = MemPrivateBytes();
             int n = _gfx.KeepCaches ? 0 : FerriteFreeUnused(), ev = FShimEvict();
