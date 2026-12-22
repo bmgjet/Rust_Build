@@ -334,7 +334,7 @@ public partial class Main
                 var p = places[pi];
                 float n = p.Density * NeCell * NeCell * dens;
                 if (n <= 0f) continue;
-                var rng = new Random(HashCode.Combine(cx, cz, pi, 7919));
+                var rng = new Random(unchecked(cx * 73856093 ^ cz * 19349663 ^ pi * 83492791 ^ 7919));
                 int count = (int)n + (rng.NextDouble() < n - (int)n ? 1 : 0);
                 buf.Clear();
                 for (int i = 0; i < count; i++)

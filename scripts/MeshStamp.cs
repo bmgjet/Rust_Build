@@ -135,7 +135,7 @@ public partial class Main
     }
 
     string MeshStampKey(MeshStampSettings e) => $"{e.Kind}|{e.Src}".ToLowerInvariant();
-    string MeshStampThumbPath(MeshStampSettings e) => System.IO.Path.Combine(MeshStampDir, $"{(uint)MeshStampKey(e).GetHashCode():x8}.png");
+    string MeshStampThumbPath(MeshStampSettings e) => System.IO.Path.Combine(MeshStampDir, $"{Fnv(MeshStampKey(e)):x8}.png");
 
     Texture2D MeshStampThumb(MeshStampSettings e)
     {

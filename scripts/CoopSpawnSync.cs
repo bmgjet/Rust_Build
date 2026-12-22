@@ -257,7 +257,7 @@ public partial class Main
     {
         if (_piLootCache.TryGetValue(ins, out var l)) return l;
         string prof = CategoryProfile(CoopCatOf(ins));
-        var items = PiRollLoot(ResolveDataGo(InstPath(ins)), prof, (NetIdOf(ins) ?? "").GetHashCode() & 0x7fffffff, out var src);
+        var items = PiRollLoot(ResolveDataGo(InstPath(ins)), prof, (int)(Fnv(NetIdOf(ins) ?? "") & 0x7fffffff), out var src);
         return _piLootCache[ins] = new PiLoot { Title = InstName(ins), Source = src, Items = items };
     }
 

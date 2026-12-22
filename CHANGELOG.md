@@ -27,6 +27,8 @@ The first open-source release.
 - <b>Map size</b>: a map scaled up, or with a prefab far outside its edge, opens at its own size.
 - <b>Resize and Crop Map</b> also move the NPC spawners, vehicles, Bradley / CH47 / cargo routes, NPC patrols, crate events, camera paths, cargo stops, markers and dig areas.
 - <b>Merge Map</b> takes Z the way it is shown everywhere else (north +), and says on screen when a value does not fit.
+- <b>Co-op play mode</b>: every player sees the same loot in the same crate.
+- <b>Map pictures</b> in the start screen and open dialogs are kept between starts, so they show at once. Only the newest 200 are stored, inside the editor's own data folder.
 - <b>Placing on the ground</b> (Prefab Brush, scatter, drop to ground, new spawns and path points) uses the exact terrain height, also on slopes.
 - <b>Merge Map</b>: undo brings every replaced prefab back.
 - <b>Effects</b>: explosions (C4, MLRS…) show their fire, and effects with sound play on the Ferrite client.

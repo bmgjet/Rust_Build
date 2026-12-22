@@ -200,8 +200,8 @@ public partial class Main
     // Worker: the map read and drawn like the fast loading picture, or the copy kept from last time.
     void MapPrevStart(string path, string key)
     {
-        string cache = ProjectSettings.GlobalizePath("user://map_previews");
-        string file = System.IO.Path.Combine(cache, $"{(uint)key.GetHashCode():x8}_{key.Length}.png");
+        string cache = UserFile("map_previews");
+        string file = System.IO.Path.Combine(cache, $"{Fnv(key):x8}_{key.Length}.png");
         string infoFile = file + ".txt";
         Task.Run(async () =>
         {
@@ -233,6 +233,8 @@ public partial class Main
                             System.IO.Directory.CreateDirectory(cache);
                             im.SavePng(file);
                             System.IO.File.WriteAllText(infoFile, info);
+                            foreach (var o in new System.IO.DirectoryInfo(cache).GetFiles("*.png").OrderByDescending(f => f.LastWriteTimeUtc).Skip(200))
+                                try { o.Delete(); System.IO.File.Delete(o.FullName + ".txt"); } catch { }
                         }
                     }
                     finally { _mapPrevGate.Release(); }
