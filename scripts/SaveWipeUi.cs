@@ -511,9 +511,20 @@ public partial class Main
     void SavWipeSaveAsDialog()
     {
         if (!SavOpen) return;
+        if (_wipeLast != null && _wipeLastApplied && SavIsDirty()) { SavWipeSaveAsPick(); return; }
+        // only previewed, never run, or undone: the file would still hold everything
+        var d = new ConfirmationDialog { Title = "Save as new file", DialogText = "The wipe is not applied to the open save, so the new file would not be wiped.\nPress ‘Apply to the open save’ first, or save the save as it is.", OkButtonText = "Save as it is" };
+        AddChild(d);
+        d.Confirmed += () => { d.QueueFree(); SavWipeSaveAsPick(); };
+        d.Canceled += d.QueueFree;
+        d.PopupCentered();
+    }
+
+    void SavWipeSaveAsPick()
+    {
         if (_wipeSaveDlg == null)
         {
-            _wipeSaveDlg = new FileDialog { Access = FileDialog.AccessEnum.Filesystem, FileMode = FileDialog.FileModeEnum.SaveFile, Title = "Save wiped server save as", OkButtonText = "Save" };
+            _wipeSaveDlg = new FileDialog { Access = FileDialog.AccessEnum.Filesystem, FileMode = FileDialog.FileModeEnum.SaveFile, Title = "Save server save as", OkButtonText = "Save" };
             _wipeSaveDlg.AddFilter("*.sav", "Rust server save");
             _wipeSaveDlg.FileSelected += f => { _wipeSaveDlg.Hide(); if (!f.EndsWith(".sav", StringComparison.OrdinalIgnoreCase)) f += ".sav"; SlowOp("Saving server save", () => SavSaveTo(f), System.IO.Path.GetFileName(f)); };
             AddChild(_wipeSaveDlg);

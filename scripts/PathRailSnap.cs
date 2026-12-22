@@ -82,8 +82,15 @@ public partial class Main
         {
             if (pv.BlobKind != 0 || PathTypeOf(pv) != "Rail" || pv.Data?.nodes == null || pv.Data.nodes.Length < 2) continue;
             var nn = pv.Data.nodes; int cnt = nn.Length;
+            bool ring = false;   // its own other end counts only when the rail already comes back round to it, else it would fold up
+            if (pv == self)
+            {
+                float len = 0f; for (int i = 1; i < cnt; i++) len += NodeU(nn[i]).DistanceTo(NodeU(nn[i - 1]));
+                ring = cnt > 3 && NodeU(nn[0]).DistanceTo(NodeU(nn[cnt - 1])) < len * 0.4f;
+            }
             for (int i = 0; i < cnt; i++)
             {
+                if (pv == self && !ring) break;
                 if (pv == self && !((selfNode == 0 && i == cnt - 1) || (selfNode == cnt - 1 && i == 0))) continue;   // own path: only the opposite end (closing a loop)
                 var a = nn[Math.Max(0, i - 1)]; var b = nn[Math.Min(cnt - 1, i + 1)];
                 var dir = new Vector3(b.x - a.x, b.y - a.y, b.z - a.z).Normalized();

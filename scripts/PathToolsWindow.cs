@@ -55,7 +55,7 @@ public partial class Main
         // ---- header
         var tr = PPRow(root);
         tr.AddChild(new Label { Text = "Type" });
-        _pathTypeOpt = PP("PathType", new OptionButton { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, TooltipText = "Path type for Create at View / Draw New (follows the selected path)" });
+        _pathTypeOpt = PP("PathType", new OptionButton { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, TooltipText = "Path type for New at View / Draw New (follows the selected path)" });
         foreach (var tl in PathTypeLabels) _pathTypeOpt.AddItem(tl);
         _pathTypeOpt.Selected = _newPathTypeIx;
         _pathTypeOpt.ItemSelected += i => { SetPathType((int)i); PPShowTypeTab(); };
@@ -289,11 +289,11 @@ public partial class Main
         _ppDraw.Text = _newPathMode ? "Finish (Enter)" : "Draw New";
         string t = _newPathType;
         _ppHint.Text = _newPathMode ? $"Drawing a new {PathTypeLabels[_newPathTypeIx]}: click the terrain to add nodes · Enter / Finish: done · Esc: cancel"
-            : t == "APC" ? "Click an APC route to select it, or New Route / Create at View. See the APC tab."
-            : t == "CH47" ? "Click the CH47 route to select it, or New Route / Create at View. See the CH47 tab."
+            : t == "APC" ? "Click an APC route to select it, or New Route / New at View. See the APC tab."
+            : t == "CH47" ? "Click the CH47 route to select it, or New Route / New at View. See the CH47 tab."
             : t == "NPC" ? "Click an NPC patrol to select it, or New at View / Draw New. See the NPC tab."
             : t == "Ocean" ? "The cargo ship path (one per map) — Create Path, draw it, or generate it in the Cargo tab."
-            : $"Click a {t.ToLowerInvariant()} to select it, or create one: Create at View (3 nodes at the screen centre) or Draw New (click nodes, Enter).";
+            : $"Click a {t.ToLowerInvariant()} to select it, or create one: New at View (3 nodes at the screen centre) or Draw New (click nodes, Enter).";
         // APC
         int bad = dist?.Count(d => d > ApcInterestMaxDist) ?? 0;
         if (!apc) _apcInfo.Text = $"{_apcVizes.Count} APC route(s) on this map — click one to edit it.";

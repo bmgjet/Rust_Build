@@ -778,7 +778,7 @@ public partial class Main
             var dir = System.IO.Path.GetDirectoryName(xmlPath);
             var xml = System.Xml.Linq.XDocument.Load(xmlPath);
             var surf = System.Linq.Enumerable.FirstOrDefault(xml.Descendants("Surface"));
-            if (surf == null) { GD.Print("[wc] no <Surface> element in XML"); return; }
+            if (surf == null) { GD.Print("[wc] no <Surface> element in XML"); ShowNotice("Import World Creator map", "This file has no <Surface> element: it is not a World Creator map.xml."); return; }
             var ci = System.Globalization.CultureInfo.InvariantCulture;
             int size = (int)float.Parse((string)surf.Attribute("Width"), ci);
             float hs = float.Parse((string)surf.Attribute("Height"), ci);
@@ -789,14 +789,14 @@ public partial class Main
             int worldSize = System.Math.Clamp(size, 1000, 6000); // importer: Mathf.Clamp(size,1000,6000)
 
             var rawPath = System.IO.Path.Combine(dir, "heightmap.raw");
-            if (!System.IO.File.Exists(rawPath)) { GD.Print("[wc] missing heightmap.raw"); return; }
+            if (!System.IO.File.Exists(rawPath)) { GD.Print("[wc] missing heightmap.raw"); ShowNotice("Import World Creator map", "heightmap.raw was not found next to the XML file."); return; }
             var raw = System.IO.File.ReadAllBytes(rawPath);
             int hres = (int)System.Math.Round(System.Math.Sqrt(raw.Length / 2.0));
             bool bit16 = hres * hres * 2 == raw.Length;
             if (!bit16)
             {
                 hres = (int)System.Math.Round(System.Math.Sqrt(raw.Length));
-                if (hres * hres != raw.Length) { GD.Print($"[wc] heightmap.raw size {raw.Length} is not a square u8/u16 grid"); return; }
+                if (hres * hres != raw.Length) { GD.Print($"[wc] heightmap.raw size {raw.Length} is not a square u8/u16 grid"); ShowNotice("Import World Creator map", "heightmap.raw is not a square 8-bit or 16-bit height map."); return; }
             }
             var height = new short[hres * hres];
             for (int i = 0; i < hres; i++)
@@ -847,13 +847,21 @@ public partial class Main
                 new MapData { name = "terrain", data = hbytes }, // Rust save writes the same array twice
                 new MapData { name = "water", data = new byte[hres * hres * 2] },
             };
-            if (splat != null)
-            {
-                maps.Add(new MapData { name = "splat", data = splat });
-                maps.Add(new MapData { name = "alpha", data = FilledBytes(sr * sr, 255) });
-                maps.Add(new MapData { name = "biome", data = new byte[5 * sr * sr] });
-                maps.Add(new MapData { name = "topology", data = new byte[4 * sr * sr] });   // int32 per texel
-            }
+            if (splat == null) { sr = System.Math.Max(512, hres - 1); splat = new byte[8 * sr * sr]; System.Array.Fill(splat, (byte)255, 4 * sr * sr, sr * sr); }   // no splatmaps: Grass, as on a new map
+            var biome = new byte[5 * sr * sr]; System.Array.Fill(biome, (byte)255, sr * sr, sr * sr);   // Temperate
+            // Ocean / Offshore where the terrain is under the sea, else there is no water at all
+            var topo = new int[sr * sr];
+            for (int z = 0; z < sr; z++)
+                for (int c = 0; c < sr; c++)
+                {
+                    float y = height[(int)((z + 0.5f) / sr * (hres - 1) + 0.5f) * hres + (int)((c + 0.5f) / sr * (hres - 1) + 0.5f)] / 32766f * MaxH + YOff;
+                    if (y < 0f) topo[z * sr + c] = y < -30f ? 1 << 7 | 1 << 18 : 1 << 7;
+                }
+            var tbytes = new byte[4 * sr * sr]; System.Buffer.BlockCopy(topo, 0, tbytes, 0, tbytes.Length);
+            maps.Add(new MapData { name = "splat", data = splat });
+            maps.Add(new MapData { name = "alpha", data = FilledBytes(sr * sr, 255) });
+            maps.Add(new MapData { name = "biome", data = biome });
+            maps.Add(new MapData { name = "topology", data = tbytes });
             var w = new WorldData
             {
                 size = (uint)worldSize,
@@ -864,7 +872,7 @@ public partial class Main
             GD.Print($"[wc] import '{System.IO.Path.GetFileName(xmlPath)}' xmlSize={size} worldSize={worldSize} minH={minH} maxH={maxH} height={hres}x{hres} {(bit16 ? "u16" : "u8")} splatRes={sr}");
             ReloadFromWorld(w, System.IO.Path.Combine(dir, System.IO.Path.GetFileNameWithoutExtension(xmlPath) + ".map"));
         }
-        catch (System.Exception e) { GD.Print($"[wc] import failed: {e.Message}"); }
+        catch (System.Exception e) { GD.Print($"[wc] import failed: {e.Message}"); ShowNotice("Import World Creator map", "The import failed:\n" + e.Message); }
     }
 
     // Uncompressed TGA reader : header at 12 (w,h int16; bpp byte), pixels BGRA/BGR.

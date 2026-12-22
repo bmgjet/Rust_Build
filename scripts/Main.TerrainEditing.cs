@@ -333,9 +333,10 @@ public partial class Main
     PanelContainer _dataIoPanel; OptionButton _dioLayer; Label _dioStatus; int _dioLayerIx;
     static readonly string[] LayerIoNames = { "Height", "Splat", "Biome", "Topology", "Alpha" };
 
+    void DataIoError(string t) { GD.Print("[dataio] ERROR " + t); ShowNotice("Terrain Data", t); }
     void ExportLayer(int lt)
     {
-        if (_world == null) { GD.Print("[dataio] ERROR no map loaded"); return; }
+        if (_world == null) { DataIoError("no map loaded"); return; }
         byte[] data; int res;
         // .redata is Unity-orientation interop format (raw terrain array = the
         // .map blob). Our runtime arrays are row-reversed (negate-Z), so reverse each layer back to Unity on
@@ -349,7 +350,7 @@ public partial class Main
             case 3: { data = (byte[])_topoMap.data.Clone(); ReverseRowsCellsInPlace(data, _topoRes, 1, 4); res = _topoRes; break; }
             default: { data = (byte[])_alphaMap.data.Clone(); ReverseRowsCellsInPlace(data, _alphaRes, 1, 1); res = _alphaRes; break; }
         }
-        if (data == null || data.Length == 0) { GD.Print($"[dataio] ERROR nothing to export for {LayerIoNames[lt]}"); return; }
+        if (data == null || data.Length == 0) { DataIoError($"nothing to export for {LayerIoNames[lt]}"); return; }
         var ed = new RustBuild.MapIO.ExportData { name = LayerIoNames[lt], size = (uint)_heightSize, data = data, res = res };
         string outPath = System.IO.Path.ChangeExtension(MapFile, null) + "_" + LayerIoNames[lt] + ".redata";
         try
@@ -369,17 +370,17 @@ public partial class Main
 
     void ImportLayer(int lt, string path)
     {
-        if (_world == null) { GD.Print("[dataio] ERROR no map loaded"); return; }
+        if (_world == null) { DataIoError("no map loaded"); return; }
         try
         {
             RustBuild.MapIO.ExportData ed;
             using (var fs = System.IO.File.OpenRead(path))
             using (var dec = new System.IO.MemoryStream(RustBuild.MapIO.Lz4NetFraming.DecompressAll(fs)))
                 ed = ProtoBuf.Serializer.Deserialize<RustBuild.MapIO.ExportData>(dec);
-            if (ed == null || ed.data == null || ed.data.Length == 0) { GD.Print("[dataio] ERROR invalid .redata file"); return; }
+            if (ed == null || ed.data == null || ed.data.Length == 0) { DataIoError("invalid .redata file"); return; }
             GD.Print($"[dataio] file name='{ed.name}' res={ed.res} size={ed.size} dataLen={ed.data.Length}");
-            if (ed.name != LayerIoNames[lt]) { GD.Print($"[dataio] ERROR InvalidType: file is '{ed.name}' but target layer is '{LayerIoNames[lt]}'"); return; }
-            if (ed.size != (uint)_heightSize) { GD.Print($"[dataio] ERROR InvalidSize: file size={ed.size} current map size={_heightSize}"); return; }
+            if (ed.name != LayerIoNames[lt]) { DataIoError($"This file holds the layer '{ed.name}', but the layer '{LayerIoNames[lt]}' is chosen."); return; }
+            if (ed.size != (uint)_heightSize) { DataIoError($"This file is from a {ed.size} m map; the open map is {_heightSize} m."); return; }
             // .redata arrives in Unity orientation; reverse to our runtime (row-reversed) frame so
             // the downstream writes land at the correct world positions. Row-reverse is self-inverse, so this
             // pairs with ExportLayer's reverse and keeps our own export→import round-trip byte-exact.
@@ -395,7 +396,7 @@ public partial class Main
             {
                 case 0: // Height: int16[res*res]
                 {
-                    if (ed.data.Length != _heightRaw.Length * 2) { GD.Print($"[dataio] ERROR InvalidSize: height data {ed.data.Length} != expected {_heightRaw.Length * 2}"); return; }
+                    if (ed.data.Length != _heightRaw.Length * 2) { DataIoError($"InvalidSize: height data {ed.data.Length} != expected {_heightRaw.Length * 2}"); return; }
                     var oldH = (short[])_heightRaw.Clone();
                     var newH = new short[_heightRaw.Length];
                     Buffer.BlockCopy(ed.data, 0, newH, 0, ed.data.Length);
@@ -408,7 +409,7 @@ public partial class Main
                 }
                 case 1: // Splat: 8 planar byte layers
                 {
-                    if (_splat == null || ed.data.Length != _splat.Length) { GD.Print($"[dataio] ERROR InvalidSize: splat data {ed.data.Length} != expected {_splat?.Length ?? 0}"); return; }
+                    if (_splat == null || ed.data.Length != _splat.Length) { DataIoError($"InvalidSize: splat data {ed.data.Length} != expected {_splat?.Length ?? 0}"); return; }
                     var oldS = _splat; var newS = ed.data;
                     _splat = newS; RebakeAlbedoRect(-_heightSize / 2 - 1, _heightSize / 2 + 1, -_heightSize / 2 - 1, _heightSize / 2 + 1);
                     Push(new DelegateOp("splat import",
@@ -418,7 +419,7 @@ public partial class Main
                 }
                 case 2: // Biome: 5 planar byte layers (blob replaced in place -> SaveMap passes it through)
                 {
-                    if (_biomeMap == null) { GD.Print("[dataio] ERROR no biome blob"); return; }
+                    if (_biomeMap == null) { DataIoError("no biome blob"); return; }
                     var oldB = _biomeMap.data; _biomeMap.data = ed.data;
                     int br2 = (int)Math.Round(Math.Sqrt(ed.data.Length / 5.0));
                     if (br2 * br2 * 5 == ed.data.Length) { _biomeRes = br2; _biomeChannels = 5; }
@@ -428,7 +429,7 @@ public partial class Main
                 }
                 case 3: // Topology: int32 bitmask
                 {
-                    if (_topoMap == null) { GD.Print("[dataio] ERROR no topology blob"); return; }
+                    if (_topoMap == null) { DataIoError("no topology blob"); return; }
                     var oldT = _topoMap.data;
                     var newTopo = new int[ed.data.Length / 4];
                     Buffer.BlockCopy(ed.data, 0, newTopo, 0, newTopo.Length * 4);
@@ -443,7 +444,7 @@ public partial class Main
                 }
                 default: // Alpha: single byte plane
                 {
-                    if (_alphaMap == null) { GD.Print("[dataio] ERROR no alpha blob"); return; }
+                    if (_alphaMap == null) { DataIoError("no alpha blob"); return; }
                     var oldA = _alphaMap.data; _alphaMap.data = ed.data;
                     Push(new DelegateOp("alpha import", () => { _alphaMap.data = oldA; }, () => { _alphaMap.data = ed.data; }));
                     break;

@@ -259,15 +259,15 @@ public partial class Main
             var pv = cl.Sub("pv");
             Row("Lock code", pv?.GetString("code") ?? "", "Code lock code (4 digits)", s => SavEdit(sel.Where(x => x.E.Has("codeLock")).ToList(), "set lock code", x => { var c = x.Tree.EnsureSub("codeLock"); c.EnsureSub("pv").SetString("code", s); c.SetBool("hasCode", s != ""); }));
             Row("Guest code", pv?.GetString("guestCode") ?? "", "", s => SavEdit(sel.Where(x => x.E.Has("codeLock")).ToList(), "set guest code", x => { var c = x.Tree.EnsureSub("codeLock"); c.EnsureSub("pv").SetString("guestCode", s == "" ? null : s); c.SetBool("hasGuestCode", s != ""); }));
-            Row("Authorized SteamIDs", string.Join(", ", pv?.All("users").Select(f => f.Raw) ?? Enumerable.Empty<ulong>()), "Comma separated", s => SavEdit(new List<SavView> { v }, "set lock users", x => SavSetIdList(x.Tree.EnsureSub("codeLock").EnsureSub("pv"), "users", s)));
+            Row("Authorized SteamIDs", string.Join(", ", pv?.All("users").Select(f => f.Raw) ?? Enumerable.Empty<ulong>()), "Comma separated", s => SavEdit(sel.Where(x => x.E.Has("codeLock")).ToList(), "set lock users", x => SavSetIdList(x.Tree.EnsureSub("codeLock").EnsureSub("pv"), "users", s)));
         }
         if (t.Sub("keyLock") is PbMessage kl) Row("Key code", kl.GetInt("code").ToString(Inv), "Key lock code (keys with this code open it)", s => { if (int.TryParse(s, out var k)) SavEdit(sel.Where(x => x.E.Has("keyLock")).ToList(), "set key code", x => x.Tree.EnsureSub("keyLock").SetInt("code", k)); });
         if (t.Sub("buildingPrivilege") is PbMessage bp)
-            Row("Authorized (TC)", string.Join(", ", bp.All("users").Select(f => f.Msg?.GetU64("userid") ?? 0)), "SteamIDs authorized on this tool cupboard, comma separated", s => SavEdit(new List<SavView> { v }, "set cupboard users", x => SavSetTcUsers(x.Tree.EnsureSub("buildingPrivilege"), s)));
+            Row("Authorized (TC)", string.Join(", ", bp.All("users").Select(f => f.Msg?.GetU64("userid") ?? 0)), "SteamIDs authorized on this tool cupboard, comma separated", s => SavEdit(sel.Where(x => x.E.Has("buildingPrivilege")).ToList(), "set cupboard users", x => SavSetTcUsers(x.Tree.EnsureSub("buildingPrivilege"), s)));
         if (t.Sub("sleepingBag") is PbMessage sb)
         {
-            Row("Bag name", sb.GetString("name") ?? "", "", s => SavEdit(new List<SavView> { v }, "set bag name", x => x.Tree.EnsureSub("sleepingBag").SetString("name", s)));
-            Row("Assigned to (SteamID)", sb.GetU64("deployerID").ToString(Inv), "Player who respawns here", s => { if (ulong.TryParse(s, out var id)) SavEdit(new List<SavView> { v }, "set bag owner", x => x.Tree.EnsureSub("sleepingBag").SetU64("deployerID", id)); });
+            Row("Bag name", sb.GetString("name") ?? "", "", s => SavEdit(sel.Where(x => x.E.Has("sleepingBag")).ToList(), "set bag name", x => x.Tree.EnsureSub("sleepingBag").SetString("name", s)));
+            Row("Assigned to (SteamID)", sb.GetU64("deployerID").ToString(Inv), "Player who respawns here", s => { if (ulong.TryParse(s, out var id)) SavEdit(sel.Where(x => x.E.Has("sleepingBag")).ToList(), "set bag owner", x => x.Tree.EnsureSub("sleepingBag").SetU64("deployerID", id)); });
         }
         // player
         if (e.IsPlayer && t.Sub("basePlayer") is PbMessage bpl)

@@ -690,6 +690,7 @@ public partial class Main
         }
         if (ops.Count > 0) Push(new CompositeOp("tunnel links", ops));
         GD.Print($"[tunnel] links built={built} failed={failed} pieces={ops.Count}");
+        if (failed > 0) Notify($"{built} link(s) built, {failed} station(s) not linked: put a free entrance behind the station, 40–140 m away.", LogWarn);
         TunScan();
         return built;
     }
