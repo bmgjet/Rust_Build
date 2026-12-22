@@ -89,6 +89,13 @@ public partial class Main
             int id = m.Id; var old = (x: m.X, z: m.Z); var now = u(m.X, m.Z);
             set.Add(n => { foreach (var k in _markers) if (k.Id == id) (k.X, k.Z) = n ? now : old; });
         }
+        // markers on the part that is cut off go (camera paths, cargo stops and co-op zones may lie outside the map)
+        var gone = _markers.Select((m, at) => (m, at)).Where(t => { var (x, z) = u(t.m.X, t.m.Z); return Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) > newSize * 0.5f + 0.001f; }).Select(t => (m: t.m.Clone(), t.at)).ToList();
+        if (gone.Count > 0) set.Add(n =>
+        {
+            if (n) _markers.RemoveAll(k => gone.Any(g => g.m.Id == k.Id));
+            else foreach (var (m, at) in gone) _markers.Insert(Math.Min(at, _markers.Count), m.Clone());
+        });
         if (_markers.Count > 0) set.Add(_ => MarkersRedraw());
         foreach (var z in _coopZones)
         {
