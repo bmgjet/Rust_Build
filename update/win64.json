@@ -5,13 +5,18 @@
     "file":  "RustBuildEditor-1.0.0-beta-win64.zip",
     "url":  "https://github.com/bmgjet/Rust_Build/releases/download/v1.0.0-beta/RustBuildEditor-1.0.0-beta-win64.zip",
     "page":  "https://github.com/bmgjet/Rust_Build/releases/tag/v1.0.0-beta",
-    "bytes":  92247333,
-    "sha256":  "42179e24728a3e587f1e7bd19b3f3b90fcd77afef6d47a02f23f173531cf6783",
-    "date":  "2026-12-22",
+    "bytes":  92254824,
+    "sha256":  "06538ff5b6f5a44259171b0afc9d799287ddf1df19b18128f833e5c42428214f",
+    "date":  "2026-12-23",
     "notes":  [
                   "Open source: Rust Build can now be built from source by anyone. build.bat downloads everything it needs.",
                   "Help on GitHub: the how-to, this change log and the downloads are now in the GitHub repository. The how-to in the editor still works offline.",
                   "Updates from GitHub: Help ▸ Check for Updates… asks this repository.",
-                  "Starts on more PCs: on Windows Rust Build now starts with Direct3D 12 instead of Vulkan. Some AMD Vulkan drivers crashed before the window was ready."
+                  "Starts on more PCs: on Windows Rust Build now starts with Direct3D 12 instead of Vulkan. Some AMD Vulkan drivers crashed before the window was ready.",
+                  "Windows open in the right layout: the Tattoo Editor, Skin Editor, Skin Creator, Bundle Explorer, Co-op and Brush windows no longer open with their contents squashed until you resize them.",
+                  "Quieter start: the \"Ferrite client loaded\" message is gone.",
+                  "Less memory on a Ferrite client: about 2 GB less after a large map has loaded. Unused models and textures are now unloaded, and the video memory limit in Preferences also applies to Ferrite textures.",
+                  "Native environment: grass and plants reuse their memory while the camera moves, and switching native water or native environment off frees what they used.",
+                  "Play mode: leaving play mode gives its collision memory back."
               ]
 }

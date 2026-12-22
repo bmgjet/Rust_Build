@@ -5,13 +5,18 @@
     "file":  "RustBuild-arm64.apk",
     "url":  "https://github.com/bmgjet/Rust_Build/releases/download/v1.0.0-beta/RustBuild-arm64.apk",
     "page":  "https://github.com/bmgjet/Rust_Build/releases/tag/v1.0.0-beta",
-    "bytes":  59240738,
-    "sha256":  "72e121ade796ea7c78dab20b7741dc6128d6fb51645b23c6f29b00739f1cf453",
-    "date":  "2026-12-22",
+    "bytes":  59249004,
+    "sha256":  "ee1fd37c3e48b87902f25c847ef5181e95a7e065759dd4a7b6a89cf4546a7ce2",
+    "date":  "2026-12-23",
     "notes":  [
                   "Open source: Rust Build can now be built from source by anyone. build.bat downloads everything it needs.",
                   "Help on GitHub: the how-to, this change log and the downloads are now in the GitHub repository. The how-to in the editor still works offline.",
                   "Updates from GitHub: Help ▸ Check for Updates… asks this repository.",
-                  "Starts on more PCs: on Windows Rust Build now starts with Direct3D 12 instead of Vulkan. Some AMD Vulkan drivers crashed before the window was ready."
+                  "Starts on more PCs: on Windows Rust Build now starts with Direct3D 12 instead of Vulkan. Some AMD Vulkan drivers crashed before the window was ready.",
+                  "Windows open in the right layout: the Tattoo Editor, Skin Editor, Skin Creator, Bundle Explorer, Co-op and Brush windows no longer open with their contents squashed until you resize them.",
+                  "Quieter start: the \"Ferrite client loaded\" message is gone.",
+                  "Less memory on a Ferrite client: about 2 GB less after a large map has loaded. Unused models and textures are now unloaded, and the video memory limit in Preferences also applies to Ferrite textures.",
+                  "Native environment: grass and plants reuse their memory while the camera moves, and switching native water or native environment off frees what they used.",
+                  "Play mode: leaving play mode gives its collision memory back."
               ]
 }

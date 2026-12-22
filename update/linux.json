@@ -5,13 +5,18 @@
     "file":  "RustBuild-linux-x86_64.tar.gz",
     "url":  "https://github.com/bmgjet/Rust_Build/releases/download/v1.0.0-beta/RustBuild-linux-x86_64.tar.gz",
     "page":  "https://github.com/bmgjet/Rust_Build/releases/tag/v1.0.0-beta",
-    "bytes":  84651465,
-    "sha256":  "d384ed9a30c4f981fa9790978a1a7a9d99e8db272beff5943bf446ed5b3ea723",
-    "date":  "2026-12-22",
+    "bytes":  84664435,
+    "sha256":  "c0a06839062ae7a192221b09339257bf3cf58406384b5f1aeba395a4c5e07b26",
+    "date":  "2026-12-23",
     "notes":  [
                   "Open source: Rust Build can now be built from source by anyone. build.bat downloads everything it needs.",
                   "Help on GitHub: the how-to, this change log and the downloads are now in the GitHub repository. The how-to in the editor still works offline.",
                   "Updates from GitHub: Help ▸ Check for Updates… asks this repository.",
-                  "Starts on more PCs: on Windows Rust Build now starts with Direct3D 12 instead of Vulkan. Some AMD Vulkan drivers crashed before the window was ready."
+                  "Starts on more PCs: on Windows Rust Build now starts with Direct3D 12 instead of Vulkan. Some AMD Vulkan drivers crashed before the window was ready.",
+                  "Windows open in the right layout: the Tattoo Editor, Skin Editor, Skin Creator, Bundle Explorer, Co-op and Brush windows no longer open with their contents squashed until you resize them.",
+                  "Quieter start: the \"Ferrite client loaded\" message is gone.",
+                  "Less memory on a Ferrite client: about 2 GB less after a large map has loaded. Unused models and textures are now unloaded, and the video memory limit in Preferences also applies to Ferrite textures.",
+                  "Native environment: grass and plants reuse their memory while the camera moves, and switching native water or native environment off frees what they used.",
+                  "Play mode: leaving play mode gives its collision memory back."
               ]
 }
