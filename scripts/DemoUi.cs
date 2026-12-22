@@ -166,10 +166,10 @@ public partial class Main
         _demDistSlider = new HSlider { MinValue = 1.5, MaxValue = 25, Step = 0.5, CustomMinimumSize = new Vector2(80, 0), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, TooltipText = "Follow camera distance" };
         _demDistSlider.ValueChanged += x => { if (!_demSync && _dem != null) _dem.FollowDist = (float)x; };
         ch.AddChild(_demDistSlider);
-        _demWatchLbl = new Label { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClipText = true };
+        _demWatchLbl = new Label { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _demWatchLbl.AddThemeColorOverride("font_color", DemColWatch);
-        ch.AddChild(_demWatchLbl);
         vb.AddChild(ch);
+        vb.AddChild(_demWatchLbl);   // its own line: the name, health and weapon were cut off
         var oh = new HFlowContainer(); oh.AddThemeConstantOverride("h_separation", 10);
         var folds = new HBoxContainer(); folds.AddThemeConstantOverride("separation", 2);
         vb.AddChild(folds);
@@ -196,7 +196,7 @@ public partial class Main
         var pv = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         _demPlayerTree = new Tree { Columns = 5, ColumnTitlesVisible = true, HideRoot = true, SelectMode = Tree.SelectModeEnum.Row, SizeFlagsVertical = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 150), TooltipText = "Click a player to watch them." };
         string[] pc = { "Player", "SteamID", "Team", "HP", "K / D  hits / shots" };
-        for (int i = 0; i < pc.Length; i++) { _demPlayerTree.SetColumnTitle(i, pc[i]); _demPlayerTree.SetColumnExpand(i, i == 0); _demPlayerTree.SetColumnCustomMinimumWidth(i, i switch { 0 => 90, 1 => 140, 2 => 36, 3 => 36, _ => 92 }); }
+        for (int i = 0; i < pc.Length; i++) { _demPlayerTree.SetColumnTitle(i, pc[i]); _demPlayerTree.SetColumnExpand(i, i == 0); _demPlayerTree.SetColumnCustomMinimumWidth(i, i switch { 0 => 90, 1 => 140, 2 => 36, 3 => 48, _ => 92 }); }
         _demPlayerTree.ItemSelected += () => { if (_demSync) return; var it = _demPlayerTree.GetSelected(); if (it != null) { DemWatch((int)it.GetMetadata(0)); if (_dem != null && _dem.Cam == DemCamFree) { } } };
         pv.AddChild(_demPlayerTree);
         vb.AddChild(pv);

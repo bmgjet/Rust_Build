@@ -44,7 +44,7 @@ public partial class Main
     // gravel / coal (railway gravel, gravel piles at monuments such as the large excavator) and masked _DETAILLAYER_ON colours.
     // The page has no detail slot, so the tint is baked into a copy of the albedo texture.
     int _wpLastTints;   // tinted textures in the last export (check)
-    sealed class WpTint { public Texture2D Mask; public Color C; public bool Mix; }
+    sealed class WpTint { public Texture2D Mask; public Color C; public bool Mix; public (Color r, Color g, Color b)? Cz; }   // Cz: clothing colours per mask channel
     // One spawned model: its mesh parts (in the model's own space) and every place it stands. Cat: 0 trees and bushes,
     // 1 resources (ore, collectables, logs), 2 loot and junk piles. The page draws them instanced, per map cell.
     sealed class WpSpawn { public int Cat; public readonly List<(int g, int m, Transform3D local)> Parts = new(); public readonly List<Transform3D> Inst = new(); }
@@ -252,7 +252,7 @@ public partial class Main
         var tintKey = new Dictionary<(ulong, ulong, uint, bool), int>();
         int TexTinted(Texture2D t, WpTint tint)
         {
-            var k = (t.GetInstanceId(), tint.Mask?.GetInstanceId() ?? 0UL, tint.C.ToRgba32(), tint.Mix);
+            var k = (t.GetInstanceId(), tint.Mask?.GetInstanceId() ?? 0UL, tint.C.ToRgba32() ^ (tint.Cz is { } cz ? cz.r.ToRgba32() * 31u ^ cz.g.ToRgba32() * 131u ^ cz.b.ToRgba32() * 1031u : 0u), tint.Mix);
             if (tintKey.TryGetValue(k, out int i)) return i;
             i = sc.Texs.Count; sc.Texs.Add((t, false)); sc.TexTint[i] = tint; tintKey[k] = i; return i;
         }
@@ -312,6 +312,21 @@ public partial class Main
                     var c = sh.Lerp(dp, 0.3f);
                     w.Col = new Color(c.R, c.G, c.B, Mathf.Clamp(c.A, 0.55f, 0.85f)); w.Alpha = 2; w.Side = 1; w.Rough = 0.3f;
                     w.Emit = new Color(c.R, c.G, c.B); w.EmitE = 0.35f;   // the editor's water is lit by the sky: not near black
+                    i = sc.Mats.Count; sc.Mats.Add(w); matKey[k] = i; return i;
+                }
+                if (shm.Shader != null && _ofColorizeShader.Contains(shm.Shader) && shm.GetShaderParameter("albedo_tex").Obj is Texture2D ca && shm.GetShaderParameter("mask_tex").Obj is Texture2D cm)
+                {
+                    // clothing recoloured by R/G/B areas (Outfit.cs OfClothMat: the red hoodie is a grey one with a red area)
+                    Color Cp(string n) => shm.GetShaderParameter(n) is var cv && cv.VariantType == Variant.Type.Color ? cv.AsColor() : new Color(0.7354f, 0.7354f, 0.7354f);
+                    w.Tex = TexTinted(ca, new WpTint { Mask = cm, C = Colors.White, Cz = (Cp("col_r"), Cp("col_g"), Cp("col_b")) });
+                    w.Col = Cp("albedo_color");
+                    var us = shm.GetShaderParameter("uv_scale"); var uo = shm.GetShaderParameter("uv_offset");
+                    if (us.VariantType == Variant.Type.Vector3) w.S = new Vector2(us.AsVector3().X, us.AsVector3().Y);
+                    if (uo.VariantType == Variant.Type.Vector3) w.O = new Vector2(uo.AsVector3().X, uo.AsVector3().Y);
+                    w.Rough = shm.GetShaderParameter("rough").AsSingle();
+                    if (normals && shm.GetShaderParameter("normal_tex").Obj is Texture2D cn) { w.Nrm = TexOf(cn, true); w.NScale = shm.GetShaderParameter("normal_scale").AsSingle(); }
+                    float cut = shm.GetShaderParameter("alpha_cut").AsSingle(); if (cut > 0f) { w.Alpha = 1; w.Cut = cut; }
+                    if (shm.Shader == _ofColorizeShader[0]) w.Side = 1;
                     i = sc.Mats.Count; sc.Mats.Add(w); matKey[k] = i; return i;
                 }
                 foreach (var nm in new[] { "albedo_tex", "albedo_texture", "tex", "albedo", "main_tex", "texture_albedo" })
@@ -924,6 +939,18 @@ public partial class Main
         }
         float dr = SrgbToLin(t.C.R), dg = SrgbToLin(t.C.G), db = SrgbToLin(t.C.B), da = Math.Clamp(t.C.A, 0f, 1f);
         var o = new byte[px.Length];
+        if (t.Cz is { } z && mp != null)   // clothing: each mask channel multiplies by twice its colour
+        {
+            float[] F(Color c) => new[] { 2f * SrgbToLin(c.R) - 1f, 2f * SrgbToLin(c.G) - 1f, 2f * SrgbToLin(c.B) - 1f };
+            float[] zr = F(z.r), zg = F(z.g), zb = F(z.b);
+            for (int i = 0; i + 3 < px.Length; i += 4)
+            {
+                float mr = mp[i] / 255f, mg = mp[i + 1] / 255f, mb = mp[i + 2] / 255f;
+                for (int c = 0; c < 3; c++) o[i + c] = WpToSrgb(WpSrgbLut[px[i + c]] * (1f + zr[c] * mr) * (1f + zg[c] * mg) * (1f + zb[c] * mb));
+                o[i + 3] = px[i + 3];
+            }
+            return Image.CreateFromData(w, h, false, Image.Format.Rgba8, o);
+        }
         for (int i = 0; i + 3 < px.Length; i += 4)
         {
             float k = da * (mp != null ? mp[i] / 255f : 1f);
