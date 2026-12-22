@@ -31,6 +31,8 @@ A cargo ship sails the map's cargo path and docks at the harbors, with the serve
 
 > **Tip:** While docked, the harbor's swing bridges and container blocks move like in the game.
 
+> **Tip:** The test sails the path and the harbors only. Your own cargo stops and no-leave areas (<b>Path Tools ▸ Cargo</b>) are run by the RustBuildHelper plugin on the server, not here.
+
 <img src="../help/img/cargo_sim.webp" alt="Cargo Ship Test: the ship approaching a harbor at ×8">
 
 <sub>Cargo Ship Test: the ship approaching a harbor at ×8</sub>
@@ -45,7 +47,7 @@ A cargo ship sails the map's cargo path and docks at the harbors, with the serve
 
 <b>Tools</b> ▸ <b>Simulations</b> ▸ <b>CH47 Assault (nearest oil rig)… · CH47 Clearance Check (nearest oil rig)… · Oil Rig Locked Crates</b>
 
-Hacking an oil rig's locked crate calls in a CH47 that flies in from 500 m out, lands on the rig and drops off heavy scientists, like on the server.
+Hacking an oil rig's locked crate calls in a CH47 that flies in from about 300 m out, lands on the rig and drops off heavy scientists, like on the server.
 
 1. With <b>Oil Rig Locked Crates</b> ticked (on by default), each oil rig shows a dummy locked crate at the server's spawn spot, labelled <i>Locked Crate (click: CH47 assault)</i>.
 2. Click the crate and confirm <b>Simulate CH47 assault</b>, or use <b>CH47 Assault (nearest oil rig)…</b> for the rig nearest the camera.

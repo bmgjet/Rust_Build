@@ -40,6 +40,7 @@ public partial class Main
         public readonly List<RsCrate> Crates = new(); public readonly List<RsGuard> Guards = new();
         public NV Crate, Orbit; public bool AfterRoute; public float HandoverD = -1f;
         public readonly List<string> Log = new();
+        public bool WasOverMap;   // flew over the map: the camera stays there when the CH47 leaves
     }
     RsSim _rs; SimUi _rsUi; OptionButton _rsWhat; ulong _rsWorldId;
 
@@ -150,7 +151,7 @@ public partial class Main
         s.H.Heavies.Clear();
         foreach (var c in s.Crates) SimFree(c.Node);
         GD.Print($"[rsim] stopped ({why}) after {SimClock(s.H.Time)}");
-        RsSay($"Simulation {why}. {(s.Log.Count > 0 ? s.Log[^1] : "")}");
+        RsSay(s.Log.Count > 0 && !why.EndsWith(s.Log[^1]) ? $"Simulation {why}. {s.Log[^1]}" : $"Simulation {why}");
         RsUiRefresh();
     }
 
@@ -353,7 +354,9 @@ public partial class Main
                 AnimAvatarTick(hv.Av, new AnimIn { Vel = vel, Yaw = hv.Yaw, Grounded = true }, adt);
                 hv.Av.Root.GlobalTransform = new Transform3D(new Basis(Vector3.Up, hv.Av.BodyYaw), hv.Pos);
             }
-        if (h.State < 2) SimFollow(_rsUi, G(h.Root));
+        float off = Mathf.Max(Mathf.Abs(h.Root.X), Mathf.Abs(h.Root.Z)) - _heightSize * 0.5f;
+        if (off < 0f) s.WasOverMap = true;
+        if (h.State < 2 && !(s.WasOverMap && off > 150f)) SimFollow(_rsUi, G(h.Root));
         RsSay(RsStatus(s));
     }
 

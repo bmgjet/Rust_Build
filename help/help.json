@@ -7948,7 +7948,8 @@
        ],
        "tips": [
         "If the map has no cargo path, the path a server would generate is used (it is not saved); make your own on the [b]Cargo[/b] tab of [url=#tpath-tools]Path Tools[/url].",
-        "While docked, the harbor's swing bridges and container blocks move like in the game."
+        "While docked, the harbor's swing bridges and container blocks move like in the game.",
+        "The test sails the path and the harbors only. Your own cargo stops and no-leave areas ([b]Path Tools ▸ Cargo[/b]) are run by the RustBuildHelper plugin on the server, not here."
        ],
        "media": [
         {
@@ -7965,7 +7966,7 @@
        "id": "sim-ch47",
        "t": "CH47 assault on the oil rigs",
        "short": "CH47 assault",
-       "what": "Hacking an oil rig's locked crate calls in a CH47 that flies in from 500 m out, lands on the rig and drops off heavy scientists, like on the server.",
+       "what": "Hacking an oil rig's locked crate calls in a CH47 that flies in from about 300 m out, lands on the rig and drops off heavy scientists, like on the server.",
        "after": "[b][font_size=15]Is the oil rig clear enough for the CH47?[/font_size][/b]\n\n[indent]1. Use [b]Tools ▸ Simulations ▸ CH47 Clearance Check (nearest oil rig)…[/b], or [b]Check clearance only[/b] in the CH47 window: the whole assault runs instantly, without the animation.[/indent]\n[indent]2. The CH47's body and both rotors are tested against the terrain and every prefab near its flight path, including your own builds and the rig's cranes and towers. It climbs over and steers around obstacles the way the server's CH47 does.[/indent]\n[indent]3. The result pops up and stays in the window: [b]✓ Clear[/b], or [b]✗ Blocked[/b] with a list of what it hits (name, part, approach / landing / departure, distance along the path). Click a row to fly there; [b]Select blockers[/b] selects them so you can move or delete them.[/indent]\n[indent]4. The flight path is coloured by how much room there is, and each hit gets a marker. A slow bump, a rotor blade brushing something or a near miss inside the [b]Safety margin[/b] is shown as a warning, not a block.[/indent]\n[indent]5. The CH47 always comes in from the map edge nearest the rig. Tick [b]Check clearance only: also test 8 approach directions[/b] to see if the rig is clear from every side, for example [i]clear from 7 of 8, blocked from S[/i].[/indent]\n\nOptions: [b]Check collisions[/b] (on by default) for the normal fly-through too, and [b]Stop at first hit[/b] to freeze the CH47 where it first touches something.",
        "path": [
         "Tools",

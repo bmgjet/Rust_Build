@@ -215,6 +215,7 @@ public partial class Main
         { "Set Up the Terrain", "start-heightmap" }, { "Spawn Populations and Trees", "tm-spawnpop" }, { "Transform Selection", "edit-transform" },
         { "Undo History", "edit-undo" }, { "Visibility Filter", "view-visfilter" }, { "AI Assistant Activity", "ai-what" }, { "What's New", "new-latest" },
         { "Find", "edit-find" }, { "Map Data", "tm-data" }, { "Upload Map", "help-upload" }, { "Console", "help-console" },
+        { "CH47 Route / Crate Event", "sim-ch47route" },
     };
 
     static string HelpNorm(string s)
