@@ -135,7 +135,7 @@ public partial class Main
         vb.MoveChild(_catRow, Math.Min(1, vb.GetChildCount() - 1));
     }
 
-    bool CategoryEditable(Inst ins) => InstAlive(ins) && !IsBlockInst(ins) && !EntProxySet.Contains(ins);
+    bool CategoryEditable(Inst ins) => InstAlive(ins) && !IsBlockInst(ins) && !BoatSkipSave(ins) && !EntProxySet.Contains(ins);
     string RawCategory(Inst ins) => (ins.MapIndex >= 0 && _world?.prefabs != null && ins.MapIndex < _world.prefabs.Count ? _world.prefabs[ins.MapIndex].category : ins.Orig?.category) ?? "";
 
     // UiInspectorTick hook.

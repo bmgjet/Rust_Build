@@ -36,12 +36,21 @@ public partial class Main
         if (_undoPanel != null && _undoPanel.Visible) RefreshUndoHistory();
     }
 
+    // after undo / redo: prefabs the step took off the map leave the selection
+    void SelectionDropGone()
+    {
+        if (_selection.RemoveAll(i => i?.Node == null || !IsInstanceValid(i.Node) || !i.Node.IsInsideTree()) == 0) return;
+        if (_selected == null || !_selection.Contains(_selected)) { if (_selection.Count > 0) SetPrimaryBox(_selection[^1]); else Select(null); }
+        else SetPrimaryBox(_selected);
+    }
+
     void Undo()
     {
         if (_undoTop <= 0) { GD.Print("[undo] nothing to undo"); return; }
         _undoTop--;
         var op = _undoStack[_undoTop];
         WaterBatch(op.DoUndo);   // SelectionPerf.cs: one water rebuild per step, not one per trigger volume
+        SelectionDropGone();
         if (_tunnelMode) { _tunPending.Clear(); TunScan(); }
         GD.Print($"[undo] -{op.Label} (depth={_undoTop}/{_undoStack.Count})");
         ZipMarkDirty();
@@ -59,6 +68,7 @@ public partial class Main
         if (_undoTop >= _undoStack.Count) { GD.Print("[redo] nothing to redo"); return; }
         var op = _undoStack[_undoTop];
         WaterBatch(op.DoRedo);   // SelectionPerf.cs
+        SelectionDropGone();
         _undoTop++;
         if (_tunnelMode) { _tunPending.Clear(); TunScan(); }
         GD.Print($"[redo] {op.Label} (depth={_undoTop}/{_undoStack.Count})");

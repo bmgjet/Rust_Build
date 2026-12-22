@@ -407,7 +407,13 @@ public partial class Main
                 continue;
             }
             float h = DrawnTerrainY(p.X, p.Z);   // brush25: the drawn surface (nearest-sample steps hid ground behind each step)
-            if (p.Y <= h) { hit = RayRefine(o, d, t - step, t); return true; }   // BrushStrokeGaps.cs: bisect to the surface
+            if (p.Y <= h)
+            {
+                hit = RayRefine(o, d, t - step, t);   // BrushStrokeGaps.cs: bisect to the surface
+                // far away the drawn mesh is coarse: what is placed there goes on the exact ground
+                if (Mathf.Abs(hit.X) <= _terrHalf && Mathf.Abs(hit.Z) <= _terrHalf) hit.Y = SampleTerrain(hit.X, hit.Z);
+                return true;
+            }
             step = Mathf.Max(0.5f, t * 0.005f);   // brush25: finer march (grazing rays stepped over hill crests)
         }
         return false;
