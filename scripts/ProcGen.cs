@@ -233,6 +233,7 @@ public partial class Main
                 FastGenerationOverlayOff(); _fastGenerationFast = false;
                 GeneratorMemoryRunEnd();
                 try { System.IO.File.Delete(mapPath); } catch { }   // it holds only the first steps
+                _recentMaps.RemoveAll(p => string.Equals(p, System.IO.Path.GetFullPath(mapPath), System.StringComparison.OrdinalIgnoreCase)); SavePrefs(); RebuildRecentMenu();
                 LoadSessBegin(old);
                 await LoadRestoreAsync();   // MapLoadingView.cs
                 GenStatus(why);

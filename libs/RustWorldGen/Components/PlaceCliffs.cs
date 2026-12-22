@@ -87,6 +87,29 @@ public class PlaceCliffs : ProceduralComponent
 		new Vector3(offset_c, offset_c, offset_r)
 	};
 
+	// The chain search below tries every following piece recursively; on a long steep coast (custom height maps) the number of
+	// chains explodes and it never ended. The budget counts work, not time, so a seed gives the same map on every PC:
+	// 1 per spot tried, 9 more when it reaches the anchors, 48 more when it reaches the filters (about 30 million a second).
+	// Normal maps up to 6000 m need up to 240 million for one chain. Out of budget = the longest chain found so far.
+	private const long ChainBudget = 1000000000L, TotalBudget = 1500000000L, ChainBudgetLate = 5000000L;
+	private long _chainWork, _chainLimit, _totalWork;
+	private int _chainCalls, _chainsCut;
+
+	private void ChainBegin()
+	{
+		_chainWork = 0L;
+		_chainLimit = (_totalWork >= TotalBudget) ? ChainBudgetLate : ChainBudget;
+	}
+
+	private void ChainEnd()
+	{
+		_totalWork += _chainWork;
+		if (_chainWork > _chainLimit)
+		{
+			_chainsCut++;
+		}
+	}
+
 	public override void Process(uint seed)
 	{
 		if (World.Networked)
@@ -94,6 +117,8 @@ public class PlaceCliffs : ProceduralComponent
 			// game: World.Spawn("Decor", "assets/bundled/prefabs/autospawn/" + ResourceFolder + "/") -- networked worlds only (World.Networked is always false here)
 			return;
 		}
+		_totalWork = 0L;
+		_chainsCut = 0;
 		TerrainHeightMap heightMap = TerrainMeta.HeightMap;
 		Prefab[] array = Prefab.Load("assets/bundled/prefabs/autospawn/" + ResourceFolder);
 		if (array == null || array.Length == 0)
@@ -170,8 +195,12 @@ public class PlaceCliffs : ProceduralComponent
 				random.ApplyDecorComponents(ref pos, ref rot, ref scale);
 				if (random.ApplyTerrainFilters(pos, rot, scale) && random.ApplyTerrainAnchors(ref pos, rot, scale, AnchorModeInitial, ((FilterModeInitial & SpawnFilterMode.TerrainAnchorPoints) != 0) ? Filter : null) && !(pos.y < (float)num7) && !(pos.y > (float)num8) && random.ApplyTerrainChecks(pos, rot, scale, ((FilterModeInitial & SpawnFilterMode.TerrainCheckPoints) != 0) ? Filter : null) && random.ApplyWaterChecks(pos, rot, scale) && random.ApplyEnvironmentVolumeChecks(pos, rot, scale) && random.CheckTerrainFootprint(pos, rot, scale))
 				{
+					ChainBegin();
 					CliffPlacement cliffPlacement = PlaceMale(array3, ref seed, random, pos, rot, scale);
+					ChainEnd();
+					ChainBegin();
 					CliffPlacement cliffPlacement2 = PlaceFemale(array4, ref seed, random, pos, rot, scale);
+					ChainEnd();
 					random.FillTerrainFootprint(pos, rot, scale);
 					World.AddPrefab("Decor", random, pos, rot, scale);
 					while (cliffPlacement != null && cliffPlacement.prefab != null && RustWorldGen.BrushArea.Inside(cliffPlacement.pos.x, cliffPlacement.pos.z))
@@ -192,6 +221,10 @@ public class PlaceCliffs : ProceduralComponent
 				}
 			}
 		}
+		if (_chainsCut > 0)
+		{
+			Debug.Log($"[PlaceCliffs] {ResourceFolder}: search budget used up for {_chainsCut} chain(s), {_totalWork / 1000000L} million in all; the longest chain found so far was used");
+		}
 	}
 
 	private CliffPlacement PlaceMale(Prefab[] prefabs, ref uint seed, Prefab parentPrefab, Vector3 parentPos, Quaternion parentRot, Vector3 parentScale)
@@ -208,6 +241,14 @@ public class PlaceCliffs : ProceduralComponent
 	{
 		CliffPlacement cliffPlacement = null;
 		if (parentAngle > 160 || parentAngle < -160)
+		{
+			return cliffPlacement;
+		}
+		if ((++_chainCalls & 127) == 0)
+		{
+			RustWorldGen.WorldGenContext.Config?.Cancel.ThrowIfCancellationRequested();
+		}
+		if (_chainWork > _chainLimit)
 		{
 			return cliffPlacement;
 		}
@@ -252,6 +293,7 @@ public class PlaceCliffs : ProceduralComponent
 						Vector3[] array = offsets;
 						foreach (Vector3 vector2 in array)
 						{
+							_chainWork++;
 							scale = prefab.Object.transform.localScale * num10;
 							rot = Quaternion.Euler(0f, k * j, 0f) * parentRot;
 							pos = vector - rot * (Vector3.Scale(val3.worldPosition, scale) + vector2);
@@ -275,8 +317,9 @@ public class PlaceCliffs : ProceduralComponent
 							{
 								continue;
 							}
+							_chainWork += 9L;
 							prefab.ApplyDecorComponents(ref pos, ref rot, ref scale);
-							if (!prefab.ApplyTerrainAnchors(ref pos, rot, scale, AnchorModeRepeat, ((FilterModeRepeat & SpawnFilterMode.TerrainAnchorPoints) != 0) ? Filter : null) || pos.y < (float)num5 || pos.y > (float)num6 || !prefab.ApplyTerrainChecks(pos, rot, scale, ((FilterModeRepeat & SpawnFilterMode.TerrainCheckPoints) != 0) ? Filter : null) || !prefab.ApplyTerrainFilters(pos, rot, scale) || !prefab.ApplyWaterChecks(pos, rot, scale) || !prefab.ApplyEnvironmentVolumeChecks(pos, rot, scale))
+							if (!prefab.ApplyTerrainAnchors(ref pos, rot, scale, AnchorModeRepeat, ((FilterModeRepeat & SpawnFilterMode.TerrainAnchorPoints) != 0) ? Filter : null) || pos.y < (float)num5 || pos.y > (float)num6 || !prefab.ApplyTerrainChecks(pos, rot, scale, ((FilterModeRepeat & SpawnFilterMode.TerrainCheckPoints) != 0) ? Filter : null) || (_chainWork += 48L) < 0L || !prefab.ApplyTerrainFilters(pos, rot, scale) || !prefab.ApplyWaterChecks(pos, rot, scale) || !prefab.ApplyEnvironmentVolumeChecks(pos, rot, scale))
 							{
 								continue;
 							}

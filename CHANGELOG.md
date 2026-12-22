@@ -32,6 +32,7 @@ The first open-source release.
 - <b>New Procedural Map</b>: Cancel with <b>Road tunnels (early)</b> on brings the open map back. Generating the same size and seed again no longer replaces the older map file.
 - <b>CopyPaste</b> import and export keep the skins of blocks and deployables.
 - <b>Road tunnels, caves and prefab snapping</b> work on a Ferrite client (Road tunnels could hang the program).
+- <b>New procedural map</b>: Coastal Cliffs no longer hangs on long steep coasts, and Esc cancels it.
 - <b>Co-op</b>: hosting a second time on the same map no longer makes objects disappear for the others.
 - <b>Step by Step</b> asks before it replaces a map with unsaved changes.
 - <b>Command line</b>: map generation jobs work with a Ferrite client.

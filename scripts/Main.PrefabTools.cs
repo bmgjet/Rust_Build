@@ -649,6 +649,7 @@ public partial class Main
 
     public override void _UnhandledInput(InputEvent e)
     {
+        if (StartMenuVisible && BusyActive) { BusyBlocksInput(e); return; }   // Esc cancels a generation started from the start screen
         if (StartMenuVisible) return; // editor shortcuts stay inert until a map is created/opened
         if (TatEditorInput(e)) return;   // TattooEditor.cs: Ctrl+Z undoes tattoo strokes/stamps while that window is open
         if (BusyBlocksInput(e)) return;   // ProgressUI.cs: nothing reaches the editor while a long operation runs

@@ -130,8 +130,9 @@ public partial class Main
             Vector3 v1 = new(1, 0.3f, 0.2f);
             for (int it = 0; it < 60; it++) { v1 = Mul(v1); if (v1.LengthSquared() < 1e-20f) break; v1 = v1.Normalized(); }
             Vector3 v2 = v1.Cross(Vector3.Up).LengthSquared() > 0.01f ? v1.Cross(Vector3.Up).Normalized() : v1.Cross(Vector3.Right).Normalized();
+            var v20 = v2;   // a perfectly flat loop (Ferrite): v2 may start as the plane normal itself, which Mul turns into nothing
             for (int it = 0; it < 60; it++) { v2 = Mul(v2); v2 -= v1 * v2.Dot(v1); if (v2.LengthSquared() < 1e-20f) break; v2 = v2.Normalized(); }
-            var nrm = v1.Cross(v2).Normalized();
+            var nrm = v2.LengthSquared() < 0.5f ? v20 : v1.Cross(v2).Normalized();
             if (nrm.Dot(c - centre) < 0) nrm = -nrm;
             // cave47: outward = away from the shell next to the opening. The old test (away from the bounding box centre) flipped
             // ends whose piece reaches back past them (the sinkholes' big shells over their own tunnel): those pieces were joined 180° out.
