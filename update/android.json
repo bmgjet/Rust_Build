@@ -1,0 +1,16 @@
+{
+    "ok":  true,
+    "version":  "1.0.0-beta",
+    "os":  "android",
+    "file":  "RustBuild-arm64.apk",
+    "url":  "https://github.com/bmgjet/Rust_Build/releases/download/v1.0.0-beta/RustBuild-arm64.apk",
+    "page":  "https://github.com/bmgjet/Rust_Build/releases/tag/v1.0.0-beta",
+    "bytes":  59240738,
+    "sha256":  "72e121ade796ea7c78dab20b7741dc6128d6fb51645b23c6f29b00739f1cf453",
+    "date":  "2026-12-22",
+    "notes":  [
+                  "Open source: Rust Build can now be built from source by anyone. build.bat downloads everything it needs.",
+                  "Help on GitHub: the how-to, this change log and the downloads are now in the GitHub repository. The how-to in the editor still works offline.",
+                  "Updates from GitHub: Help ▸ Check for Updates… asks this repository."
+              ]
+}

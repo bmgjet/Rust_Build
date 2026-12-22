@@ -1,0 +1,16 @@
+{
+    "ok":  true,
+    "version":  "1.0.0-beta",
+    "os":  "winarm64",
+    "file":  "RustBuildEditor-1.0.0-beta-winarm64.zip",
+    "url":  "https://github.com/bmgjet/Rust_Build/releases/download/v1.0.0-beta/RustBuildEditor-1.0.0-beta-winarm64.zip",
+    "page":  "https://github.com/bmgjet/Rust_Build/releases/tag/v1.0.0-beta",
+    "bytes":  83181259,
+    "sha256":  "b88e31b5ca83b872860bd772d545b9674d7151585640bbe84f47f855d79a8b68",
+    "date":  "2026-12-22",
+    "notes":  [
+                  "Open source: Rust Build can now be built from source by anyone. build.bat downloads everything it needs.",
+                  "Help on GitHub: the how-to, this change log and the downloads are now in the GitHub repository. The how-to in the editor still works offline.",
+                  "Updates from GitHub: Help ▸ Check for Updates… asks this repository."
+              ]
+}

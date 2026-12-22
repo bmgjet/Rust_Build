@@ -1,0 +1,16 @@
+{
+    "ok":  true,
+    "version":  "1.0.0-beta",
+    "os":  "linux",
+    "file":  "RustBuild-linux-x86_64.tar.gz",
+    "url":  "https://github.com/bmgjet/Rust_Build/releases/download/v1.0.0-beta/RustBuild-linux-x86_64.tar.gz",
+    "page":  "https://github.com/bmgjet/Rust_Build/releases/tag/v1.0.0-beta",
+    "bytes":  84651465,
+    "sha256":  "d384ed9a30c4f981fa9790978a1a7a9d99e8db272beff5943bf446ed5b3ea723",
+    "date":  "2026-12-22",
+    "notes":  [
+                  "Open source: Rust Build can now be built from source by anyone. build.bat downloads everything it needs.",
+                  "Help on GitHub: the how-to, this change log and the downloads are now in the GitHub repository. The how-to in the editor still works offline.",
+                  "Updates from GitHub: Help ▸ Check for Updates… asks this repository."
+              ]
+}
