@@ -4212,7 +4212,7 @@
        ],
        "steps": [
         "Select a monument.",
-        "Run the item: the terrain under the anchor grid is set to the monument's heights and blended out over 20 m.",
+        "Run the item: the ground gets the monument's own height stamp. A prefab without a stamp has the terrain under its anchors moved just into the range the game accepts, blended out over 20 m.",
         "Check with [url=#tp-buried]Find Buried / Floating Prefabs[/url]."
        ],
        "tips": [
@@ -4389,7 +4389,7 @@
        "keys": "F19",
        "steps": [
         "Turn the tool on.",
-        "Click point A (a yellow marker appears), then point B. One undo step."
+        "Click point A (a yellow marker appears), then point B. One undo step. On a pole, roof or wall the wire ends where you click, on bare ground 2 m above it."
        ]
       },
       {

@@ -304,8 +304,8 @@ public partial class Main
         else if (id == 4)
         {
             // Replace every instance of the selected prefab's type with the clipboard prefab (Ctrl+C first).
-            if (_selected == null) { GD.Print("[replace] select a prefab first"); return; }
-            if (string.IsNullOrEmpty(_clipPath)) { GD.Print("[replace] copy a replacement prefab first (Ctrl+C)"); return; }
+            if (_selected == null) { GD.Print("[replace] select a prefab first"); if (_status != null) _status.Text = "Replace all: select a prefab of the type to replace first."; return; }
+            if (string.IsNullOrEmpty(_clipPath)) { GD.Print("[replace] copy a replacement prefab first (Ctrl+C)"); if (_status != null) _status.Text = "Replace all: copy the replacement prefab first (Ctrl+C)."; return; }
             string src = _selected.IsNew ? _selected.NewPath : pool.TryGet(_selected.Id);
             int n = ReplaceAllInstances(src, _clipPath);
             GD.Print($"[replace] replaced {n} instances of '{System.IO.Path.GetFileName(src)}' with '{System.IO.Path.GetFileName(_clipPath)}'");
@@ -327,7 +327,7 @@ public partial class Main
         else if (id == 19) ToggleGoToPanel();
         else if (id == 25) TogglePlayMode();
         else if (id == 26) ToggleTunnelMode();
-        else if (id == 29) { if (_selected != null) FitTerrainToPrefab(_selected); else { GD.Print("[fit] select a prefab first"); if (_status != null) _status.Text = "Fit terrain: select a monument first."; } }
+        else if (id == 29) { if (_selected != null) _ = FitTerrainOrStampAsync(_selected); else { GD.Print("[fit] select a prefab first"); if (_status != null) _status.Text = "Fit terrain: select a monument first."; } }
         else if (id == 30) ScanBuriedPrefabs();
         else if (id == 31) ConfirmPrefabGrid();
         else if (id == PftMenuApply) ApplyPrefabTerrainSelected();

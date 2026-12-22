@@ -10,10 +10,11 @@ namespace RustBuild;
 
 // Monument terrain fit. Monuments carry TerrainAnchor points (an 8 m grid for most monuments) that mark where the
 // game expects the ground: terrain height at the anchor should be anchorY + Offset, within ±Extents (both scaled by
-// the prefab's Y scale). The terrain stamp that normally carves the ground around a monument is not part of the
-// client data, so a map edited without it can leave a monument buried or floating (e.g. jungle_ruins_e on NZNaval).
+// the prefab's Y scale). That band is the game's limit for where a monument may be put, not the finished ground: the
+// monument's own height stamp makes that (PrefabTerrain.cs).
 //   • Tools ▸ Find Buried / Floating Prefabs lists every prefab whose anchors are out of range.
-//   • Tools ▸ Fit Terrain to Selected Prefab moves the terrain to the anchor heights: the height change measured at
+//   • Tools ▸ Fit Terrain to Selected Prefab applies the prefab's height stamp when it has one. Otherwise it moves
+//     the terrain into the anchors' band, no further than its edge: the height change measured at
 //     each anchor is spread by inverse-distance weighting, applied fully under the anchor grid and faded out over
 //     a 20 m margin, so local relief between anchors is kept. One undo step; prefabs are not moved.
 public partial class Main
@@ -93,13 +94,44 @@ public partial class Main
         return (worst, sum / an.Count, an.Count);
     }
 
+    // The nearest ground height inside the anchor's band (10 cm in from its edge).
+    static float AnchorGround((float x, float z, float h, float tol) a, float now)
+    {
+        float t = Mathf.Max(0f, a.tol - 0.1f);
+        return Mathf.Clamp(now, a.h - t, a.h + t);
+    }
+
+    readonly Dictionary<Inst, (Godot.Transform3D xf, float ground)> _fitStamped = new();   // stamped: the ground is the monument's own now, whatever its anchors say
+    bool FitIsStamped(Inst ins) => _fitStamped.TryGetValue(ins, out var s) && s.xf.IsEqualApprox(ins.Node.GlobalTransform)
+        && Mathf.Abs(HeightAt(s.xf.Origin.X, s.xf.Origin.Z) - s.ground) < 0.05f;
+
+    // Menu / window action.
+    async System.Threading.Tasks.Task FitTerrainOrStampAsync(Inst ins)
+    {
+        if (_heightRaw == null || !InstAlive(ins) || _pftBusy) return;
+        bool stamp = false; string path = InstPath(ins);
+        if (GenSourceValid && !string.IsNullOrEmpty(path))
+        {
+            var sa = PftSourceArgs();
+            if (_status != null) _status.Text = "Fit terrain: reading the prefab's terrain…";
+            try { stamp = await System.Threading.Tasks.Task.Run(() => PftSource(sa) is { } src && PftHasStamp(src, path)); }
+            catch (System.Exception ex) { GD.PrintErr("[fit] " + ex.Message); }
+            if (_heightRaw == null || !InstAlive(ins)) return;
+        }
+        if (!stamp) { if (FitTerrainToPrefab(ins) == 0 && AnchorsFor(path) != null && _status != null) _status.Text = "Fit terrain: the ground already fits."; return; }
+        int undo = _undoTop;
+        await ApplyPrefabTerrainAsync(new List<Inst> { ins }, null, PftHeight, false);
+        if (InstAlive(ins) && _undoTop != undo) FitNoteStamped(ins);
+    }
+    void FitNoteStamped(Inst ins) { var xf = ins.Node.GlobalTransform; _fitStamped[ins] = (xf, HeightAt(xf.Origin.X, xf.Origin.Z)); }
+
     int FitTerrainToPrefab(Inst ins)
     {
         if (_heightRaw == null || !InstAlive(ins)) return 0;
         var an = WorldAnchors(ins);
         if (an == null || an.Count == 0) { GD.Print($"[fit] {System.IO.Path.GetFileNameWithoutExtension(InstPath(ins))} has no terrain anchors"); if (_status != null) _status.Text = "Fit terrain: the selected prefab has no terrain anchors (only monuments have them)."; return 0; }
-        // height change wanted at each anchor (to the band centre)
-        var dl = an.Select(a => a.h - HeightAt(a.x, a.z)).ToArray();
+        // height change wanted at each anchor (to the edge of its band)
+        var dl = an.Select(a => { float now = HeightAt(a.x, a.z); return AnchorGround(a, now) - now; }).ToArray();
         // anchor spacing → how far from the nearest anchor still counts as "under the monument"
         float spacing = 8f;
         if (an.Count > 1)
@@ -161,10 +193,11 @@ public partial class Main
     void ScanBuriedPrefabs()
     {
         _fitFound.Clear();
+        foreach (var k in _fitStamped.Keys.Where(k => !GodotObject.IsInstanceValid(k.Node)).ToList()) _fitStamped.Remove(k);
         var rows = new List<(Inst ins, float worst, float mean)>();
         foreach (var ins in instances)
         {
-            if (!InstAlive(ins)) continue;
+            if (!InstAlive(ins) || FitIsStamped(ins)) continue;
             string p = InstPath(ins);
             if (p == null || !(p.Contains("/monument/", System.StringComparison.OrdinalIgnoreCase) || p.Contains("/tunnel-entrance/", System.StringComparison.OrdinalIgnoreCase) || p.Contains("powerline", System.StringComparison.OrdinalIgnoreCase))) continue;
             var (worst, mean, n) = AnchorFit(ins);
@@ -196,7 +229,7 @@ public partial class Main
         box.AddChild(_fitStatus);
         var row = new HBoxContainer();
         var fitSel = new Button { Text = "Fit terrain to selected" };
-        fitSel.Pressed += () => { if (_selected != null) { FitTerrainToPrefab(_selected); ScanBuriedPrefabs(); } };
+        fitSel.Pressed += async () => { if (_selected == null) { _fitStatus.Text = "Click a prefab in the list first."; return; } await FitTerrainOrStampAsync(_selected); ScanBuriedPrefabs(); };
         var rescan = new Button { Text = "Rescan" };
         rescan.Pressed += ScanBuriedPrefabs;
         row.AddChild(fitSel); row.AddChild(rescan);

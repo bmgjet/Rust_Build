@@ -173,11 +173,15 @@ public partial class Main
     {
         Dictionary<string, List<(int idx, int biome)>> groups = null;
         var plain = new Dictionary<string, int>(System.StringComparer.OrdinalIgnoreCase);
+        var seen = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase); bool bySpot = false;
+        for (int i = 0; i < kids.Length && !bySpot; i++) bySpot = BiomeSuffixIndex(kidNames[i] ?? "") >= 0 && !seen.Add(kidNames[i]);
         for (int i = 0; i < kids.Length; i++)
         {
             string n = kidNames[i] ?? "";
             int bi = BiomeSuffixIndex(n, out string prefix);
-            if (bi < 0) { plain.TryAdd(n, kids[i]); continue; }
+            string spot = bySpot ? BiomeSpot(FerriteLocalTransform(ca, kids[i]).Origin) : "";
+            if (bi < 0) { plain.TryAdd(n + spot, kids[i]); continue; }
+            prefix += spot;
             bi = SuffixBiome(bi);
             groups ??= new(System.StringComparer.OrdinalIgnoreCase);
             if (!groups.TryGetValue(prefix, out var list)) groups[prefix] = list = new List<(int, int)>();

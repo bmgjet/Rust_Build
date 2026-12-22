@@ -103,7 +103,7 @@ public partial class Main
 
     void CoopDmShow(int with)
     {
-        if (!CoopActive) { CoopStatus("Private messages need a co-op session."); return; }
+        if (!CoopActive) { CoopStatus("Private messages need a co-op session."); if (_status != null) _status.Text = "Private messages need a co-op session."; return; }
         if (_dmPanel == null || !GodotObject.IsInstanceValid(_dmPanel)) CoopDmBuild();
         _dmPanel.Visible = true;
         if (with >= 0 && with != _coopPeerId && _coopNames.ContainsKey(with) && !_dmThreads.ContainsKey(with)) _dmThreads[with] = new List<DmLine>();

@@ -131,6 +131,13 @@ public partial class Main
         return mesh.m_Name;
     }
 
+    // which mesh it is: two different ones can have the same name (concrete_debris_a)
+    string BreakMeshId(GameObject go)
+    {
+        if (BreakShimMesh(go) is { } sm) return $"{sm.guid}:{sm.fid}";
+        return go.m_MeshFilter?.m_Mesh != null && go.m_MeshFilter.m_Mesh.TryGet(out ASM m) ? $"{m.assetsFile.fileName}:{m.m_PathID}" : null;
+    }
+
     // Ferrite: the shim's objects carry their mesh filter and renderer as plain components (FerriteShim.cs)
     sealed class BreakShimM { public string name; public Ferrite.Content.AssetGuid guid; public long fid; public System.Collections.IList mats; }
     readonly Dictionary<long, BreakShimM> _breakShimMesh = new();
@@ -183,7 +190,7 @@ public partial class Main
     }
 
     // Meshes of a GameObject subtree with their transforms relative to it (same visibility rules as BreakWalk).
-    void BreakMeshWalk(GameObject go, GTransform xf, bool isRoot, List<(string mesh, GTransform local)> list, HashSet<long> visited, ref int budget)
+    void BreakMeshWalk(GameObject go, GTransform xf, bool isRoot, List<(string mesh, GTransform local, string id)> list, HashSet<long> visited, ref int budget)
     {
         if (go == null || budget-- <= 0) return;
         go.EnsureLinks();
@@ -192,7 +199,7 @@ public partial class Main
         if (!isRoot && !go.m_IsActive) return;
         var here = isRoot ? GTransform.Identity : xf * LocalTransform(ut);
         string mn = BreakMeshName(go);
-        if (mn != null) list.Add((mn, here));
+        if (mn != null) list.Add((mn, here, BreakMeshId(go)));
         var kids = new List<GameObject>(ut.m_Children.Length);
         foreach (var cr in ut.m_Children)
             if (cr.TryGet(out AssetStudio.Transform ct) && ct.m_GameObject.TryGet<GameObject>(out var cgo)) kids.Add(cgo);
@@ -205,15 +212,15 @@ public partial class Main
         }
     }
 
-    readonly Dictionary<string, List<(string mesh, GTransform local)>> _breakMeshCache = new();
-    List<(string mesh, GTransform local)> BreakPrefabMeshes(string path)
+    readonly Dictionary<string, List<(string mesh, GTransform local, string id)>> _breakMeshCache = new();
+    List<(string mesh, GTransform local, string id)> BreakPrefabMeshes(string path)
     {
         if (_breakMeshCache.TryGetValue(path, out var l)) return l;
         l = null;
         try
         {
             var go = ResolveDataGo(path);
-            if (go != null) { l = new List<(string, GTransform)>(); int budget = 600; BreakMeshWalk(go, GTransform.Identity, true, l, new HashSet<long>(), ref budget); }
+            if (go != null) { l = new List<(string, GTransform, string)>(); int budget = 600; BreakMeshWalk(go, GTransform.Identity, true, l, new HashSet<long>(), ref budget); }
         }
         catch (System.Exception ex) { GD.Print($"[break] mesh scan {path}: {ex.Message}"); l = null; }
         _breakMeshCache[path] = l;
@@ -249,7 +256,7 @@ public partial class Main
     }
 
     // Candidates for one unmatched mesh: name-similar pooled prefabs, opened and compared mesh by mesh.
-    List<BreakCand> BreakFindCands(string mesh, string goName, List<(string mesh, GTransform local)> sub, string rootPath)
+    List<BreakCand> BreakFindCands(string mesh, string goName, List<(string mesh, GTransform local, string id)> sub, string rootPath)
     {
         var q = BreakTokens(mesh).Union(BreakTokens(goName)).ToArray();
         string ms = BreakStem(mesh), gs = BreakStem(goName);
@@ -289,10 +296,10 @@ public partial class Main
     void BreakScanMeshes(BreakJob job, List<BreakItem> items, Vector3 at)
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        var subs = new List<(BreakItem it, List<(string mesh, GTransform local)> sub, HashSet<long> ids)>();
+        var subs = new List<(BreakItem it, List<(string mesh, GTransform local, string id)> sub, HashSet<long> ids)>();
         foreach (var it in items)
         {
-            var sub = new List<(string, GTransform)>(); var ids = new HashSet<long>(); int budget = 300;
+            var sub = new List<(string, GTransform, string)>(); var ids = new HashSet<long>(); int budget = 300;
             BreakMeshWalk(it.Go, GTransform.Identity, true, sub, ids, ref budget);
             subs.Add((it, sub, ids));
         }

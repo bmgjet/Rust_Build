@@ -607,15 +607,21 @@ public partial class Main
     // other than the one for _curBiome. Variants are siblings sharing a prefix with a biome suffix
     // (e.g. foo_temperate / foo_arid / foo_arctic, or foo / foo_arid / foo_arctic). Choice order:
     // exact biome, then "_temperate", then the unsuffixed base. Null when there is no variant group.
+    static string BiomeSpot(Vector3 o) => $"|{Mathf.RoundToInt(o.X * 10f)},{Mathf.RoundToInt(o.Y * 10f)},{Mathf.RoundToInt(o.Z * 10f)}";
     HashSet<GameObject> BiomeVariantSkips(List<GameObject> kids)
     {
         Dictionary<string, List<(GameObject go, int biome)>> groups = null;
         var plain = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
+        // the same plant can stand in a monument many times under one name: variants belong together at one spot
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase); bool bySpot = false;
+        foreach (var k in kids) if (k != null && BiomeSuffixIndex(k.m_Name ?? "") >= 0 && !seen.Add(k.m_Name)) { bySpot = true; break; }
+        string Spot(GameObject g) => !bySpot || g?.m_Transform == null ? "" : BiomeSpot(LocalTransform(g.m_Transform).Origin);
         foreach (var k in kids)
         {
             string n = k?.m_Name ?? "";
             int bi = BiomeSuffixIndex(n, out string prefix);
-            if (bi < 0) { plain.TryAdd(n, k); continue; }
+            if (bi < 0) { plain.TryAdd(n + Spot(k), k); continue; }
+            prefix += Spot(k);
             bi = SuffixBiome(bi);
             groups ??= new(StringComparer.OrdinalIgnoreCase);
             if (!groups.TryGetValue(prefix, out var list)) groups[prefix] = list = new();

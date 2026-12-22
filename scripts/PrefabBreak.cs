@@ -76,7 +76,7 @@ public partial class Main
 
     // GameObject name → pooled prefab path (exact file-name match like MapGenny's Find; ties → longest shared folder prefix).
     // `mesh`: what the object itself draws; of several prefabs with the name, one that draws the same mesh wins.
-    string BreakMatch(string goName, string rootPath, string mesh = null)
+    string BreakMatch(string goName, string rootPath, string mesh = null, string meshId = null)
     {
         if (string.IsNullOrEmpty(goName) || pool == null) return null;
         if (_prefabNameIndex == null)
@@ -101,7 +101,7 @@ public partial class Main
         {
             if (c == rootPath || !Resolvable(c)) continue;
             int s = 0; while (s < c.Length && s < rootPath.Length && c[s] == rootPath[s]) s++;
-            if (mesh != null && cands.Count > 1 && BreakPrefabMeshes(c) is { } cm && cm.Any(x => x.mesh == mesh)) s += 100000;
+            if (mesh != null && cands.Count > 1 && BreakPrefabMeshes(c) is { } cm && cm.Any(x => x.mesh == mesh)) s += cm.Any(x => x.id == meshId) ? 200000 : 100000;
             if (s > bestScore) { bestScore = s; best = c; }
         }
         return best;
@@ -137,13 +137,14 @@ public partial class Main
         go.EnsureLinks();
         var ut = go.m_Transform;
         if (ut == null || !visited.Add(ut.m_PathID)) return;
-        if (!isRoot && !go.m_IsActive) return;
+        if (!isRoot && !go.m_IsActive && !_biomeVisKeep.Contains(go.m_PathID)) return;
         if (_biomeVisSkip.Count > 0 && _biomeVisSkip.Contains(go.m_PathID)) return;
-        ApplyBiomeVisuals(go);
+        bool bioHolder = ApplyBiomeVisuals(go);
+        if (bioHolder && !isRoot && ut.m_Children.Length == 0 && go.m_MeshFilter == null && BreakShimMesh(go) == null) return;   // only carries BiomeVisuals: its variants are siblings
         var here = isRoot ? GTransform.Identity : xf * LocalTransform(ut);
         if (!isRoot)
         {
-            string path = BreakMatch(go.m_Name, rootPath, BreakMeshName(go));
+            string path = BreakMatch(go.m_Name, rootPath, BreakMeshName(go), BreakMeshId(go));
             if (path != null)
             {
                 parts.Add((path, here));

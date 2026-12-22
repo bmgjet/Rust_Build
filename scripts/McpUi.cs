@@ -139,7 +139,7 @@ public partial class Main
         _mcpLogWin.AddChild(vb);
         var top = new HBoxContainer();
         _mcpLogHead = new Label { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClipText = true };
-        top.AddChild(_mcpLogHead);
+        vb.AddChild(_mcpLogHead);   // its own row: the buttons left too little room
         var copy = new Button { Text = "Copy all", FocusMode = Control.FocusModeEnum.None };
         copy.Pressed += () =>
         {
@@ -151,7 +151,7 @@ public partial class Main
         clear.Pressed += () => { lock (_mcpLog) _mcpLog.Clear(); _mcpLogDirty = true; };
         var set = new Button { Text = "Settings…", FocusMode = Control.FocusModeEnum.None };
         set.Pressed += () => OpenSettings("AI Assistant");
-        top.AddChild(copy); top.AddChild(clear); top.AddChild(set);
+        top.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }); top.AddChild(copy); top.AddChild(clear); top.AddChild(set);
         vb.AddChild(top);
         var split = new VSplitContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         vb.AddChild(split);

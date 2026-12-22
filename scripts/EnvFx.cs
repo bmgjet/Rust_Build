@@ -18,7 +18,7 @@ namespace RustBuild;
 //    WaterVisibilityTrigger without one get the Underground volume their Awake adds) darken the ambient light with the
 //    multipliers of the client's EnvironmentVolumePropertiesCollection "Environment Properties" (content.bundle, referenced
 //    by MainCamera: Underground 0.03, Building 0.5, Submarine 0.4, BuildingDark 0.35, BuildingVeryDark 0.15, lowest wins;
-//    Underground is 0.25 here: the monuments' own lamps, which light tunnels and labs in the game, are not lit in the editor);
+//    Underground is 0.6 here: the monuments' own lamps, which light tunnels and labs in the game, are not lit in the editor);
 //    NoSunlight / TrainTunnels switch the sun off (EnvironmentVolume.CacheVolumeProperties). Type 0 / Outdoor
 //    (terrain_trigger_noenv, water_trigger_noenv) change nothing. Fades at TransitionSpeed 0.4/s in play mode.
 //  • Under the drawn water (ocean topology at y = 0, flattened lakes, river meshes, prefab WaterBody pools) the camera gets
@@ -28,7 +28,7 @@ namespace RustBuild;
 // View ▸ Overlays ▸ Environment Volume Effects / Underwater Effect (prefs [view]).
 public partial class Main
 {
-    static readonly (int type, float mul)[] EnvAmbientMul = { (1, 0.25f), (2, 0.5f), (16, 1f), (128, 0.4f), (256, 0.35f), (512, 0.15f) };
+    static readonly (int type, float mul)[] EnvAmbientMul = { (1, 0.6f), (2, 0.5f), (16, 1f), (128, 0.4f), (256, 0.35f), (512, 0.15f) };
     static readonly (int type, float mul)[] EnvReflectMul = { (1, 0.5f), (128, 0.25f) };   // ReflectionMultipliers (others 1)
     const int EnvNoSun = 0x400 | 0x20;   // NoSunlight | TrainTunnels
     const int EnvDryMask = 0x1 | 0x20 | 0x40;   // Underground | TrainTunnels | UnderwaterLab: no underwater effect inside

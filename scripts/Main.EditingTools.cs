@@ -45,7 +45,11 @@ public partial class Main
     {
         if (_cam == null || _wireGo == null) return;
         var o = _cam.ProjectRayOrigin(mouse); var d = _cam.ProjectRayNormal(mouse);
-        if (!RayTerrain(o, d, out var hit)) { _status.Text = "no terrain under cursor"; return; }
+        // on a prefab (pole, roof, wall) the wire ends where you click; on bare ground 2 m up, so it does not hang into the terrain
+        bool ghostOnPrefab = _placeOnPrefab;
+        bool got = PlaceSurfaceRay(o, d, out var hit), onPrefab = _placeOnPrefab; _placeOnPrefab = ghostOnPrefab;   // PlaceOnPrefabs.cs
+        if (!got) { _status.Text = "no terrain under cursor"; return; }
+        if (!onPrefab) hit.Y += 2f;
         if (!_wireASet) { _wireA = hit; _wireASet = true; ShowWireMarker(hit); _status.Text = "wire: click END point"; GD.Print($"[wire] A=({hit.X:F1},{hit.Y:F1},{hit.Z:F1})"); }
         else { PlaceWire(_wireA, hit); _wireASet = false; ClearWireMarker(); }
     }
@@ -79,14 +83,14 @@ public partial class Main
         {
             _wireMarker = new MeshInstance3D
             {
-                Mesh = new SphereMesh { Radius = 3f, Height = 6f },
+                Mesh = new SphereMesh { Radius = 0.5f, Height = 1f },
                 MaterialOverride = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(1f, 0.85f, 0.2f, 1f), VertexColorUseAsAlbedo = false },
                 Name = "WireStart",
             };
             world.AddChild(_wireMarker);
         }
         _wireMarker.Visible = true;
-        _wireMarker.GlobalPosition = p + Vector3.Up * 2f;
+        _wireMarker.GlobalPosition = p;
     }
     void ClearWireMarker() { if (_wireMarker != null) _wireMarker.Visible = false; }
 
@@ -374,7 +378,7 @@ public partial class Main
     {
         var live = new List<Inst>();
         foreach (var s in _selection) if (s != null && !s.Deleted && Godot.GodotObject.IsInstanceValid(s.Node)) live.Add(s);
-        if (live.Count == 0) { GD.Print("[drop] nothing selected"); return 0; }
+        if (live.Count == 0) { GD.Print("[drop] nothing selected"); if (_status != null) _status.Text = "Drop to ground: select a prefab first."; return 0; }
         var ops = new List<IUndoable>(); int n = 0; var gdrop = EditGroupTransformsGroupDrop(live);   // EditGroupTransforms.cs: groups drop as one
         foreach (var ins in live)
         {

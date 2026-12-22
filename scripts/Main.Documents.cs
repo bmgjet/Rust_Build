@@ -1829,6 +1829,7 @@ public partial class Main
         else if (id == 4) CopySelected();
         else if (id == 5) CutSelected();
         else if (id == 6) BigOp("Pasting prefabs", _clipGroup.Count, () => PasteClipboard());   // SelectionPerf.cs / SlowOps.cs
+        else if (id == 7 && ActiveSelection().Count == 0 && _selected == null) { if (_status != null) _status.Text = "Duplicate: select something first."; }
         else if (id == 7) BigOp("Duplicating prefabs", ActiveSelection().Count, DuplicateSelected);   // SelectionPerf.cs
         else if (id == 8) DeleteSelected();
         else if (id == 9) ClearSelection();

@@ -133,7 +133,7 @@ public partial class Main
         Breakable best = null; float bd = wall + 0.1f;
         foreach (var t in _simTagged)
         {
-            if (t.Kind != SimKBarricade && t.Kind != SimKBlocker || !GodotObject.IsInstanceValid(t.Host) || !t.Host.IsVisibleInTree()) continue;
+            if (t.Kind != SimKBarricade && t.Kind != SimKBlocker || !GodotObject.IsInstanceValid(t.Host) || !t.Host.IsInsideTree() || !t.Host.IsVisibleInTree()) continue;   // deleted prefabs are kept for undo outside the tree
             if (t.Host.GlobalPosition.DistanceTo(from) > reach + 8f) continue;
             foreach (var mi in t.Host.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().Prepend(t.Host as MeshInstance3D))
             {

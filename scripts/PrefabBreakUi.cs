@@ -19,9 +19,9 @@ public partial class Main
     {
         var ins = _selected;
         if (ins == null || ins.Deleted || ins.Node == null || (ins.GroupId != 0 && _customGroupNames.ContainsKey(ins.GroupId)) || string.IsNullOrEmpty(PathOf(ins)))
-        { GD.Print("[break] " + BreakSelectedPrefab(deep)); return; }
+        { string m = BreakSelectedPrefab(deep); GD.Print("[break] " + m); if (!m.StartsWith("ok") && _status != null) _status.Text = "Break prefab: " + m; return; }
         var geo = InstGeoOf(ins);
-        if (geo != null && geo.Meshes.Length < 300) { GD.Print("[break] " + BreakSelectedPrefab(deep)); return; }   // small: quick, synchronous
+        if (geo != null && geo.Meshes.Length < 300) { string m = BreakSelectedPrefab(deep); GD.Print("[break] " + m); if (!m.StartsWith("ok") && !m.StartsWith("asking") && _status != null) _status.Text = "Break prefab: " + m; return; }   // small: quick, synchronous
         string path = PathOf(ins), name = System.IO.Path.GetFileNameWithoutExtension(path);
         var b = BusyBegin($"Breaking {name}", cancellable: true);
         try

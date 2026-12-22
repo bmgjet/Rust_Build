@@ -68,11 +68,16 @@ public partial class Main
         _sculptTouched = new();
         int changed = 0, passes = 0, i0a = res, i1a = -1, j0a = res, j1a = -1;
         var outs = Enumerable.Range(0, an.Count).Where(k => Mathf.Abs(HeightAt(an[k].x, an[k].z) - an[k].h) > an[k].tol).ToList();
-        if (outs.Count * 2 >= an.Count) { _autoAdjustPrefab = savedAuto; return FitTerrainToPrefab(ins); }   // the monument as a whole moved: the full fit
+        if (outs.Count * 2 >= an.Count)    // the monument as a whole moved: its own height stamp, or the full fit
+        {
+            _sculptTouched = null; _autoAdjustPrefab = savedAuto;
+            if (GenSourceValid && !_pftBusy && ApplyPrefabTerrainSync(ins, PftHeight).r?.Applied == true) { FitNoteStamped(ins); return 1; }
+            return FitTerrainToPrefab(ins);
+        }
         for (; passes < 4 && outs.Count > 0; passes++)
         {
             var dl = new float[an.Count]; float worstD = 0f;
-            foreach (int k in outs) { dl[k] = an[k].h - HeightAt(an[k].x, an[k].z); worstD = Mathf.Max(worstD, Mathf.Abs(dl[k])); }
+            foreach (int k in outs) { float now = HeightAt(an[k].x, an[k].z); dl[k] = AnchorGround(an[k], now) - now; worstD = Mathf.Max(worstD, Mathf.Abs(dl[k])); }
             if (worstD < 0.1f) break;
             float minX = outs.Min(k => an[k].x) - reach, maxX = outs.Max(k => an[k].x) + reach, minZ = outs.Min(k => an[k].z) - reach, maxZ = outs.Max(k => an[k].z) + reach;
             int j0 = Mathf.Clamp(Mathf.FloorToInt((minX + half) / mps), 0, res - 1), j1 = Mathf.Clamp(Mathf.CeilToInt((maxX + half) / mps), 0, res - 1);

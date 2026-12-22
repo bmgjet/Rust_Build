@@ -54,7 +54,7 @@ Your own extra topology layers, saved inside the map (for plugins that read them
 Move the ground to a monument's terrain anchors so nothing floats or sinks (the monument stays put).
 
 1. Select a monument.
-2. Run the item: the terrain under the anchor grid is set to the monument's heights and blended out over 20 m.
+2. Run the item: the ground gets the monument's own height stamp. A prefab without a stamp has the terrain under its anchors moved just into the range the game accepts, blended out over 20 m.
 3. Check with <a href="tools-prefabs-sub.md#tp-buried">Find Buried / Floating Prefabs</a>.
 
 > **Tip:** Only prefabs with terrain anchors (monuments) can be fitted; the status line says so otherwise.

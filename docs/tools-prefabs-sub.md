@@ -126,7 +126,7 @@ Turn a picture into coloured modding cubes: logos, signs, pixel art.
 A wire prefab stretched between two points (cables, ropes).
 
 1. Turn the tool on.
-2. Click point A (a yellow marker appears), then point B. One undo step.
+2. Click point A (a yellow marker appears), then point B. One undo step. On a pole, roof or wall the wire ends where you click, on bare ground 2 m above it.
 
 <a name="tp-capture"></a>
 

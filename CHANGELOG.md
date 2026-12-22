@@ -28,6 +28,9 @@ The first open-source release.
 - <b>Resize and Crop Map</b> also move the NPC spawners, vehicles, Bradley / CH47 / cargo routes, NPC patrols, crate events, camera paths, cargo stops, markers and dig areas.
 - <b>Merge Map</b> takes Z the way it is shown everywhere else (north +), and says on screen when a value does not fit.
 - <b>Co-op play mode</b>: every player sees the same loot in the same crate.
+- <b>Small plants</b> of several monuments are all drawn (gas station, airfield, supermarket, junkyard and others showed only one of each kind).
+- <b>Play mode</b> no longer slows to a crawl after a door barricade was deleted.
+- <b>Fit Terrain to Selected Prefab</b> and <b>Double Check</b> give a monument its own ground instead of raising the terrain over it. <b>Wire / Stretch</b> ends on the prefab you click, or 2 m above bare ground.
 - <b>Break Prefab into Parts</b> on a Ferrite client no longer drops parts that are only a mesh without a word: they are matched by their mesh or asked about, as on the Unity client.
 - <b>Tunnels and labs</b> are dim instead of pitch black in play mode and on CCTV screens. Weapon sounds play on a Ferrite client.
 - <b>Player animations</b> work again with the current Rust client (Unity 6000.3).

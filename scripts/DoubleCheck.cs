@@ -127,6 +127,7 @@ public partial class Main
                 var (worst, mean, n) = AnchorFit(ins);
                 if (n > 0)
                 {
+                    if (FitIsStamped(ins)) continue;   // TerrainFit.cs
                     if (BigMapDoubleCheckLocal(ins, tolA, tolB)) continue;   // big53: a few anchors over the monument's own pit / mound
                     if (mean > 0 && worst > tolB) res.Add(new DcIssue { Kind = "buried", Ins = ins, Amount = worst, At = o, Name = name });
                     else if (mean <= 0 && worst > tolA) res.Add(new DcIssue { Kind = "floating", Ins = ins, Amount = worst, At = o, Name = name });
@@ -156,7 +157,12 @@ public partial class Main
         bool isMon = (InstPath(i.Ins) ?? "").Contains("/monument/", System.StringComparison.OrdinalIgnoreCase) && AnchorFit(i.Ins).n > 0;
         if (isMon && allowFit && GenBool("dc.fitterrain")) { int c = BigMapDoubleCheckBand(i.Ins); i.Fixed = c > 0; return i.Fixed ? 1 : 0; }   // big53: only the anchors out of their band
         float dy;
-        if (isMon) dy = AnchorFit(i.Ins).meanSigned;   // anchors: mean (terrain − target), + = buried → raise the monument by it
+        if (isMon)   // back into the anchors' band, no further
+        {
+            float up = 0f, down = 0f;
+            foreach (var a in WorldAnchors(i.Ins)) { float now = HeightAt(a.x, a.z), off = now - AnchorGround(a, now); up = Mathf.Max(up, off); down = Mathf.Min(down, off); }
+            dy = up + down;
+        }
         else if (!DcWorldAabb(i.Ins, out var box)) return 0;
         else dy = i.Kind == "floating" ? -i.Amount : i.Amount + box.Size.Y * 0.5f;
         var before = i.Ins.Node.GlobalTransform;
