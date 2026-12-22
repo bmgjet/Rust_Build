@@ -13,8 +13,8 @@ namespace RustBuild;
 // once per prefab (cached by path — like FerriteFxFor) and applied per instance: kind 2 (renderer
 // states) fills the per-build range map before children are built; kind 1 (mesh states) adds the
 // _LOD{i} sibling nodes with their ranges when the renderer node is built; lower-LOD children kept
-// by a state (LodKeepChild parity) survive the LOD0-only rule. The HLOD master (kind 3,
-// LODMasterMesh/MonumentHlod) is not ported.
+// by a state (LodKeepChild parity) survive the LOD0-only rule. A Ferrite client has no monument
+// far models (its LODMasterMesh components carry no mesh, the *_hlod prefabs are empty): see FerriteLodFar.
 public partial class Main
 {
     sealed class LodDescF
@@ -27,6 +27,8 @@ public partial class Main
         public (AssetGuid guid, long fileId)[] StMesh; public AssetGuid[][] StMats;   // kind 2, renderer -2: the state's own mesh / materials
         public bool[] Imp;          // kind 2: the state's renderer is a tree's Impostor card
         public bool Tree;
+        public int Comp;            // the component's object index
+        public bool Hlod;           // listed by a monument's LODMasterMesh
     }
 
     readonly Dictionary<string, Dictionary<int, LodDescF[]>> _ferriteLodCache = new(System.StringComparer.OrdinalIgnoreCase);
@@ -34,6 +36,21 @@ public partial class Main
     readonly Dictionary<long, Vector2> _lodByRendererF = new();
     readonly HashSet<long> _lodCullRendererF = new();
     readonly Dictionary<long, float> _lodTreeF = new();
+    readonly HashSet<long> _lodHlodF = new();   // GameObjects drawn by an Hlod descriptor
+
+    // On a Unity client a monument's baked far model takes over from its pieces. Without one, a piece that would vanish at its
+    // own distance stays (as its lowest level) as long as it is large enough to be seen: cranes, chimneys, halls, containers.
+    const float LodFarPerMetre = 60f;
+    static void FerriteLodFar(MeshInstance3D mi)
+    {
+        if (!mi.HasMeta("lodc") || !mi.HasMeta("lodr") || mi.Mesh == null) return;
+        var r = (Vector2)mi.GetMeta("lodr");
+        float scale = 1f;
+        for (Node n = mi; n is Node3D n3; n = n.GetParent()) { var s = n3.Transform.Basis.Scale.Abs(); scale *= System.Math.Max(s.X, System.Math.Max(s.Y, s.Z)); }
+        float far = mi.Mesh.GetAabb().GetLongestAxisSize() * scale * LodFarPerMetre;
+        if (r.Y <= 0f || far <= r.Y) return;
+        mi.SetMeta("lodr", new Vector2(r.X, far)); mi.SetMeta("lodfar", far);   // lodfar: HideTriggers.cs, Game View Distances
+    }
 
     // ---- scan (once per prefab path) ----
 
@@ -48,6 +65,7 @@ public partial class Main
                 var si = FerriteSiView();
                 if (si.IsValid)
                 {
+                    HashSet<int> hlod = null;
                     for (int o = 0; o < ca.ObjectCount; o++)
                     {
                         if ((ca.Object(o).Flags & CookedObjectFlags.GameObject) == 0) continue;
@@ -59,12 +77,15 @@ public partial class Main
                             if (ca.Object(co).ClassId != ClMonoBehaviour) continue;
                             string cls = FerriteClassAt(ca, co, si, true);
                             if (cls == null) continue;
+                            if (cls == "LODMasterMesh" && ca.FieldsOf(co).TryGet("ChildComponents"u8, out var hv) && hv.TryGetBlock(out var hl))
+                                for (int k = 0; k < hl.Count; k++) if (FerriteRefObject(ca, hl[k]) is int hc && hc >= 0) (hlod ??= new()).Add(hc);
                             if (cls is not ("MeshLOD" or "MeshTreeLOD" or "RendererLOD" or "TreeLOD")) continue;
                             var d = FerriteLodParse(ca, co, cls);
-                            if (d != null) (list ??= new List<LodDescF>()).Add(d);
+                            if (d != null) { d.Comp = co; (list ??= new List<LodDescF>()).Add(d); }
                         }
                         if (list != null) map[o] = list.ToArray();
                     }
+                    if (hlod != null) foreach (var ds in map.Values) foreach (var d in ds) d.Hlod = hlod.Contains(d.Comp);
                 }
             }
         }
@@ -179,6 +200,7 @@ public partial class Main
             if (_lodByRendererF.TryGetValue(rid, out var old))   // same renderer in consecutive states
                 r = new Vector2(System.Math.Min(old.X, r.X), old.Y <= 0f || r.Y <= 0f ? 0f : System.Math.Max(old.Y, r.Y));
             _lodByRendererF[rid] = r;
+            if (d.Hlod) _lodHlodF.Add(rid);
             if (d.Tree) _lodTreeF[rid] = d.Dist[n - 1];   // GameDist28.cs
             if (i + 1 < n && rens[i + 1] == 0 && r.Y == r0.Y) _lodCullRendererF.Add(rid); else _lodCullRendererF.Remove(rid);
         }
@@ -189,13 +211,14 @@ public partial class Main
     unsafe void FerriteLodAttach(CookedAsset ca, int goIndex, int rendererObj, MeshInstance3D mi, Node3D parent)
     {
         if (!_lodBuildActive) return;
-        Vector2? range = null;
+        Vector2? range = null; bool far = _lodHlodF.Contains(goIndex);
         // (a renderer without a LOD component of its own still takes the range its parent's RendererLOD / TreeLOD gave it,
         // below: returning here dropped every tree's lower levels, so each drew its LOD0 at any distance)
         var descs = _ferriteLodDescs != null && _ferriteLodDescs.TryGetValue(goIndex, out var own) ? own : System.Array.Empty<LodDescF>();
         foreach (var d in descs)
         {
             if (d.Kind != 1) continue;
+            far |= d.Hlod;
             int n = d.Dist.Length;
             var meshes = new ArrayMesh[n];
             for (int k = 0; k < n; k++)
@@ -228,6 +251,7 @@ public partial class Main
                     sib.SetMeta("lodr", r); sib.SetMeta("lods", true);
                     if (j < n && d.Meshes[j].guid.IsEmpty && r.Y == d.Dist[j]) sib.SetMeta("lodc", true);
                     parent.AddChild(sib);
+                    if (d.Hlod) FerriteLodFar(sib);
                     LodApplyNow(sib);
                 }
                 i = j;
@@ -237,6 +261,7 @@ public partial class Main
         if (range == null && _lodByRendererF.TryGetValue(goIndex, out var rr)) { range = rr; if (_lodCullRendererF.Contains(goIndex)) mi.SetMeta("lodc", true); }
         if (range == null) return;
         mi.SetMeta("lodr", range.Value);
+        if (far) FerriteLodFar(mi);
         if (_lodTreeF.TryGetValue(goIndex, out float treeLast)) mi.SetMeta("lodt", treeLast);   // GameDist28.cs
         LodApplyNow(mi);
         if (!_lodStatesF.TryGetValue(goIndex, out var states)) return;
@@ -252,6 +277,7 @@ public partial class Main
             if (cull) sib.SetMeta("lodc", true);
             if (d.Tree) sib.SetMeta("lodt", d.Dist[^1]);
             parent.AddChild(sib);
+            if (d.Hlod) FerriteLodFar(sib);
             LodApplyNow(sib);
         }
     }

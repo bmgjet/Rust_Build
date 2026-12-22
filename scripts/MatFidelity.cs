@@ -371,7 +371,7 @@ public partial class Main
     int _lodProxySkipped;
     bool IsLodProxy(AssetStudio.GameObject go)
     {
-        if (go.m_MeshRenderer == null) return false;
+        if (go.m_MeshRenderer == null && (_fShimFile == null || go.assetsFile != _fShimFile)) return false;
         var key = (go.assetsFile, go.m_PathID);
         if (_lodProxyCache.TryGetValue(key, out bool r)) { if (r) _lodProxySkipped++; return r; }
         r = false;

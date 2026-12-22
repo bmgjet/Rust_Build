@@ -160,16 +160,42 @@ public partial class Main
         return l;
     }
 
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string, List<(string name, Vector3 pos)>> _srvEntClientF = new(System.StringComparer.OrdinalIgnoreCase);
+    unsafe List<(string name, Vector3 pos)> ClientEntitiesFerrite(string path)
+    {
+        if (_srvEntClientF.TryGetValue(path, out var hit)) return hit;
+        var l = new List<(string, Vector3)>();
+        if (_ferriteSi != null && FerriteBlobByPath(path) is { } blob && Ferrite.Content.CookedAsset.TryOpen(blob.Pointer, blob.Length, out var ca) && ca.Roots.Length > 0)
+        {
+            var si = FerriteSiView();
+            var inv = FerriteGodotWorld(ca, ca.Roots[0]).AffineInverse();
+            void W(Ferrite.Content.CookedAsset a, Ferrite.Content.ScriptIndexView s, int g, int d)
+            {
+                if (d > 64 || (a.Object(g).Flags & Ferrite.Content.Format.CookedObjectFlags.GameObject) == 0) return;
+                if (d > 0)
+                    foreach (int co in a.ComponentsOf(g))
+                        if (FerriteClassAt(a, co, s, s.IsValid) is string cls && EntityClassNames.Contains(cls))
+                        { l.Add((DmgCounterRx.Replace(FerriteText(a, a.FieldsOf(g), "m_Name"u8) ?? "", "").Trim(), (inv * FerriteGodotWorld(a, g)).Origin)); return; }
+                foreach (int k in a.ChildrenOf(g)) W(a, s, k, d + 1);
+            }
+            W(ca, si, ca.Roots[0], 0);
+        }
+        _srvEntClientF[path] = l;
+        return l;
+    }
+
     // Builder hook (BuildInstance / PlacePrefab / PlacePrefabXf), right after Recurse of the root.
     void ServerEntitiesAdd(GameObject rootGo, string path, Node3D root)
     {
         if (_srvEntOff || rootGo == null || root == null || string.IsNullOrEmpty(path) || _entOwnBuild > 0) return;
         if (!ServerEntityTable().TryGetValue(path, out var list) || list.Count == 0) return;
-        var have = ClientEntities(rootGo);
+        var have = FerriteReady && FerriteHasPrefab(path) ? ClientEntitiesFerrite(path) : ClientEntities(rootGo);
         Node3D holder = null;
         foreach (var e in list)
         {
-            if (have.Any(h => h.name.Equals(e.Name, System.StringComparison.OrdinalIgnoreCase) && h.pos.DistanceTo(e.Xf.Origin) < 0.25f)) continue;   // the client still has it
+            // the client still has it (Ferrite): only the car of a static elevator is missing, the server makes it when it starts
+            bool has = have.Any(h => h.name.Equals(e.Name, System.StringComparison.OrdinalIgnoreCase) && h.pos.DistanceTo(e.Xf.Origin) < 0.25f);
+            if (has && !e.Name.StartsWith("elevator", System.StringComparison.OrdinalIgnoreCase)) continue;
             string p = e.Path ?? (e.Pid != 0 ? pool?.TryGet(e.Pid) : null);
             var go = p != null ? ResolveDataGo(p) : null;
             if (go == null) continue;
@@ -178,7 +204,7 @@ public partial class Main
             // did while the client still shipped them nested (it skips prefab roots, which these builds are)
             bool proxy = !own && IsNestedProxyEntity(go) && VisualProxyPath(go, p) != null;
             var lift = ElevatorLift(go);
-            if (!own && !proxy && lift == null) continue;   // invisible helpers (door manipulators, hidden generators, timers, listeners)
+            if (has && lift == null || !own && !proxy && lift == null) continue;   // invisible helpers (door manipulators, hidden generators, timers, listeners)
             if (holder == null) { holder = new Node3D { Name = "ServerEntities" }; root.AddChild(holder); }
             var n = new Node3D { Name = e.Name, Transform = e.Xf };
             holder.AddChild(n, true);   // readable names for repeats (door.hinged.elevator_door2…), not @Node3D@1234
@@ -187,9 +213,9 @@ public partial class Main
             {
                 LodStateKeep(() =>
                 {
-                    int budget = MaxPrefabGameObjects; Recurse(go, n, true, ref budget, new HashSet<long>());
-                    if (proxy && p.Contains("npc", System.StringComparison.OrdinalIgnoreCase)) { n.AddToGroup("npc_standin", true); n.Visible = !SavShowsNpcs; }   // SaveEdit.cs
-                    if (proxy && CountMeshes(n) == 0) { _nestedProxyDepth++; try { AddVisualProxy(n, go, p); } finally { _nestedProxyDepth--; } }
+                    int budget = MaxPrefabGameObjects; if (!has) Recurse(go, n, true, ref budget, new HashSet<long>());
+                    if (!has && proxy && p.Contains("npc", System.StringComparison.OrdinalIgnoreCase)) { n.AddToGroup("npc_standin", true); n.Visible = !SavShowsNpcs; }   // SaveEdit.cs
+                    if (!has && proxy && CountMeshes(n) == 0) { _nestedProxyDepth++; try { AddVisualProxy(n, go, p); } finally { _nestedProxyDepth--; } }
                     if (lift is var (lgo, lxf))
                     {
                         var car = new Node3D { Name = "Lift", Transform = lxf };

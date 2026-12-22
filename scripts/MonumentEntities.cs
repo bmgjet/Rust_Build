@@ -98,6 +98,7 @@ public partial class Main
             var mref = MeshLodFallback(g, g.m_MeshFilter?.m_Mesh ?? g.m_SkinnedMeshRenderer?.m_Mesh);
             if (mref != null && mref.m_PathID != 0 && (mref.TryGet(out _) || BuiltinMesh(mref, g) != null)) return true;
         }
+        if (mr == null && BreakShimMesh(g) != null) return true;   // Ferrite (PrefabBreakExtras.cs)
         foreach (var cr in g.m_Transform.m_Children)
             if (cr.TryGet(out AssetStudio.Transform ct) && ct.m_GameObject.TryGet<GameObject>(out var cg) && GoDrawsModel(cg, d + 1, buildState)) return true;
         return false;

@@ -93,6 +93,7 @@ public partial class Main
         {
             var v = (Vector2)mi.GetMeta("lodr");
             begin = GameLodDist(v.X, mi); end = GameLodDist(v.Y, mi);
+            if (mi.HasMeta("lodfar")) end = Math.Max(end, (float)mi.GetMeta("lodfar"));   // FerriteLod.cs
             if (begin > 0f && mi.HasMeta("lodmin")) begin = Math.Max(begin, (float)mi.GetMeta("lodmin"));   // HLOD: measured from its bounds in game
         }
         if (lods) mi.Visible = end <= 0f || begin < end;

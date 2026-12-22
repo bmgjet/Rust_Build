@@ -621,14 +621,14 @@ partial class Main
         _ferriteBuildDepth++;
         try { FerriteRecurse(blob, fx, root, isRoot, ref budget); }
         catch (System.Exception ex) { GD.PrintErr($"[ferrite] build '{path}' failed: {ex.Message}"); }
-        finally { _ferriteLodDescs = null; _lodByRendererF.Clear(); _lodCullRendererF.Clear(); _lodTreeF.Clear(); _lodStatesF.Clear(); _ferriteBuildDepth--; }
+        finally { _ferriteLodDescs = null; _lodByRendererF.Clear(); _lodCullRendererF.Clear(); _lodTreeF.Clear(); _lodStatesF.Clear(); _lodHlodF.Clear(); _ferriteBuildDepth--; }
         if (_ferriteBuildDepth == 0 && _ferriteNestedQ.Count > 0) FerriteNestedProxiesBuild();
     }
 
     // NestedEntityProxy parity (Visuals.cs): a tree, bush or ore placed inside a monument keeps its model in its entity's
     // GameObjectRef, and a human NPC (safe-zone shopkeepers) is a runtime-dressed player. They are noted while the prefab
     // builds and built after it, as builds of their own (the builder's state is per build).
-    readonly List<(Node3D node, string path)> _ferriteNestedQ = new();
+    readonly List<(Node3D node, string path, bool npc)> _ferriteNestedQ = new();
     int _ferriteBuildDepth;
 
     void FerriteNestedProxiesBuild()
@@ -638,7 +638,7 @@ partial class Main
         _nestedProxyDepth++;
         try
         {
-            foreach (var (node, path) in q)
+            foreach (var (node, path, npc) in q)
             {
                 if (!GodotObject.IsInstanceValid(node)) continue;
                 var holder = new Node3D { Name = "Proxy" };
@@ -646,7 +646,7 @@ partial class Main
                 int budget = MaxPrefabGameObjects;
                 FerriteRecurseAt(path, holder, true, ref budget);
                 if (CountMeshes(holder) == 0) { node.RemoveChild(holder); holder.QueueFree(); }
-                else _nestedProxies++;
+                else { _nestedProxies++; if (npc) { holder.AddToGroup("npc_standin", true); holder.Visible = !SavShowsNpcs; } }   // SaveEdit.cs
             }
         }
         finally { _nestedProxyDepth--; }
@@ -912,7 +912,7 @@ partial class Main
             node = n3;
         }
         else node = (Node3D)parent;   // root without mesh: children hang off the existing root
-        if (!isRoot && node is not MeshInstance3D && _nestedProxyDepth == 0 && FerriteNestedEntityPath(ca, comps, name) is string nestedPath) _ferriteNestedQ.Add((node, nestedPath));
+        if (!isRoot && node is not MeshInstance3D && _nestedProxyDepth == 0 && FerriteNestedEntityPath(ca, comps, name) is string nestedPath) _ferriteNestedQ.Add((node, nestedPath, nestedPath == HumanNpcSuit(name)));
 
         // Unity Recurse parity: layer-21 volume nodes + collider volume specs (volumes, triggers, safe zones)
         bool hasBiomeVis = false;
