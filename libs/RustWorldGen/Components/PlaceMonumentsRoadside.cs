@@ -291,6 +291,10 @@ public class PlaceMonumentsRoadside : ProceduralComponent
 					{
 						continue;
 					}
+					if (IsDouble(prefab4, a))
+					{
+						continue;
+					}
 					DungeonGridInfo dungeonEntrance = component2.DungeonEntrance;
 					int num18 = (int)((!prefab4.Parameters) ? PrefabPriority.Low : (prefab4.Parameters.Priority + 1));
 					int num19 = 100000 * num18 * num18 * num18 * num18;
@@ -387,6 +391,18 @@ public class PlaceMonumentsRoadside : ProceduralComponent
 				item6.RecalculateLength();
 			}
 		}
+	}
+
+	// Don't double up monuments / the no-duplicate list of Multi Island (not in the game): on the map already, or picked by this step
+	private static bool IsDouble(Prefab<MonumentInfo> prefab, List<SpawnInfo> spawns)
+	{
+		if (!prefab.Name.Contains("/monument/")) return false;
+		bool noDouble = RustWorldGen.IslandMap.NoDouble;
+		if (!noDouble && RustWorldGen.IslandMap.UniqueGroup(prefab.Name) == null) return false;
+		if (noDouble && RustWorldGen.IslandMap.IsPlaced(prefab.Name) || RustWorldGen.IslandMap.IsUniquePlaced(prefab.Name)) return true;
+		string key = RustWorldGen.IslandMap.Key(prefab.Name);
+		foreach (SpawnInfo spawn in spawns) if (RustWorldGen.IslandMap.Key(spawn.prefab.Name) == key) return true;
+		return false;
 	}
 
 	private DistanceInfo GetDistanceInfo(List<SpawnInfo> spawns, Prefab<MonumentInfo> prefab, Vector3 monumentPos, Quaternion monumentRot, Vector3 monumentScale)
