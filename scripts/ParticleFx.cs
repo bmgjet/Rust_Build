@@ -473,6 +473,10 @@ public partial class Main
         if (tex == null) { var w = Image.CreateEmpty(4, 4, false, Image.Format.Rgba8); w.Fill(Colors.White); tex = ImageTexture.CreateFromImage(w); }
         m.SetShaderParameter("tex", tex);
         m.SetShaderParameter("tex_st", st);
+        if (!emisOnly && !lit && envs != null && Kw("_USEEMISSIONSCALESTREAM_ON"))   // explosions: soot in _MainTex, the fire is its own flipbook
+            foreach (var kv in envs)
+                if (kv.Key == "_EmissionMap" && kv.Value.m_Texture.m_PathID != 0 && GetGodotTexture(kv.Value.m_Texture, out _) is { } emTex)
+                { m.SetShaderParameter("emap", emTex); m.SetShaderParameter("emap_scale", MatFloat(um, "_EmissionScale", 1f)); break; }
         MatColorUsed(um, "_Color", out var basec);
         hasTint = MatColorUsed(um, "_TintColor", out tint);   // MaterialTint.cs: blend chosen above from any _TintColor, colour only from one the shader reads
         // legacy particle shaders (default _TintColor 0.5 grey) double the tint; Rust's own particle shaders don't
@@ -697,6 +701,7 @@ void process() {
 	if (mono) t = vec4(t.r);
 	vec4 c = t * COLOR * tint;
 	c.rgb *= bright;
+	c.rgb += texture(emap, v_uv).rgb * emap_scale * COLOR.rgb;
 	if (inv_fade > 0.0) {{
 		float d = texture(depth_tex, SCREEN_UV).r;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
@@ -756,6 +761,8 @@ void process() {
 shader_type spatial;
 render_mode {modes};
 uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D emap : source_color, hint_default_black, filter_linear_mipmap, repeat_enable;
+uniform float emap_scale = 0.0;
 uniform vec4 tex_st = vec4(1.0, 1.0, 0.0, 0.0);
 uniform vec4 tint : source_color = vec4(1.0);
 uniform vec3 bright = vec3(1.0);

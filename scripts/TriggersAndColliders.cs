@@ -164,7 +164,7 @@ public partial class Main
             TcFillTree();
             return;
         }
-        _tcCam.Text = $"Camera  X {_cam.GlobalPosition.X:0.##}   Y {_cam.GlobalPosition.Y:0.##}   Z {_cam.GlobalPosition.Z:0.##}";
+        _tcCam.Text = $"Camera  X {_cam.GlobalPosition.X:0.##}   Y {_cam.GlobalPosition.Y:0.##}   Z {0f - _cam.GlobalPosition.Z:0.##}";
         if (_world == null || _volSpecs.Count == 0 && !instances.Any(i => InstAlive(i) && IsTriggerVolume(PathOf(i))))
         {
             _tcState.Text = _world == null ? "No map open. Open a Rust map first." : "No trigger or collider data on this map.";

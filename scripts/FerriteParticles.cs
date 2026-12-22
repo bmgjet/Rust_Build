@@ -27,6 +27,7 @@ public partial class Main
         public readonly Dictionary<string, Color> Colors = new(System.StringComparer.OrdinalIgnoreCase);
         public AssetGuid TexGuid;
         public bool HasTex, EmisOnly;
+        public AssetGuid EmisTex;   // _EmissionMap, also when there is a _MainTex
         public Vector2 TexScale = Vector2.One, TexOffset = Vector2.Zero;
         public int CustomQueue;
         public readonly List<string> Keywords = new();
@@ -161,11 +162,13 @@ public partial class Main
                 if (!texEnvs[i].TryGetBlock(out var em) || em.Count == 0) continue;
                 string k = Encoding.UTF8.GetString(em.KeyAt(0).ToArray()).ToLowerInvariant();
                 float rank = k switch { "_maintex" => 3f, "_basemap" => 2.5f, "_basecolormap" => 2f, "_emissionmap" => 1f, _ => -1f };
-                if (rank <= bestRank) continue;
+                if (rank <= bestRank && rank != 1f) continue;
                 var env = em[0];
                 if (!env.TryGetBlock(out var envMap)) continue;
                 if (!envMap.TryGet("m_Texture"u8, out var tv) || tv.Kind != CookedValueKind.Ref
                     || !tv.TryGetReference(out _, out var tg, out _) || tg.IsEmpty) continue;
+                if (rank == 1f) mat.EmisTex = tg;
+                if (rank <= bestRank) continue;
                 bestRank = rank;
                 mat.TexGuid = tg; mat.HasTex = true; mat.EmisOnly = k == "_emissionmap";
                 if (envMap.TryGet("m_Scale"u8, out var scv)) FerriteVec2(scv, out mat.TexScale);
@@ -401,6 +404,8 @@ public partial class Main
         if (tex == null) { var w = Image.CreateEmpty(4, 4, false, Image.Format.Rgba8); w.Fill(Colors.White); tex = ImageTexture.CreateFromImage(w); }
         m.SetShaderParameter("tex", tex);
         m.SetShaderParameter("tex_st", st);
+        if (!emisOnly && !lit && !um.EmisTex.IsEmpty && Kw("_USEEMISSIONSCALESTREAM_ON") && GetFerriteTexture(um.EmisTex, false) is { } emTex)   // explosions, as in FxDrawMaterial
+        { m.SetShaderParameter("emap", emTex); m.SetShaderParameter("emap_scale", MatFloatF(um, "_EmissionScale", 1f)); }
         MatColorF(um, "_Color", out var basec);
         hasTint = MatColorF(um, "_TintColor", out tint);
         // legacy particle shaders (default _TintColor 0.5 grey) double the tint; Rust's own particle shaders don't

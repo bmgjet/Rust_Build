@@ -212,7 +212,7 @@ public partial class Main
         if (srcTopo != null && str_ >= 2) ReverseRowsInPlace4(srcTopo, str_);
 
         // 1) Delete existing prefabs inside destBounds (faithful order: delete first).
-        var deletedByMerge = new List<Inst>();
+        var deletedByMerge = new List<Inst>(); var delParent = new Dictionary<Inst, Node>();   // a removed node has no parent: undo needs the old one
         if (st.prefabs)
         foreach (var ins in instances)
         {
@@ -220,7 +220,7 @@ public partial class Main
             var gp = ins.Node.GlobalPosition;
             if (Mathf.Abs(gp.X - dstCx) <= sizeX * 0.5f && Mathf.Abs(gp.Z - dstCz) <= sizeZ * 0.5f)
             {
-                (ins.Node.GetParent() as Node3D)?.RemoveChild(ins.Node);
+                delParent[ins] = ins.Node.GetParent(); delParent[ins]?.RemoveChild(ins.Node);
                 ins.Deleted = true;
                 if (ins.MapIndex >= 0) deletedMapIndices.Add(ins.MapIndex);
                 deletedByMerge.Add(ins);
@@ -518,7 +518,7 @@ public partial class Main
                 foreach (var ins in deletedByMerge)
                 {
                     if (!ins.Deleted) continue;
-                    (ins.Node.GetParent() as Node3D)?.AddChild(ins.Node);
+                    if (!ins.Node.IsInsideTree()) (delParent[ins] is Node dp && IsInstanceValid(dp) && dp.IsInsideTree() ? dp : world).AddChild(ins.Node);
                     ins.Deleted = false;
                     if (ins.MapIndex >= 0) deletedMapIndices.Remove(ins.MapIndex);
                 }

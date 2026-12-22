@@ -27,7 +27,9 @@ The first open-source release.
 - <b>Map size</b>: a map scaled up, or with a prefab far outside its edge, opens at its own size.
 - <b>Resize and Crop Map</b> also move the NPC spawners, vehicles, Bradley / CH47 / cargo routes, NPC patrols, crate events, camera paths, cargo stops, markers and dig areas.
 - <b>Merge Map</b> takes Z the way it is shown everywhere else (north +), and says on screen when a value does not fit.
-- <b>Effects with sound</b> play on the Ferrite client.
+- <b>Merge Map</b>: undo brings every replaced prefab back.
+- <b>Effects</b>: explosions (C4, MLRS…) show their fire, and effects with sound play on the Ferrite client.
+- <b>Custom topology layers</b>: adding, deleting and naming a layer can be undone.
 - <b>Rotate Map 90°</b> turns everything on the map: NPCs, vehicles, IO, routes, AI zones, markers and signs were left behind before.
 - <b>World Creator import</b> makes a map with sea, biome and topology.
 - <b>Puzzle reset</b> settings are offered on every monument that has a puzzle, with the game's own times.

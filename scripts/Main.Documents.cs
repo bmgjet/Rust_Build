@@ -89,7 +89,12 @@ public partial class Main
             if (SaveBlockInst(ins, newPrefabs)) continue;   // building blocks → buildingblocks blob (+ generated skin entries)
             if (!ins.Modified && ins.Orig != null) { newPrefabs.Add(ins.Orig); kept++; continue; }
             var node = ins.Node;
-            var gt = node.GlobalTransform;
+            if (!node.IsInsideTree() && ins.Orig != null)   // never as a prefab at 0, 0, 0
+            {
+                GD.PrintErr($"[save] '{node.Name}' is not in the scene: saved where the map had it");
+                newPrefabs.Add(ins.Orig); kept++; continue;
+            }
+            var gt = node.IsInsideTree() ? node.GlobalTransform : node.Transform;
             var gp = gt.Origin;
             UnityRotScale(gt.Basis, out var e, out var gs);   // CustomPrefabCopies.cs: mirrored prefabs keep a negative scale
             uint id = ins.MapIndex >= 0 ? _world.prefabs[ins.MapIndex].id
