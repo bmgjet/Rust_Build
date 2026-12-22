@@ -257,16 +257,16 @@ public partial class Main
         vb.AddChild(prog);
         // TOD_Sky.Cycle Day/Month/Year: the date sets the noon sun height (season, CaptureRegionAndDrop.cs SeasonElevOffset)
         var dmy = new HBoxContainer();
-        void AddNum(string lbl, int val, System.Action<int> set)
+        void AddNum(string lbl, int val, int max, System.Action<int> set)
         {
             dmy.AddChild(new Label { Text = lbl });
             var le = new LineEdit { Text = val.ToString(), CustomMinimumSize = new Vector2(44, 0) };
-            le.TextSubmitted += (string s) => { if (int.TryParse(s, out int v) && v >= 1) { set(v); ApplyTimeOfDay(); GD.Print($"[time] {lbl.Trim()}={v}"); } };
+            le.TextSubmitted += (string s) => { if (int.TryParse(s, out int v) && v >= 1) { v = System.Math.Min(v, max); set(v); le.Text = v.ToString(); ApplyTimeOfDay(); GD.Print($"[time] {lbl.Trim()}={v}"); } };
             dmy.AddChild(le);
         }
-        AddNum("Day", _calDay, v => _calDay = v);
-        AddNum("Mo", _calMonth, v => _calMonth = v);
-        AddNum("Yr", _calYear, v => _calYear = v);
+        AddNum("Day", _calDay, 31, v => _calDay = v);
+        AddNum("Mo", _calMonth, 12, v => _calMonth = v);
+        AddNum("Yr", _calYear, 9999, v => _calYear = v);
         vb.AddChild(dmy);
         vb.AddChild(new Label { Text = "Weather" });
         _twWeather = new OptionButton();

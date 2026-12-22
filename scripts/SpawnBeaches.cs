@@ -195,7 +195,7 @@ public partial class Main
         if (paint.Count == 0)
         {
             SpawnBeachesLast = before.Low ? $"spawn areas: no gentle dry shore left to paint{relaxed} — {SpawnBeachesText(before)}" : $"spawn areas: enough already — {SpawnBeachesText(before)}";
-            if (notify) Notify("Beach spawn areas: " + SpawnBeachesLast.Substring(14), before.Low ? LogWarn : LogNotice);
+            if (notify) Notify("Beach spawn areas: " + SpawnBeachesLast.Substring(13), before.Low ? LogWarn : LogNotice);
             return SpawnBeachesLast;
         }
         var topoBefore = (int[])_topo.Clone();
@@ -228,7 +228,7 @@ public partial class Main
         newSpots = Math.Max(newSpots, after.Spots - before.Spots);
         SpawnBeachesLast = $"spawn areas: {newSpots} spot{(newSpots == 1 ? "" : "s")} painted ({paint.Count * cell * cell:0} m²{(bioChanged > 0 ? $", biome changed on {bioChanged * (size / br) * (size / br):0} m²" : "")}){relaxed} — now {SpawnBeachesText(after)} (was {before.Area:0} m² in {before.Spots})";
         GD.Print("[spawns] " + SpawnBeachesLast);
-        if (notify) Notify("Beach spawn areas: " + SpawnBeachesLast.Substring(14) + ". Edit ▸ Undo removes it in one step.");
+        if (notify) Notify("Beach spawn areas: " + SpawnBeachesLast.Substring(13) + ". Edit ▸ Undo removes it in one step.");
         return SpawnBeachesLast;
     }
 

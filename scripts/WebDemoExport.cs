@@ -131,8 +131,8 @@ public partial class Main
     static bool WdSame(Transform3D a, Transform3D b) => a.Origin.DistanceTo(b.Origin) < 0.01f && (a.Basis.X - b.Basis.X).Length() < 0.01f && (a.Basis.Y - b.Basis.Y).Length() < 0.01f && (a.Basis.Z - b.Basis.Z).Length() < 0.01f;
     static readonly Transform3D WdHidden = new(new Basis(Vector3.Zero, Vector3.Zero, Vector3.Zero), Vector3.Zero);
 
-    /// <summary>Writes the web view of the demo range around one player. Returns "saved …" or why not.</summary>
     List<Node3D> _wdKeepHeld;   // items players put away during the range (else gone with DemHeldSet)
+    /// <summary>Writes the web view of the demo range around one player. Returns "saved …" or why not.</summary>
     async Task<string> WdExport(string path, int follow, int t0, int t1, int rate, float radius, float limitMb, int detail, bool normals, bool shots, System.Threading.CancellationToken ct, Action<float, string> report)
     {
         var s = _dem; if (s == null) return "no demo";

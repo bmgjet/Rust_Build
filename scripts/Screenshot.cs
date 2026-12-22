@@ -58,6 +58,7 @@ public partial class Main
                 }
             }
             Hide(GetTree().Root);
+            RenderingServer.ViewportSetDisable2D(GetViewport().GetViewportRid(), true);   // notices and monument labels show themselves again every frame
             // shadows, MSAA buffers and any still-decoding normal maps settle
             for (int i = 0; i < 12 || (_normalPending > 0 && i < 300); i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             await ToSignal(RenderingServer.Singleton, RenderingServerInstance.SignalName.FramePostDraw);
@@ -66,6 +67,7 @@ public partial class Main
         catch (Exception e) { GD.PrintErr("[shot] " + e.Message); }
         finally
         {
+            RenderingServer.ViewportSetDisable2D(GetViewport().GetViewportRid(), false);
             foreach (var cl in hidden) if (GodotObject.IsInstanceValid(cl)) cl.Visible = true;
             LoadPrefsGfx(snap);
             (_gfxMsaa, _gfxShadows, _gfxGlow, _gfxSsao, _gfxSsil, _viewDistance, _terrainBakeRes) = saved;

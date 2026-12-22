@@ -437,7 +437,7 @@ public partial class Main
                 _vramNoticeT = NowS;
                 Notify(emergency
                     ? $"The graphics card ran out of video memory. Textures and effects were lowered ({VramMB(after)} MB in use now); models that failed to load stay invisible until the map is reloaded. Set a lower limit in Preferences ▸ General ▸ Memory ▸ Video memory limit."
-                    : $"Video memory {VramMB(used)} MB, over the {VramMB(limit)} MB limit: {string.Join(", ", acts)} ({VramMB(after)} MB now). Preferences ▸ General ▸ Memory.", emergency ? LogError : LogWarn);
+                    : $"Video memory {VramMB(used)} MB of the {VramMB(limit)} MB limit: {string.Join(", ", acts)} ({VramMB(after)} MB now). Preferences ▸ General ▸ Memory.", emergency ? LogError : LogWarn);
             }
         }
         finally { _vramBusy = false; }
