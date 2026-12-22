@@ -1434,9 +1434,10 @@ public partial class Main
             string path = ins.IsNew ? ins.NewPath : pool.TryGet(ins.Id);
             if (string.IsNullOrEmpty(path)) continue;
             var xf = ins.Node.GlobalTransform;
-            var u = GodotQuatToUnityEuler(xf.Basis.GetRotationQuaternion());
+            var rb = xf.Basis; bool mir = rb.Determinant() < 0f; if (mir) rb = new Basis(-rb.X, rb.Y, rb.Z);   // mirrored: a negative X scale
+            var u = GodotQuatToUnityEuler(rb.GetRotationQuaternion());
             float ux = xf.Origin.X, uy = xf.Origin.Y, uz = -xf.Origin.Z;   // negate-Z inverse
-            float sx = xf.Basis.X.Length(), sy = xf.Basis.Y.Length(), sz = xf.Basis.Z.Length();
+            float sx = (mir ? -1f : 1f) * xf.Basis.X.Length(), sy = xf.Basis.Y.Length(), sz = xf.Basis.Z.Length();
             parts.Add($"{{\"path\":\"{JsonEsc(path)}\",\"pos\":[{ux:R},{uy:R},{uz:R}],\"rot\":[{u.X:R},{u.Y:R},{u.Z:R}],\"scale\":[{sx:R},{sy:R},{sz:R}]}}");
         }
         if (parts.Count == 0) { GD.Print("[group] no resolvable prefabs to save"); return; }
