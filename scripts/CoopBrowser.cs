@@ -384,7 +384,7 @@ public partial class Main
         if (s == null) return;
         if (CbOtherVersion(s)) { _cbStatus.Text = $"That server runs Rust Build {s.Version}; this is {CoopVersionNumber}. Both need the same version."; return; }
         if (s.Info && s.Max > 0 && s.Players >= s.Max) { _cbStatus.Text = "That server is full. Try again later."; return; }
-        CoopBrowserJoin(s.Host, s.Port, s.Info && !s.Locked);
+        AskUnsaved("Join a session", () => CoopBrowserJoin(s.Host, s.Port, s.Info && !s.Locked));
     }
 
     void CoopBrowserJoin(string host, int port, bool open)

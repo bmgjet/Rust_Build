@@ -271,12 +271,14 @@ public partial class Main
     }
 
     // ------------------------------------------------------------------ one-shot sounds
-    sealed class FxSndDef { public List<(AudioClip clip, float w)> Clips = new(); public float Vol = 1f, VolVar, Pitch = 1f, PitchVar, DelayMin, DelayMax; public bool Loop; public string Name = ""; }
+    sealed class FxSndClip { public AudioClip Ac; public AudioStream St; public string Name = ""; public double Len; }   // St = Ferrite clip (decoded, plays once)
+    sealed class FxSndDef { public List<(FxSndClip clip, float w)> Clips = new(); public float Vol = 1f, VolVar, Pitch = 1f, PitchVar, DelayMin, DelayMax; public bool Loop; public string Name = ""; }
     readonly Dictionary<(SerializedFile, long), FxSndDef> _fxOneShotDefs = new();
     readonly Dictionary<(SerializedFile, long), AudioStream> _fxOnceStreams = new();
 
     FxSndDef FxOneShotDef(FxSoundMarker sm)
     {
+        if (sm.Mb == null) return FxOneShotDefF(sm);   // FerriteFx.cs
         var key = (sm.Mb.assetsFile, sm.Mb.m_PathID);
         if (_fxOneShotDefs.TryGetValue(key, out var d)) return d;
         d = null;
@@ -298,7 +300,7 @@ public partial class Main
         if (t == null || t["weightedAudioClips"] is not IList clips || clips.Count == 0) return null;
         var d = new FxSndDef { Loop = FxB(t, "loop"), Vol = FxF(t, "volume", 1f), VolVar = FxF(t, "volumeVariation"), Pitch = FxF(t, "pitch", 1f), PitchVar = FxF(t, "pitchVariation"), Name = def.m_Name ?? "" };
         foreach (var c in clips)
-            if (c is IDictionary cd && FxRef(def, FxD(cd, "audioClip")) is AudioClip ac) d.Clips.Add((ac, System.Math.Max(0.001f, FxF(cd, "weight", 1f))));
+            if (c is IDictionary cd && FxRef(def, FxD(cd, "audioClip")) is AudioClip ac) d.Clips.Add((FxSndClipOf(ac), System.Math.Max(0.001f, FxF(cd, "weight", 1f))));
         return d.Clips.Count == 0 ? null : d;
     }
 
@@ -321,22 +323,25 @@ public partial class Main
     static AudioStream FxNoLoop(AudioStreamOggVorbis o) { o.Loop = false; return o; }
     static AudioStream FxNoLoop(AudioStreamWav w) { w.LoopMode = AudioStreamWav.LoopModeEnum.Disabled; return w; }
 
-    static AudioClip FxPickClip(FxSndDef d)
+    static FxSndClip FxSndClipOf(AudioClip ac) => new() { Ac = ac, Name = ac.m_Name, Len = ac.m_Length };
+
+    static FxSndClip FxPickClip(FxSndDef d)
     {
         float tot = d.Clips.Sum(c => c.w), r = (float)GD.Randf() * tot;
         foreach (var (c, w) in d.Clips) { r -= w; if (r <= 0f) return c; }
         return d.Clips[^1].clip;
     }
 
-    void FxPlayOneShot(FxShot sh, Node3D node, FxSndDef d, AudioClip pick = null)
+    void FxPlayOneShot(FxShot sh, Node3D node, FxSndDef d, FxSndClip pick = null)
     {
         if (!GodotObject.IsInstanceValid(node) || !node.IsInsideTree()) return;
         var ac = pick ?? FxPickClip(d);
-        var st = FxOnceStream(ac);
+        var st = ac.Ac == null ? ac.St : FxOnceStream(ac.Ac);
         if (st == null)
         {
+            if (ac.Ac == null) return;
             // still decoding (first play): try again shortly
-            var tk = FxClip(ac);
+            var tk = FxClip(ac.Ac);
             if (!tk.IsCompleted && sh != null) sh.Due.Add((sh.Now + 0.1f, () => FxPlayOneShot(sh, node, d, ac)));
             return;
         }

@@ -157,16 +157,16 @@ public partial class Main
     {
         string sourcePath = st.sourcePath;
         float srcCx = st.srcCx, srcCz = st.srcCz, sizeX = st.sizeX, sizeZ = st.sizeZ, dstCx = st.dstCx, dstCz = st.dstCz;
-        if (_world == null || _heightRaw == null) { GD.Print("[merge] no map loaded"); return; }
+        if (_world == null || _heightRaw == null) { Notify("Merge Map: open a map first.", LogError); return; }
         WorldData src;
         try { src = WorldFile.Load(sourcePath, out _, out _); }
-        catch (Exception e) { GD.Print($"[merge] load failed: {e.Message}"); return; }
+        catch (Exception e) { Notify($"Merge Map: the source map can't be read ({e.Message}).", LogError); return; }
         if (!MergeSourceAllowed(sourcePath, src)) return;   // MapPassword.cs
         var sw = System.Diagnostics.Stopwatch.StartNew();
 
         // Source terrain arrays + world size (same derivation as BuildTerrain).
         var srcHB = src.maps.Find(mm => mm.name == "height")?.data;
-        if (srcHB == null) { GD.Print("[merge] source has no height blob"); return; }
+        if (srcHB == null) { Notify("Merge Map: the source map has no terrain.", LogError); return; }
         int sres = (int)System.Math.Round(System.Math.Sqrt(srcHB.Length / 2.0));
         float sMaxAbs = 0;
         foreach (var p in src.prefabs)
@@ -177,11 +177,11 @@ public partial class Main
         else { ssize = sres - 1; while (ssize < sMaxAbs * 2f) ssize *= 2; }
 
         // Validation (faithful MergeMap() order: InvalidSize, LargerSize, PasteOutOfBounds, CopyOutOfBounds).
-        if (sizeX <= 0f || sizeZ <= 0f) { GD.Print("[merge] ERROR InvalidSize: size must be > 0"); return; }
-        if (sizeX > _heightSize || sizeZ > _heightSize) { GD.Print($"[merge] ERROR LargerSize: region {sizeX}x{sizeZ} > current map {_heightSize}"); return; }
+        if (sizeX <= 0f || sizeZ <= 0f) { Notify("Merge Map: the size must be more than 0.", LogError); return; }
+        if (sizeX > _heightSize || sizeZ > _heightSize) { Notify($"Merge Map: the area ({sizeX:0} × {sizeZ:0} m) is larger than this map ({_heightSize} m).", LogError); return; }
         float vhz = _heightSize * 0.5f;
-        if (Mathf.Abs(dstCx) > vhz || Mathf.Abs(dstCz) > vhz) { GD.Print($"[merge] ERROR PasteOutOfBounds: target ({dstCx},{dstCz}) outside +-{vhz}"); return; }
-        if (Mathf.Abs(srcCx) > ssize * 0.5f || Mathf.Abs(srcCz) > ssize * 0.5f) { GD.Print($"[merge] ERROR CopyOutOfBounds: source ({srcCx},{srcCz}) outside +-{ssize * 0.5f}"); return; }
+        if (Mathf.Abs(dstCx) > vhz || Mathf.Abs(dstCz) > vhz) { Notify($"Merge Map: the target centre ({dstCx:0}, {-dstCz:0}) is outside this map. X and Z go from {-vhz:0} to {vhz:0}.", LogError); return; }
+        if (Mathf.Abs(srcCx) > ssize * 0.5f || Mathf.Abs(srcCz) > ssize * 0.5f) { Notify($"Merge Map: the source centre ({srcCx:0}, {-srcCz:0}) is outside the source map. X and Z go from {-ssize * 0.5f:0} to {ssize * 0.5f:0}.", LogError); return; }
 
         var srcH = new short[sres * sres];
         System.Buffer.BlockCopy(srcHB, 0, srcH, 0, System.Math.Min(srcHB.Length, srcH.Length * 2));
@@ -770,17 +770,19 @@ public partial class Main
             float h = curSize * 0.5f, n = newSize * 0.5f;
             if (Mathf.Abs(centerX) + n > h + 0.01f || Mathf.Abs(centerZ) + n > h + 0.01f) err = "CropOutside: the crop rectangle is outside the current map";
         }
-        if (err != null) { GD.Print($"[resize] ERROR {err} (current={curSize} requested={newSize} centre={centerX:F1},{centerZ:F1})"); if (_status != null) _status.Text = $"Resize: {err}"; return; }
+        if (err != null) { Notify($"Resize: {err}.", LogError); GD.Print($"[resize] ERROR {err} (current={curSize} requested={newSize} centre={centerX:F1},{centerZ:F1})"); if (_status != null) _status.Text = $"Resize: {err}"; return; }
         var swR = System.Diagnostics.Stopwatch.StartNew();
         string[] modeNames = { "Scale", "Extend", "Cut" };
         float newHalf = newSize * 0.5f;
         float godotCenterZ = -centerZ;
-        bool crop = modeIx == 2;
+        bool crop = modeIx == 2, scale = modeIx == 0;
+        float ratio = newSize / (float)curSize;
+        (float x, float z) Moved(float x, float z) => scale ? (x * ratio, z * ratio) : (x - centerX, z - centerZ);   // Unity x, z
 
         int CropTex(float w, int r) => System.Math.Clamp((int)System.Math.Round((w + curSize * 0.5f) / curSize * (r - 1)), 0, r - 1);
         bool InCropGame(float x, float z) => x >= centerX - newHalf - 0.001f && x <= centerX + newHalf + 0.001f && z >= centerZ - newHalf - 0.001f && z <= centerZ + newHalf + 0.001f;
-        bool InCropUnity(float ux, float uz) => InCropGame(ux, uz);
-        bool InCropGodot(float x, float z) => InCropGame(x, -z);
+        bool InCropUnity(float ux, float uz) => !crop || InCropGame(ux, uz);
+        bool InCropGodot(float x, float z) => !crop || InCropGame(x, -z);
 
         // Per-plane pipeline per mode :
         // Scale: resample (bilinear|nearest) + smoothing. Extend: resample to intermediate res then edge-clamp copy (no smoothing).
@@ -925,27 +927,31 @@ public partial class Main
                 if (c?.grid == null || c.res < 2 || c.grid.Length != c.res * c.res) continue;
                 topoGridNew[i] = CropRuntimeGrid(c.grid, c.res, aRes);
             }
-
+        }
+        if (crop || scale)
+        {
             npcOld = _npc.Where(x => x != null).Select(x => x.Clone()).ToList();
-            npcNew = npcOld.Where(x => InCropUnity(x.ux, x.uz)).Select(x => { var c = x.Clone(); c.ux -= centerX; c.uz -= centerZ; return c; }).ToList();
+            npcNew = npcOld.Where(x => InCropUnity(x.ux, x.uz)).Select(x => { var c = x.Clone(); (c.ux, c.uz) = Moved(c.ux, c.uz); return c; }).ToList();
             vehicleOld = _vehicle.Where(x => x != null).Select(x => x.Clone()).ToList();
-            vehicleNew = vehicleOld.Where(x => InCropUnity(x.ux, x.uz)).Select(x => { var c = x.Clone(); c.ux -= centerX; c.uz -= centerZ; return c; }).ToList();
+            vehicleNew = vehicleOld.Where(x => InCropUnity(x.ux, x.uz)).Select(x => { var c = x.Clone(); (c.ux, c.uz) = Moved(c.ux, c.uz); return c; }).ToList();
             ioOld = _io.Where(x => x != null).Select(x => x.Clone()).ToList();
             ioNew = ioOld.Where(x => InCropUnity(x.ux, x.uz)).Select(x =>
             {
-                var c = x.Clone(); c.ux -= centerX; c.uz -= centerZ;
-                foreach (var q in c.inputs.Concat(c.outputs)) if (q != null) { q.x -= centerX; q.z -= centerZ; }
+                var c = x.Clone(); (c.ux, c.uz) = Moved(c.ux, c.uz);
+                foreach (var q in c.inputs.Concat(c.outputs)) if (q != null) (q.x, q.z) = Moved(q.x, q.z);
                 return c;
             }).ToList();
             azOld = _az.Where(x => x != null).Select(x => x.Clone()).ToList();
             azNew = azOld.Where(x => InCropGodot(x.Pos.X, x.Pos.Z)).Select(x =>
             {
-                var c = x.Clone(); c.Pos.X -= centerX; c.Pos.Z += centerZ;
-                foreach (var q in c.Moves.Concat(c.Covers)) { q.P.X -= centerX; q.P.Z += centerZ; }
+                var c = x.Clone(); var (nx, nz) = Moved(c.Pos.X, -c.Pos.Z);   // the zone keeps its size, so its points go with it
+                float dx = nx - c.Pos.X, dz = -nz - c.Pos.Z;
+                c.Pos.X += dx; c.Pos.Z += dz;
+                foreach (var q in c.Moves.Concat(c.Covers)) { q.P.X += dx; q.P.Z += dz; }
                 return c;
             }).ToList();
 
-            pdEntOld = Mathf.Abs(centerX) > 0.0001f || Mathf.Abs(centerZ) > 0.0001f ? _pd?.Get(ProtectedData.Entities) : null;
+            pdEntOld = scale || Mathf.Abs(centerX) > 0.0001f || Mathf.Abs(centerZ) > 0.0001f ? _pd?.Get(ProtectedData.Entities) : null;
             if (pdEntOld != null)
             {
                 try
@@ -958,8 +964,9 @@ public partial class Main
                             if (n is not System.Text.Json.Nodes.JsonObject o) return;
                             if (PdProp(o, "Position") is System.Text.Json.Nodes.JsonObject p)
                             {
-                                PdSetProp(p, "x", System.Text.Json.Nodes.JsonValue.Create(PdNum(PdProp(p, "x")) - centerX));
-                                PdSetProp(p, "z", System.Text.Json.Nodes.JsonValue.Create(PdNum(PdProp(p, "z")) - centerZ));
+                                var (nx, nz) = Moved((float)PdNum(PdProp(p, "x")), (float)PdNum(PdProp(p, "z")));
+                                PdSetProp(p, "x", System.Text.Json.Nodes.JsonValue.Create(nx));
+                                PdSetProp(p, "z", System.Text.Json.Nodes.JsonValue.Create(nz));
                             }
                             if (PdProp(o, "Children") is System.Text.Json.Nodes.JsonArray ch) foreach (var c in ch) Walk(c);
                         }
@@ -972,6 +979,8 @@ public partial class Main
                 catch (System.Exception ex) { GD.Print($"[crop] entity records could not be moved: {ex.Message}"); pdEntOld = null; }
             }
         }
+
+        var movePoints = crop || scale ? MapResizePoints(Moved, newSize) : null;   // MapResizePoints.cs
 
         // ---- undo snapshot (pre-state) ----
         var hOld = (short[])_heightRaw.Clone();
@@ -1045,22 +1054,25 @@ public partial class Main
             BuildWaterMesh();   // topology-driven water follows the resized map
         }
 
-        void ShiftPdEnts(float dx, float dz)
+        void MovePdEnts(bool redo)
         {
             if (_pdEnts.Count == 0) return;
             foreach (var o in _pdEnts)
             {
                 if (PdProp(o, "Position") is not System.Text.Json.Nodes.JsonObject p) continue;
-                PdSetProp(p, "x", System.Text.Json.Nodes.JsonValue.Create(PdNum(PdProp(p, "x")) + dx));
-                PdSetProp(p, "z", System.Text.Json.Nodes.JsonValue.Create(PdNum(PdProp(p, "z")) + dz));
+                float x = (float)PdNum(PdProp(p, "x")), z = (float)PdNum(PdProp(p, "z"));
+                (x, z) = redo ? Moved(x, z) : scale ? (x / ratio, z / ratio) : (x + centerX, z + centerZ);
+                PdSetProp(p, "x", System.Text.Json.Nodes.JsonValue.Create(x));
+                PdSetProp(p, "z", System.Text.Json.Nodes.JsonValue.Create(z));
             }
             _pdOverlayDirty = true;
         }
 
         void ApplyCropData(bool redo)
         {
-            if (!crop) return;
-            if (redo)
+            if (!crop && !scale) return;
+            if (!crop) { }
+            else if (redo)
             {
                 if (waterMap == null) waterMap = new MapData { name = "water" };
                 if (!_world.maps.Contains(waterMap)) _world.maps.Add(waterMap);
@@ -1093,7 +1105,8 @@ public partial class Main
                 PdSetBlock(_pd.Plain, ProtectedData.Entities, redo ? pdEntNew : pdEntOld);
                 _pdOverlayDirty = true;
             }
-            ShiftPdEnts(redo ? -centerX : centerX, redo ? -centerZ : centerZ);
+            MovePdEnts(redo);
+            movePoints(redo);
             RefreshWholeMapShiftViews();
         }
 

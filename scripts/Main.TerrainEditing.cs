@@ -536,7 +536,7 @@ public partial class Main
         var box = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         box.AddThemeConstantOverride("separation", 4);
         scroll.AddChild(box);
-        box.AddChild(new Label { Text = "Merge Map   [')' hide]" });
+        box.AddChild(new Label { Text = "Merge Map" });
         var srcRow = new HBoxContainer();
         var srcBtn = new Button { Text = "Source map..." };
         srcBtn.Pressed += () =>
@@ -551,10 +551,10 @@ public partial class Main
         srcRow.AddChild(_mergeSrcLabel);
         box.AddChild(srcRow);
         var grid = new GridContainer { Columns = 2 };
-        grid.AddChild(new Label { Text = "Src X" }); _mgSrcX = new LineEdit { Text = "-1500", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; grid.AddChild(_mgSrcX);
-        grid.AddChild(new Label { Text = "Src Z" }); _mgSrcZ = new LineEdit { Text = "-1500", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; grid.AddChild(_mgSrcZ);
-        grid.AddChild(new Label { Text = "Dst X" }); _mgDstX = new LineEdit { Text = "2800", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; grid.AddChild(_mgDstX);
-        grid.AddChild(new Label { Text = "Dst Z" }); _mgDstZ = new LineEdit { Text = "2800", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; grid.AddChild(_mgDstZ);
+        grid.AddChild(new Label { Text = "Src X" }); _mgSrcX = new LineEdit { Text = "0", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; grid.AddChild(_mgSrcX);
+        grid.AddChild(new Label { Text = "Src Z" }); _mgSrcZ = new LineEdit { Text = "0", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; grid.AddChild(_mgSrcZ);
+        grid.AddChild(new Label { Text = "Dst X" }); _mgDstX = new LineEdit { Text = "0", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; grid.AddChild(_mgDstX);
+        grid.AddChild(new Label { Text = "Dst Z" }); _mgDstZ = new LineEdit { Text = "0", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; grid.AddChild(_mgDstZ);
         grid.AddChild(new Label { Text = "Size X" }); _mgSizeX = new LineEdit { Text = "1024", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; grid.AddChild(_mgSizeX);
         grid.AddChild(new Label { Text = "Size Z" }); _mgSizeZ = new LineEdit { Text = "1024", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; grid.AddChild(_mgSizeZ);
         box.AddChild(grid);
@@ -564,7 +564,7 @@ public partial class Main
         var mergeBtn = new Button { Text = "MERGE" };
         mergeBtn.Pressed += () => SlowOp("Merging map", DoMergeFromPanel);   // SlowOps.cs
         box.AddChild(mergeBtn);
-        box.AddChild(new Label { Text = "size>0, size<=map, centers\nwithin their maps' bounds" });
+        box.AddChild(new Label { Text = "Src / Dst: the centre of the area on the\nsource map and on this map (X, Z as shown\nin the position read-out)" });
     }
 
     float ParseF(LineEdit e, float fallback) => float.TryParse(e?.Text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v) ? v : fallback;
@@ -574,8 +574,8 @@ public partial class Main
         var st = new MergeSettings
         {
             sourcePath = string.IsNullOrEmpty(_mergeSource) ? MapFile : _mergeSource,
-            srcCx = ParseF(_mgSrcX, -1500f), srcCz = ParseF(_mgSrcZ, -1500f),
-            dstCx = ParseF(_mgDstX, 2800f), dstCz = ParseF(_mgDstZ, 2800f),
+            srcCx = ParseF(_mgSrcX, 0f), srcCz = -ParseF(_mgSrcZ, 0f),   // Z is typed as shown everywhere (north +)
+            dstCx = ParseF(_mgDstX, 0f), dstCz = -ParseF(_mgDstZ, 0f),
             sizeX = ParseF(_mgSizeX, 1024f), sizeZ = ParseF(_mgSizeZ, 1024f),
             height = _mgH.ButtonPressed, splat = _mgS.ButtonPressed, biome = _mgB.ButtonPressed, topology = _mgT.ButtonPressed,
             alpha = _mgA.ButtonPressed, prefabs = _mgP.ButtonPressed, paths = _mgPa.ButtonPressed, bilinear = _mgBL.ButtonPressed,

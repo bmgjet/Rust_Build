@@ -24,6 +24,9 @@ The first open-source release.
 - <b>Autosave</b> writes its files again.
 - <b>Pasting and moving</b> tilted or mirrored prefabs, also from saved groups, keeps their exact rotation. A multi-selection stays selected after align, drop and snap.
 - <b>Map password</b>: maps with protected data (an NPC patrol or AI zone, for example) ask for their password again. Such maps saved by an older version are read correctly too; save them once to correct the file.
+- <b>Resize and Crop Map</b> also move the NPC spawners, vehicles, Bradley / CH47 / cargo routes, NPC patrols, crate events, camera paths, cargo stops, markers and dig areas.
+- <b>Merge Map</b> takes Z the way it is shown everywhere else (north +), and says on screen when a value does not fit.
+- <b>Effects with sound</b> play on the Ferrite client.
 - <b>Rotate Map 90°</b> turns everything on the map: NPCs, vehicles, IO, routes, AI zones, markers and signs were left behind before.
 - <b>World Creator import</b> makes a map with sea, biome and topology.
 - <b>Puzzle reset</b> settings are offered on every monument that has a puzzle, with the game's own times.

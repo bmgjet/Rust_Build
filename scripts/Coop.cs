@@ -1048,8 +1048,11 @@ public partial class Main
             CoopBrowserSplitAddr(_coopHostEdit, joinPort);   // CoopBrowser.cs: host:port
             if (!int.TryParse(joinPort.Text.Trim(), out int port) || port < 1 || port > 65535) { CoopStatus("Enter the host's port."); return; }
             if (string.IsNullOrWhiteSpace(_coopHostEdit.Text)) { CoopStatus("Enter the host's IP address."); return; }
-            CoopJoin(_coopHostEdit.Text, port, _coopNameEdit.Text);
-            _coopJoinBox.Visible = false;
+            AskUnsaved("Join a session", () =>
+            {
+                CoopJoin(_coopHostEdit.Text, port, _coopNameEdit.Text);
+                _coopJoinBox.Visible = false;
+            });
         };
         _coopJoinBox.AddChild(joinBtn);
         _coopJoinBox.AddChild(new Label { Text = "Your current map is replaced by the host's map.\nOnly the host saves the shared file (Save As keeps a local copy).", Modulate = new Color(0.8f, 0.82f, 0.86f) });

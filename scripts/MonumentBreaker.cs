@@ -159,6 +159,7 @@ public partial class Main
     {
         MonumentBreakerMonResult = "running";
         string name = MonumentMapName(path) ?? MonumentBreakerPretty(path);
+        if (!await AskUnsavedAsync("New map")) return MonumentBreakerMonResult = "cancelled";
         if (!await StartScreenBlank(1000, ground, $"Creating a 1000 m map for {name}…")) return MonumentBreakerMonResult = "FAIL no map";
         var go = ResolveDataGo(path);
         if (go == null) { Notify($"Monument Breaker: {path} can't be read from the game files.", LogError); return MonumentBreakerMonResult = "FAIL unresolved " + path; }

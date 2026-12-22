@@ -105,7 +105,7 @@ Move the whole map up or down while the sea stays where it is. The sea surface i
 Copy an area of another map (or of this one) into the open map.
 
 1. Pick the <b>Source map…</b>.
-2. Set the source position, destination position and size.
+2. Set the source centre, the destination centre and the size in metres. X and Z are game coordinates (map centre 0, 0), as in the position read-out.
 3. Tick what to copy: height, splat, biome, topology, alpha, prefabs, paths.
 4. Click <b>MERGE</b>.
 

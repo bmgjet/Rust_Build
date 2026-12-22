@@ -281,6 +281,77 @@ public partial class Main
         res.Add((System.Threading.Tasks.Task.FromResult(FxClipF(cg)), vol));
     }
 
+    // One-shot SoundPlayer of an effect (FxOneShotDef parity): every weighted clip with volume / pitch variation and start delay.
+    readonly Dictionary<(PinnedBlob, int), FxSndDef> _fxOneShotDefsF = new();
+    unsafe FxSndDef FxOneShotDefF(FxSoundMarker sm)
+    {
+        var key = (sm.FBlob, sm.FMbIdx);
+        if (_fxOneShotDefsF.TryGetValue(key, out var d)) return d;
+        d = null;
+        try
+        {
+            if (sm.FBlob != null && CookedAsset.TryOpen(sm.FBlob.Pointer, sm.FBlob.Length, out CookedAsset ca))
+            {
+                var gf = ca.FieldsOf(sm.FMbIdx);
+                if (gf.TryGet("soundDefinition"u8, out var dv) && FerriteTryRef(dv, out var dg, out _)) d = FxSoundDefOfF(dg);
+                if (d != null) { d.DelayMin = FxNumF(gf, "minStartDelay"u8, 0f); d.DelayMax = FxNumF(gf, "maxStartDelay"u8, 0f); if (d.Loop) d = null; }
+            }
+        }
+        catch (System.Exception ex) { GD.Print("[fxshot] ferrite sound: " + ex.Message); d = null; }
+        return _fxOneShotDefsF[key] = d;
+    }
+
+    // A looping SoundPlayer / AmbienceEmitter shown in the Effect Tester's clip list.
+    unsafe FxSndDef FxLoopDefInfoF(FxSoundMarker sm)
+    {
+        var d = new FxSndDef { Name = sm.Node.Name, Loop = true };
+        try
+        {
+            if (sm.Kind == 1 && sm.FBlob != null && CookedAsset.TryOpen(sm.FBlob.Pointer, sm.FBlob.Length, out CookedAsset ca)
+                && ca.FieldsOf(sm.FMbIdx).TryGet("soundDefinition"u8, out var dv) && FerriteTryRef(dv, out var dg, out _)) return FxSoundDefOfF(dg);
+            var tmp = new FxSoundMarker { Node = sm.Node, Kind = sm.Kind, FBlob = sm.FBlob, FMbIdx = sm.FMbIdx };
+            FxSoundDefsFerrite(tmp);
+            foreach (var (clip, _) in tmp.Pending)
+                if (clip.Result is AudioStream st) d.Clips.Add((new FxSndClip { St = FxOnceF(st), Name = "clip " + (d.Clips.Count + 1), Len = st.GetLength() }, 1f));
+        }
+        catch (System.Exception ex) { GD.Print("[fxshot] ferrite sound: " + ex.Message); }
+        return d.Clips.Count == 0 ? null : d;
+    }
+
+    unsafe FxSndDef FxSoundDefOfF(AssetGuid guid)
+    {
+        if (!FerriteOpenDataRef(guid, out CookedAsset ca)) return null;
+        int o = FerriteFirstMb(ca);
+        if (o < 0) return null;
+        var gf = ca.FieldsOf(o);
+        if (!gf.TryGet("weightedAudioClips"u8, out var clipsV) || clipsV.Kind != CookedValueKind.List || !clipsV.TryGetBlock(out var clips) || clips.Count == 0) return null;
+        var d = new FxSndDef
+        {
+            Loop = FerriteFieldBool(ca, gf, "loop"u8, false), Vol = FxNumF(gf, "volume"u8, 1f), VolVar = FxNumF(gf, "volumeVariation"u8, 0f),
+            Pitch = FxNumF(gf, "pitch"u8, 1f), PitchVar = FxNumF(gf, "pitchVariation"u8, 0f),
+        };
+        for (int i = 0; i < clips.Count; i++)
+        {
+            if (clips[i].Kind != CookedValueKind.Map || !clips[i].TryGetBlock(out var em) || !em.TryGet("audioClip"u8, out var cv) || !FerriteTryRef(cv, out var cg, out _)) continue;
+            if (FxClipF(cg) is not AudioStream st) continue;
+            string name = "clip " + (i + 1);
+            var pin = FerriteBlobByGuid(cg);
+            if (pin != null && CookedAudioClip.TryOpen(pin.Pointer, pin.Length, out CookedAudioClip ac)) name = Encoding.UTF8.GetString(ac.Name.ToArray());
+            d.Clips.Add((new FxSndClip { St = FxOnceF(st), Name = name, Len = st.GetLength() }, System.Math.Max(0.001f, FxNumF(em, "weight"u8, 1f))));
+        }
+        if (d.Clips.Count > 0 && d.Name.Length == 0) d.Name = d.Clips[0].clip.Name;
+        return d.Clips.Count == 0 ? null : d;
+    }
+
+    static AudioStream FxOnceF(AudioStream st) => st switch
+    {
+        AudioStreamOggVorbis o => FxNoLoop((AudioStreamOggVorbis)o.Duplicate()),
+        AudioStreamWav w => FxNoLoop((AudioStreamWav)w.Duplicate()),
+        _ => null,
+    };
+
+    static float FxNumF(CookedBlock gf, System.ReadOnlySpan<byte> name, float def) => gf.TryGet(name, out var v) && FerriteSingle(v, out float f) ? f : def;
+
     // FACL clip -> Godot stream (cached per guid): Vorbis = standard Ogg, Pcm16 = raw 16-bit samples.
     unsafe AudioStream FxClipF(AssetGuid guid)
     {

@@ -6205,7 +6205,7 @@
        ],
        "steps": [
         "Pick the [b]Source map…[/b].",
-        "Set the source position, destination position and size.",
+        "Set the source centre, the destination centre and the size in metres. X and Z are game coordinates (map centre 0, 0), as in the position read-out.",
         "Tick what to copy: height, splat, biome, topology, alpha, prefabs, paths.",
         "Click [b]MERGE[/b]."
        ]

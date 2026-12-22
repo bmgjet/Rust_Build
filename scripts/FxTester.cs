@@ -228,7 +228,7 @@ public partial class Main
             foreach (var (ac, wgt) in d.Clips)
             {
                 var ci = _ftSnd.CreateItem(di);
-                ci.SetText(0, ac.m_Name); ci.SetText(1, $"{ac.m_Length:F1} s");
+                ci.SetText(0, ac.Name); ci.SetText(1, $"{ac.Len:F1} s");
                 ci.SetMetadata(0, k++);
             }
             di.Collapsed = d.Clips.Count > 6;
@@ -251,6 +251,7 @@ public partial class Main
     // A looping SoundPlayer / AmbienceEmitter shown in the clip list (FxSound.cs plays it).
     FxSndDef FxLoopDefInfo(FxSoundMarker sm)
     {
+        if (sm.Mb == null) return FxLoopDefInfoF(sm);   // FerriteFx.cs
         try
         {
             var t = sm.Mb.ToType();
@@ -258,7 +259,7 @@ public partial class Main
         }
         catch { }
         var d = new FxSndDef { Name = sm.Node.Name, Loop = true };
-        foreach (var (ac, v) in FxSoundDefsFor(sm)) d.Clips.Add((ac, 1f));
+        foreach (var (ac, v) in FxSoundDefsFor(sm)) d.Clips.Add((FxSndClipOf(ac), 1f));
         return d.Clips.Count == 0 ? null : d;
     }
 

@@ -232,7 +232,7 @@ public partial class Main
         _rlMapLbl = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(860, 0) };
         ov.AddChild(_rlMapLbl);
         var mr = new HFlowContainer(); mr.AddThemeConstantOverride("h_separation", 6);
-        _rlOpenMapBtn = RlBtn(mr, "Open the server's map", "Open the map file the server sent through the relay.", () => _ = RelayOpenMap(_rlMapPath));
+        _rlOpenMapBtn = RlBtn(mr, "Open the server's map", "Open the map file the server sent through the relay.", () => AskUnsaved("Open the server's map", () => _ = RelayOpenMap(_rlMapPath)));
         RlBtn(mr, "Pick a .map…", "Open a map file yourself (the one the server runs).", RelayPickMap);
         RlBtn(mr, "Generate the procedural map", "Generate the server's procedural map from its world size and seed (RCON).", () => _ = RelayProcMap());
         _rlSavBtn = RlBtn(mr, "Open the world save", "Open the save snapshot the server sent (all entities) in the Server Save editor.", () => { if (_rlSavPath.Length > 0) SavOpenFile(_rlSavPath); });
@@ -832,7 +832,7 @@ public partial class Main
         if (_rlMapDlg == null)
         {
             _rlMapDlg = new FileDialog { ModeOverridesTitle = false, Title = "Open the server's map", Access = FileDialog.AccessEnum.Filesystem, FileMode = FileDialog.FileModeEnum.OpenFile, Filters = new[] { "*.map ; Rust map" } };
-            _rlMapDlg.FileSelected += p => _ = RelayOpenMap(p);
+            _rlMapDlg.FileSelected += p => AskUnsaved("Open the server's map", () => _ = RelayOpenMap(p));
             AddChild(_rlMapDlg);
         }
         _rlMapDlg.PopupCentered(new Vector2I(900, 600));

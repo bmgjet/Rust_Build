@@ -28,6 +28,7 @@ public partial class Main
         public List<Vector2> Pts = new(); public float Radius;   // Godot X/Z; rect: two corners, circle: centre + Radius, polygon: points
         public bool Editors, Viewers; public HashSet<string> Names = new();
         Vector2[] _outline;
+        public void SetPts(List<Vector2> p) { Pts = p.ToList(); _outline = null; }
         public Vector2[] Outline()
         {
             if (_outline != null) return _outline;

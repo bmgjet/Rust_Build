@@ -193,9 +193,11 @@ public partial class Main
         v.Biome = (byte)BiomeAt(w.Origin.X, w.Origin.Z);
     }
 
+    IUndoable _savSavedTop; bool _savSaved;   // written to disk: the newest undo step at that moment
     bool SavIsDirty()
     {
         if (_sav == null) return false;
+        if (_savSaved) return _savSavedTop != (_undoTop > 0 ? _undoStack[_undoTop - 1] : null);
         if (_sav.IsDirty) return true;
         foreach (var v in _savPromoted) if (!v.E.Deleted && SavMovedLocal(v, out _)) return true;
         return false;
@@ -277,6 +279,7 @@ public partial class Main
         }
         catch (Exception ex) { ShowNotice("Server Save", "Could not save:\n" + ex.Message); return SavMsg("save failed: " + ex.Message); }
         _savPath = path;
+        _savSaved = true; _savSavedTop = _undoTop > 0 ? _undoStack[_undoTop - 1] : null;
         int edited = _sav.Entities.Count(e => e.IsDirty && !e.IsNew), del = _sav.Entities.Count(e => e.Deleted), added = _sav.Entities.Count(e => e.IsNew && !e.Deleted);
         return SavMsg($"saved {System.IO.Path.GetFileName(path)}: {_sav.Count} entities ({edited} edited incl. {moved} moved, {added} added, {del} deleted)");
     }
@@ -328,7 +331,7 @@ public partial class Main
         if (_savTicker != null && GodotObject.IsInstanceValid(_savTicker)) { _savTicker.OnTick = null; _savTicker.OnExit = null; _savTicker.QueueFree(); }
         _savTicker = null;
         bool had = _sav != null;
-        _sav = null; _savPath = null; _savSrv = null;
+        _savSaved = false; _savSavedTop = null; _sav = null; _savPath = null; _savSrv = null;
         if (had) { SavMsg("server save closed"); SavInspHide(); SavCheckHide(); }
         SavPanelRefresh();
     }

@@ -511,7 +511,7 @@ public partial class Main
     void SavWipeSaveAsDialog()
     {
         if (!SavOpen) return;
-        if (_wipeLast != null && _wipeLastApplied && SavIsDirty()) { SavWipeSaveAsPick(); return; }
+        if (_wipeLast != null && _wipeLastApplied && _sav.IsDirty) { SavWipeSaveAsPick(); return; }
         // only previewed, never run, or undone: the file would still hold everything
         var d = new ConfirmationDialog { Title = "Save as new file", DialogText = "The wipe is not applied to the open save, so the new file would not be wiped.\nPress ‘Apply to the open save’ first, or save the save as it is.", OkButtonText = "Save as it is" };
         AddChild(d);

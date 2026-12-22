@@ -18,7 +18,9 @@ public partial class Main
     Action _unsavedAfterSaveAs; // Save As opened by the question: what goes on when the file is written
 
     void UnsavedMapReset() { _unsavedMark = null; _unsavedKept = false; _unsavedTrimmed = false; }   // TeardownMap hook
-    void UnsavedSaved() { _unsavedMark = _undoTop > 0 ? _undoStack[_undoTop - 1] : null; _unsavedKept = true; _unsavedTrimmed = false; }
+    // the newest undo step that changes the map (edits of an open server save are in its own file)
+    IUndoable UnsavedTop() { for (int i = _undoTop - 1; i >= 0; i--) if (_undoStack[i] is not SavOp) return _undoStack[i]; return null; }
+    void UnsavedSaved() { _unsavedMark = UnsavedTop(); _unsavedKept = true; _unsavedTrimmed = false; }
 
     bool MapUnsaved()
     {
@@ -26,7 +28,7 @@ public partial class Main
         if (_cbe != null) return _undoTop != _cbe.SavedUndo;
         if (_coopClient) return false;   // the host has the map
         if (_ldMapDiffers && !_unsavedKept) return true;
-        var top = _undoTop > 0 ? _undoStack[_undoTop - 1] : null;
+        var top = UnsavedTop();
         return top != _unsavedMark || (top == null && _unsavedTrimmed);
     }
 
