@@ -1025,17 +1025,17 @@
         },
         {
          "p": "anim/start_procedural.webp",
-         "cap": "[b]New Procedural Map[/b]: type the size, [b]Find seed with land[/b], [b]Generate New Map[/b]; the loading screen shows the map picture while it is made",
+         "cap": "[b]New Procedural Map[/b]: set the size and seed, [b]Generate New Map[/b], [b]Start[/b]; the loading screen shows the map picture while it is made",
          "anim": 1
         },
         {
          "p": "anim/start_openmap.webp",
-         "cap": "[b]Open Map[/b]: click the file, then [b]Open[/b]; the map picture shows while it loads",
+         "cap": "Opening a map from [b]Recent maps[/b]: the first click selects it, the second opens it",
          "anim": 1
         },
         {
          "p": "anim/start_newmap.webp",
-         "cap": "[b]New empty map[/b]: click the size, {{k:Ctrl+A}}, type 2000, {{k:Enter}}, then [b]Create[/b]",
+         "cap": "[b]New empty map[/b]: pick the size and base height, then [b]Create[/b]",
          "anim": 1
         }
        ]
@@ -2353,7 +2353,7 @@
        "media": [
         {
          "p": "img/render_map.webp",
-         "cap": "File ▸ Export ▸ Render Map on a three-island map: grid, monument names, roads, rails and train tunnels"
+         "cap": "File ▸ Export ▸ Render Map: the picture settings with a live preview"
         }
        ]
       },
@@ -3951,7 +3951,7 @@
        "media": [
         {
          "p": "img/boat_planner.webp",
-         "cap": "A boat built with the Boat Building Planner, the next part ghost in red where it can't go"
+         "cap": "The Boat Building Planner with a finished boat in its list"
         },
         {
          "p": "img/boat_float.webp",
@@ -5499,7 +5499,7 @@
        "media": [
         {
          "p": "img/spawn_loadout.webp",
-         "cap": "A spawn loadout: clothes with a workshop skin, tools on the belt, resources in the inventory"
+         "cap": "A spawn loadout: the starter kit's clothes and the tools on the belt"
         }
        ]
       },

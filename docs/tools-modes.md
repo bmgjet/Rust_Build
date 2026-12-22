@@ -334,9 +334,9 @@ Build player boats on the sea from the game's boat pieces, with Rust's socket ru
 
 > **Tip:** Not modelled: stability, the ladder that hangs on the outside of a hull, fuel and cannon ammunition.
 
-<img src="../help/img/boat_planner.webp" alt="A boat built with the Boat Building Planner, the next part ghost in red where it can't go">
+<img src="../help/img/boat_planner.webp" alt="The Boat Building Planner with a finished boat in its list">
 
-<sub>A boat built with the Boat Building Planner, the next part ghost in red where it can't go</sub>
+<sub>The Boat Building Planner with a finished boat in its list</sub>
 
 <img src="../help/img/boat_float.webp" alt="Preview floating: the finished boat on the sea">
 

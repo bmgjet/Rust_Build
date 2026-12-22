@@ -699,9 +699,9 @@ Choose what players get when they spawn on your map: clothes, tools, weapons, fo
 
 > **Note:** The loadout is part of the Rust Build data in the map: the game ignores it without the <a href="tools-entities-sub.md#te-plugin">RustBuildHelper plugin</a>, and saving the map in another map editor removes it.
 
-<img src="../help/img/spawn_loadout.webp" alt="A spawn loadout: clothes with a workshop skin, tools on the belt, resources in the inventory">
+<img src="../help/img/spawn_loadout.webp" alt="A spawn loadout: the starter kit's clothes and the tools on the belt">
 
-<sub>A spawn loadout: clothes with a workshop skin, tools on the belt, resources in the inventory</sub>
+<sub>A spawn loadout: the starter kit's clothes and the tools on the belt</sub>
 
 <a name="te-plugin"></a>
 

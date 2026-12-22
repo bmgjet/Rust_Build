@@ -111,17 +111,17 @@ What happens the first time you start Rust Build, and how to point it at your Ru
 
 <sub>The start screen: every way to start plus Settings and Upload Map, a new empty map and the recent maps</sub>
 
-<img src="anim/start_procedural.webp" alt="New Procedural Map: type the size, Find seed with land, Generate New Map; the loading screen shows the map picture while it is made">
+<img src="anim/start_procedural.webp" alt="New Procedural Map: set the size and seed, Generate New Map, Start; the loading screen shows the map picture while it is made">
 
-<sub><b>New Procedural Map</b>: type the size, <b>Find seed with land</b>, <b>Generate New Map</b>; the loading screen shows the map picture while it is made</sub>
+<sub><b>New Procedural Map</b>: set the size and seed, <b>Generate New Map</b>, <b>Start</b>; the loading screen shows the map picture while it is made</sub>
 
-<img src="anim/start_openmap.webp" alt="Open Map: click the file, then Open; the map picture shows while it loads">
+<img src="anim/start_openmap.webp" alt="Opening a map from Recent maps: the first click selects it, the second opens it">
 
-<sub><b>Open Map</b>: click the file, then <b>Open</b>; the map picture shows while it loads</sub>
+<sub>Opening a map from <b>Recent maps</b>: the first click selects it, the second opens it</sub>
 
-<img src="anim/start_newmap.webp" alt="New empty map: click the size, Ctrl+A, type 2000, Enter, then Create">
+<img src="anim/start_newmap.webp" alt="New empty map: pick the size and base height, then Create">
 
-<sub><b>New empty map</b>: click the size, <kbd>Ctrl</kbd>+<kbd>A</kbd>, type 2000, <kbd>Enter</kbd>, then <b>Create</b></sub>
+<sub><b>New empty map</b>: pick the size and base height, then <b>Create</b></sub>
 
 <a name="start-heightmap"></a>
 

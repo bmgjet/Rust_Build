@@ -54,9 +54,9 @@ A server-style map image with every option: layers, roads, monument names, numbe
 | Sun power, Brightness, Contrast, Normal strength | lighting |
 | Colours ▸ / Reset colours | every colour, back to the game defaults |
 
-<img src="../help/img/render_map.webp" alt="File ▸ Export ▸ Render Map on a three-island map: grid, monument names, roads, rails and train tunnels">
+<img src="../help/img/render_map.webp" alt="File ▸ Export ▸ Render Map: the picture settings with a live preview">
 
-<sub>File ▸ Export ▸ Render Map on a three-island map: grid, monument names, roads, rails and train tunnels</sub>
+<sub>File ▸ Export ▸ Render Map: the picture settings with a live preview</sub>
 
 <a name="exp-webview"></a>
 
