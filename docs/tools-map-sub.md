@@ -74,9 +74,9 @@ Change only the map's size number without resampling anything (fixes maps saved 
 
 <b>Tools</b> ▸ <b>Map</b> ▸ <b>Rotate Map CW (90°) · Rotate Map CCW (90°)</b>
 
-Turn the whole map, with every layer, prefab and path.
+Turn the whole map with everything on it: every layer, prefab, path and route, NPCs, vehicles, IO, signs, AI zones, dig areas, markers and camera paths.
 
-1. Save first: rotating reloads the map and clears the undo history.
+1. Rotating builds the map again and clears the undo history. Your unsaved changes stay; to go back, rotate the other way.
 2. Choose CW or CCW.
 
 <a name="tm-shift"></a>

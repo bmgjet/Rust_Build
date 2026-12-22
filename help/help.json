@@ -6163,14 +6163,14 @@
       {
        "id": "tm-rotate",
        "t": "Rotate Map 90°",
-       "what": "Turn the whole map, with every layer, prefab and path.",
+       "what": "Turn the whole map with everything on it: every layer, prefab, path and route, NPCs, vehicles, IO, signs, AI zones, dig areas, markers and camera paths.",
        "path": [
         "Tools",
         "Map",
         "Rotate Map CW (90°) · Rotate Map CCW (90°)"
        ],
        "steps": [
-        "Save first: rotating reloads the map and clears the undo history.",
+        "Rotating builds the map again and clears the undo history. Your unsaved changes stay; to go back, rotate the other way.",
         "Choose CW or CCW."
        ]
       },

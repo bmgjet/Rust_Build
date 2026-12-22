@@ -1569,30 +1569,7 @@ public partial class Main
         AskUnsaved("Reload the map", () => _ = ReloadMapAsync(MapFile));   // UnsavedChanges.cs
     }
 
-    // Rotate the whole map 90° CW/CCW about
-    // the world origin. Faithful scope = terrain blobs (height/splat/biome/alpha/topology) + prefab
-    // transforms + path nodes. Entity blobs (npc/loot/vend/io) and ocean/apc blob-paths are NOT rotated
-    //. Non-undoable (like Reload).
-    // Implementation: bake all live edits to a temp .map (SaveTo), reload as a fresh Unity WorldData,
-    // rotate it in Unity space, then ReloadFromWorld — reuses the verified negate-Z load pipeline so the
-    // 3D view, minimap, sculpt and save all stay consistent with no separate rotation math.
-    void RotateMap(bool cw)
-    {
-        if (_world == null) { GD.Print("[rotate] no map loaded"); return; }
-        string tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "rustbuild_rotate_tmp.map");
-        if (!SaveTo(tmp)) { GD.Print("[rotate] save-to-temp failed, aborting"); return; }
-        ShowLoading("Rotating map…");
-        WorldData w;
-        try { w = WorldFile.Load(tmp, out _, out _); }
-        catch (System.Exception e) { GD.Print($"[rotate] load-to-temp failed: {e.Message}"); HideLoading(); return; }
-        RotateWorldData(w, cw);
-        ReloadFromWorld(w, MapFile);
-        try { System.IO.File.Delete(tmp); } catch { }
-        HideLoading();
-        GD.Print($"[rotate] map rotated {(cw ? "CW" : "CCW")} 90° (blobs+prefabs+paths; entities/blob-paths unchanged)");
-    }
-
-    // Rotate a Unity-space WorldData 90°. CW = Unity RotateAround(+90° about Y): position (x,z)->(z,-x),
+    // The terrain grids of a Unity-space WorldData turned 90° (MapRotate.cs turns everything else). CW = Unity RotateAround(+90° about Y): position (x,z)->(z,-x),
     // grid dst[r][c]=src[c][res-1-r] . CCW = -90°: (x,z)->(-z,x), dst[r][c]=src[res-1-c][r].
     static void RotateWorldData(WorldData w, bool cw)
     {
@@ -1602,7 +1579,7 @@ public partial class Main
                 if (m?.data == null) continue;
                 switch (m.name)
                 {
-                    case "height": m.data = RotateBlob(m.data, GridRes(m.data.Length, 2), 2, cw); break;
+                    case "height": case "terrain": m.data = RotateBlob(m.data, GridRes(m.data.Length, 2), 2, cw); break;
                     case "splat": m.data = RotatePlanes(m.data, GridRes(m.data.Length, 8), 8, cw); break;
                     case "biome":
                     {
@@ -1611,39 +1588,9 @@ public partial class Main
                         m.data = RotatePlanes(m.data, GridRes(m.data.Length, ch), ch, cw);
                         break;
                     }
+                    case "water": m.data = RotateBlob(m.data, GridRes(m.data.Length, 2), 2, cw); break;
                     case "alpha": m.data = RotateBlob(m.data, (int)System.Math.Round(System.Math.Sqrt(m.data.Length)), 1, cw); break;
                     case "topology": m.data = RotateBlob(m.data, GridRes(m.data.Length, 4), 4, cw); break;
-                }
-            }
-        if (w.prefabs != null)
-            foreach (var p in w.prefabs)
-            {
-                if (p == null) continue;
-                if (p.position != null)
-                {
-                    var o = p.position;
-                    p.position = cw ? new RustBuild.MapIO.VectorData(o.z, o.y, -o.x)
-                                    : new RustBuild.MapIO.VectorData(-o.z, o.y, o.x);
-                }
-                if (p.rotation != null)
-                {
-                    // Unity RotateAround composes a world-Y rotation; under the negate-Z mirror that is a
-                    // Godot ∓90° about Y applied to the converted orientation (consistent with position).
-                    var qg = UnityEulerToGodot(p.rotation.x, p.rotation.y, p.rotation.z);
-                    var rw = new Godot.Quaternion(new Basis(Vector3.Up, cw ? -Mathf.Pi * 0.5f : Mathf.Pi * 0.5f));
-                    var e = GodotQuatToUnityEuler(rw * qg);
-                    p.rotation = new RustBuild.MapIO.VectorData(e.X, e.Y, e.Z);
-                }
-            }
-        if (w.paths != null)
-            foreach (var pd in w.paths)
-            {
-                if (pd?.nodes == null) continue;
-                foreach (var n in pd.nodes)
-                {
-                    if (n == null) continue;
-                    float ox = n.x, oz = n.z;
-                    if (cw) { n.x = oz; n.z = -ox; } else { n.x = -oz; n.z = ox; }
                 }
             }
     }
