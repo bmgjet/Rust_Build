@@ -211,12 +211,23 @@ public partial class Main
         // right-hand side, from the edge in
         float x = vs.X - TitleBarReserve - 6f;
         if (_fsBtn != null) { x -= _fsBtn.GetCombinedMinimumSize().X; Put(_fsBtn, x); x -= 8f; }
-        if (_compass != null && _compass.Visible) { x -= _compass.GetCombinedMinimumSize().X; Put(_compass, x); x -= 8f; }
-        if (_gridLabel != null) { x -= _gridLabel.GetCombinedMinimumSize().X; Put(_gridLabel, x); x -= 12f; }
-        if (_gzBar != null) { x -= _gzBar.GetCombinedMinimumSize().X; Put(_gzBar, x); x -= 12f; }
-        float rightStart = x;
         // menus at the left
         var mw = _menuBar.GetCombinedMinimumSize();
+        // the gizmo modes come first: what does not fit beside the menus (big UI scale) goes to the rows below
+        bool Shown(Control c) => c != null && c.Visible;
+        float W(Control c) => c.GetCombinedMinimumSize().X;
+        float room = x - (8f + mw.X + 12f);
+        var below = new List<Control>();
+        bool gzUp = _gzBar == null || W(_gzBar) + 12f <= room; if (gzUp && _gzBar != null) room -= W(_gzBar) + 12f;
+        bool cpUp = !Shown(_compass) || W(_compass) + 8f <= room; if (cpUp && Shown(_compass)) room -= W(_compass) + 8f;
+        bool grUp = _gridLabel == null || W(_gridLabel) + 12f <= room;
+        if (cpUp && Shown(_compass)) { x -= W(_compass); Put(_compass, x); x -= 8f; }
+        if (grUp && _gridLabel != null) { x -= W(_gridLabel); Put(_gridLabel, x); x -= 12f; }
+        if (gzUp && _gzBar != null) { x -= W(_gzBar); Put(_gzBar, x); x -= 12f; }
+        if (!gzUp) below.Add(_gzBar);
+        if (!grUp) below.Add(_gridLabel);
+        if (!cpUp) below.Add(_compass);
+        float rightStart = x;
         _menuBar.Size = mw;
         var mp = new Vector2(8f, Y(mw));
         if (_menuBar.Position != mp) _menuBar.Position = mp;
@@ -225,8 +236,23 @@ public partial class Main
         if (_toolbar != null)
         {
             var ts = _toolbar.GetCombinedMinimumSize();
-            bool oneRow = rightStart - leftEnd >= ts.X;
+            bool oneRow = below.Count == 0 && rightStart - leftEnd >= ts.X;
             if (oneRow) Put(_toolbar, Mathf.Clamp((vs.X - ts.X) * 0.5f, leftEnd, rightStart - ts.X));
+            else if (below.Count > 0)
+            {
+                below.Insert(0, _toolbar);
+                float rx = 8f, ry = h, rh = 0f;   // rows from the left
+                foreach (var c in below)
+                {
+                    var sz = c.GetCombinedMinimumSize();
+                    if (rx > 8f && rx + sz.X > vs.X - 8f) { rx = 8f; ry += rh + 4f; rh = 0f; }
+                    var p = new Vector2(Mathf.Round(rx), ry);
+                    if (c.Position != p) c.Position = p;
+                    if (c is Container && c.Size != sz) c.Size = sz;
+                    rx += sz.X + 12f; rh = Mathf.Max(rh, sz.Y);
+                }
+                _topBarBg.Size = new Vector2(vs.X, ry + rh + 6f);
+            }
             else
             {
                 var p = new Vector2(Mathf.Round((vs.X - ts.X) * 0.5f), h);   // narrow window: a second row, inside the strip

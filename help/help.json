@@ -8505,7 +8505,7 @@
        "keys": "Tab",
        "steps": [
         "Press {{k:Tab}} and type in [b]Search prefabs…[/b] (e.g. [i]barrel[/i], [i]gas_station[/i]). Several words match in any order: [i]static generator[/i] finds the same as [i]generator static[/i].",
-        "Click [b]Filter by type ▸[/b] and tick types to show only those: [b]Monument[/b], [b]IO[/b], [b]Entity[/b], [b]Sign[/b], [b]Item[/b], [b]Spawner[/b], [b]Loot[/b], [b]Rock / Cliff[/b], [b]Vegetation[/b], [b]Building[/b], [b]Deployable[/b], [b]Vehicle[/b], [b]NPC / Animal[/b], [b]Effect / Sound[/b], [b]Volume[/b], [b]Prop / Structure[/b], [b]Custom[/b]. Ticked types add up; [b]Clear[/b] clears the search box and unticks them all.",
+        "Click [b]Filter by type ▸[/b] and tick types to show only those: [b]Monument[/b], [b]IO[/b], [b]Entity[/b], [b]Sign[/b], [b]Item[/b], [b]Spawner[/b], [b]Loot[/b], [b]Rock / Cliff[/b], [b]Vegetation[/b], [b]Building[/b], [b]Deployable[/b], [b]Vehicle[/b], [b]NPC / Animal[/b], [b]Effect / Sound[/b], [b]Volume[/b], [b]Prop / Structure[/b], [b]Custom[/b], [b]Modding[/b]. Ticked types add up; [b]Clear[/b] clears the search box and unticks them all.",
         "[b]Click[/b] a row (or a picture in [b]View as ▸ Icons[/b]) to arm it (ghost preview), then click the terrain to place, as often as you like. {{k:Esc}} stops.",
         "[b]Double-click[/b] places it where the camera looks.",
         "[b]Drag[/b] a row or picture into the 3-D view and drop it; {{k:Esc}} or {{k:RMB}} cancels.",
@@ -8857,7 +8857,7 @@
     {
      "id": "preferences",
      "t": "Preferences",
-     "intro": "[b]Edit ▸ Preferences…[/b] (or [b]Settings…[/b] on the start screen): one window with nine pages. Every control saves immediately, except the UI scale (it has its own [b]Apply[/b]) and the Graphics page, which waits for [b]Apply[/b]. The FPS limit on the Graphics page is the exception there: it is used at once, on its own.",
+     "intro": "[b]Edit ▸ Preferences…[/b] (or [b]Settings…[/b] on the start screen): one window with twelve pages. Every control saves immediately, except the UI scale (it has its own [b]Apply[/b]) and the Graphics page, which waits for [b]Apply[/b]. The FPS limit on the Graphics page is the exception there: it is used at once, on its own.",
      "f": [
       {
        "id": "prefs-general",

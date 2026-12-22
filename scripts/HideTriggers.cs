@@ -28,12 +28,14 @@ public partial class Main
     {
         _hideTrig = (bool)cf.GetValue("view", "hideTriggers", false);
         _gameDist = (bool)cf.GetValue("view", "gameDistances", false);
+        _fxPref = _fxEnabled = (bool)cf.GetValue("view", "effects", true);
         if (_hideTriggersTicker == null) Callable.From(HideTriggersInit).CallDeferred();
     }
     void SavePrefsView(ConfigFile cf)
     {
         cf.SetValue("view", "hideTriggers", _hideTrig);
         cf.SetValue("view", "gameDistances", _gameDist);
+        cf.SetValue("view", "effects", _fxPref);
     }
 
     void HideTriggersInit()

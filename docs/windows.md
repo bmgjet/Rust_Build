@@ -64,7 +64,7 @@ Every window has a <b>–</b> button next to the ✕. It shrinks the window to i
 Every prefab of the game (and your custom prefabs) in a searchable tree, a list or a grid of rendered pictures, with a 3-D preview.
 
 1. Press <kbd>Tab</kbd> and type in <b>Search prefabs…</b> (e.g. <i>barrel</i>, <i>gas&#95;station</i>). Several words match in any order: <i>static generator</i> finds the same as <i>generator static</i>.
-2. Click <b>Filter by type ▸</b> and tick types to show only those: <b>Monument</b>, <b>IO</b>, <b>Entity</b>, <b>Sign</b>, <b>Item</b>, <b>Spawner</b>, <b>Loot</b>, <b>Rock / Cliff</b>, <b>Vegetation</b>, <b>Building</b>, <b>Deployable</b>, <b>Vehicle</b>, <b>NPC / Animal</b>, <b>Effect / Sound</b>, <b>Volume</b>, <b>Prop / Structure</b>, <b>Custom</b>. Ticked types add up; <b>Clear</b> clears the search box and unticks them all.
+2. Click <b>Filter by type ▸</b> and tick types to show only those: <b>Monument</b>, <b>IO</b>, <b>Entity</b>, <b>Sign</b>, <b>Item</b>, <b>Spawner</b>, <b>Loot</b>, <b>Rock / Cliff</b>, <b>Vegetation</b>, <b>Building</b>, <b>Deployable</b>, <b>Vehicle</b>, <b>NPC / Animal</b>, <b>Effect / Sound</b>, <b>Volume</b>, <b>Prop / Structure</b>, <b>Custom</b>, <b>Modding</b>. Ticked types add up; <b>Clear</b> clears the search box and unticks them all.
 3. <b>Click</b> a row (or a picture in <b>View as ▸ Icons</b>) to arm it (ghost preview), then click the terrain to place, as often as you like. <kbd>Esc</kbd> stops.
 4. <b>Double-click</b> places it where the camera looks.
 5. <b>Drag</b> a row or picture into the 3-D view and drop it; <kbd>Esc</kbd> or <kbd>RMB</kbd> cancels.

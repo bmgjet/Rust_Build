@@ -36,6 +36,8 @@ public partial class Main
     readonly Dictionary<(SerializedFile, long), FxSpec> _fxSpecs = new();
     readonly System.Diagnostics.Stopwatch _fxParseSw = new();
     bool _fxEnabled = true;
+    bool _fxPref = true;   // chosen in the menu / preferences (the camera paths switch _fxEnabled for a while)
+    void SetEffectsPref(bool on) { _fxPref = on; SetEffectsEnabled(on); SavePrefs(); }
     int _fxScan;
     const float FxViewDist = 450f;    // frozen snapshots are built within this distance (+ the effect's own radius)
     const int FxBuildPerFrame = 6;

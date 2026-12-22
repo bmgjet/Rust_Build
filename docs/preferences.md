@@ -4,7 +4,7 @@
 
 # Preferences
 
-<b>Edit ▸ Preferences…</b> (or <b>Settings…</b> on the start screen): one window with nine pages. Every control saves immediately, except the UI scale (it has its own <b>Apply</b>) and the Graphics page, which waits for <b>Apply</b>. The FPS limit on the Graphics page is the exception there: it is used at once, on its own.
+<b>Edit ▸ Preferences…</b> (or <b>Settings…</b> on the start screen): one window with twelve pages. Every control saves immediately, except the UI scale (it has its own <b>Apply</b>) and the Graphics page, which waits for <b>Apply</b>. The FPS limit on the Graphics page is the exception there: it is used at once, on its own.
 
 - [General](#prefs-general)
 - [Keybindings](#prefs-keys)

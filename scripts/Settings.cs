@@ -258,7 +258,7 @@ public partial class Main
         SCheck(e, "Box selection filter window", () => _mqFilterOn, on => _mqFilterOn = on, "After a box (drag) selection, show the window that filters the boxed prefabs by type and distance from the camera.");
         SCheck(e, "Entity Data window on click", () => _extAutoOpen, on => _extAutoOpen = on, "Clicking a sign, picture frame or other entity opens the Entity Data window (image on the sign, skin ID, scale for the server plugin). Also Tools ▸ Entities ▸ Entity Data.");
         SHead(e, "Effects");
-        SCheck(e, "Particles and sounds", () => _fxEnabled, on => SetEffectsEnabled(on), "Also View ▸ Overlays ▸ Effects.");
+        SCheck(e, "Particles and sounds", () => _fxEnabled, on => SetEffectsPref(on), "Also View ▸ Overlays ▸ Effects.");
         UndoSettingsRows(e);   // UndoDepth.cs
         SockSettingsRows(e);   // PrefabSocketsView.cs
 

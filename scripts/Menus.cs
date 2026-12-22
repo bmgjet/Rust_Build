@@ -194,7 +194,7 @@ public partial class Main
                     MC("Other", () => _dlOn[DlOther], () => SetDemoLabelShown(DlOther, !_dlOn[DlOther])),
                     MSep,
                     MI("Label Distances…", DemLabelOpenSettings)),
-                MC("Effects (particles, sound when selected)", () => _fxEnabled, () => SetEffectsEnabled(!_fxEnabled), Key.None, 160),
+                MC("Effects (particles, sound when selected)", () => _fxEnabled, () => SetEffectsPref(!_fxEnabled), Key.None, 160),
                 MC("Environment Volume Effects (dark tunnels / buildings)", () => _envVolFx, () => SetEnvVolumeFx(!_envVolFx)),   // EnvFx.cs
                 MC("Underwater Effect", () => _underwaterFx, () => SetUnderwaterFx(!_underwaterFx)),
                 MC("Monument Labels (click to focus)", () => _monLabelsOn, () => SetMonumentLabels(!_monLabelsOn)),
