@@ -126,6 +126,8 @@ public partial class Main
     readonly object _genSourceLock = new();
     WGData.IPrefabSource GenSource(string clientRoot, string cacheDir, string tag)
     {
+        // a command line job that only generates has not opened the client's packs yet
+        lock (_genSourceLock) if (_genSource == null && _ferrite == null && ClientLayout.IsFerrite(clientRoot)) FerriteOpenStore();
         lock (_genSourceLock) return _genSource ??= ClientLayout.IsFerrite(clientRoot) && _ferrite != null
             ? new FerritePrefabSource(this, s => GD.Print($"[{tag}] " + s))   // FerritePrefabSource.cs: worldgen over the ferrite packs
             : new WGData.ServerPrefabSource(clientRoot, clientRoot, cacheDir, s => GD.Print($"[{tag}] " + s));

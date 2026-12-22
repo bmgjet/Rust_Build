@@ -983,7 +983,7 @@ public partial class Main
             else if (KB("view.dataio", k)) { if (_dataIoPanel != null) { _dataIoPanel.Visible = !_dataIoPanel.Visible; GD.Print($"[dataio] panel {(_dataIoPanel.Visible ? "on" : "off")}"); } }   // '!' toggle terrain data IO panel
             else if (_customMode && KB("custom.rotate", k)) { _customYaw += Mathf.DegToRad(k.ShiftPressed ? -15f : 15f); _status.Text = $"Custom group rotation {Mathf.RadToDeg(_customYaw):F0}° — R / Shift+R"; GD.Print($"[custom] group yaw {Mathf.RadToDeg(_customYaw):F0}°"); }
             else if (KB("edit.rotate", k)) { if (_placePath != null) RotatePlaceGhost(k.ShiftPressed ? -45f : 45f); else RotateSelected(k.ShiftPressed ? -45f : 45f); }
-            else if (KB("edit.duplicate", k) && !_captured) BigOp("Duplicating prefabs", ActiveSelection().Count, DuplicateSelected);   // Ctrl+D duplicates (ui46; plain D is fly right)
+            else if (KB("edit.duplicate", k) && !_captured) OnMenuEdit(7);   // Ctrl+D duplicates (ui46; plain D is fly right)
             else if (KB("tool.fillalgo", k) && !_captured) { _fillAlgo = (_fillAlgo + 1) % FillAlgoNames.Length; GD.Print($"[fill] algo={FillAlgoNames[_fillAlgo]}"); }   // A cycles fill algo when not flying
             else if (KB("tool.brushrot", k) && !_captured) { _brushRotation = (_brushRotation + 15f) % 360f; foreach (var r in new Godot.Range[] { _ttRot, _ttRotBox, _tpRot, _tpRotBox }) r?.SetValueNoSignal(_brushRotation); GD.Print($"[brush] rot={_brushRotation:F0}"); }   // W rotates brush when not flying
             else if (KB("view.library", k)) { if (_browser != null) { _browser.Visible = !_browser.Visible; if (!_browser.Visible) LibIconTrimAll(); else if (_libView == 2) LibIconVisibleRefresh(); } }
