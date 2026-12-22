@@ -9995,7 +9995,7 @@
         ],
         [
          "The window closes straight away or freezes while starting",
-         "just start Rust Build again: after a crash or a frozen start it uses the next rendering driver by itself (Vulkan, Direct3D 12, then OpenGL) and tells you which. You can also start once with [code]--rendering-driver d3d12[/code], or pick the driver in Preferences ▸ Graphics ▸ System"
+         "just start Rust Build again: after a crash or a frozen start it uses the next rendering driver by itself (on Windows Direct3D 12, Vulkan, then OpenGL) and tells you which. If the window closes at once every time, start it once with [code]RustBuildEditor.exe --rendering-driver vulkan[/code] (or [code]opengl3[/code]) and then pick that driver in Preferences ▸ Graphics ▸ System"
         ],
         [
          "It keeps asking for the Rust folder",

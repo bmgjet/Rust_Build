@@ -7,7 +7,8 @@ using System.Linq;
 namespace RustBuild;
 
 // Rendering driver fallback. Exported exe only (override.cfg next to the exe picks the driver; Godot reads it before any script).
-// Chain: Windows Vulkan → Direct3D 12 → OpenGL (compatibility); Linux Vulkan → OpenGL.
+// Chain: Windows Direct3D 12 → Vulkan → OpenGL (compatibility); Linux Vulkan → OpenGL. Direct3D 12 first
+//    (project.godot): some older AMD Vulkan drivers crash inside Godot's start, before any script here can switch.
 //  • While a start is not yet confirmed (≥ 15 s and 240 frames drawn), override.cfg already names the NEXT driver, so a
 //    crash or hang during start (the user closes a frozen window) makes the next start use it without any extra step.
 //    Once confirmed, override.cfg goes back to the chosen driver; a normal quit does the same.
@@ -33,7 +34,7 @@ public partial class Main
     const string DrvStateName = "rustbuild_driver.cfg";
     const string DrvRelaunchEnv = "RUSTBUILD_DRV_RELAUNCH";
     static string DrvOs => OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "linuxbsd";
-    static string[] DrvChain(string os) => os == "windows" ? new[] { "vulkan", "d3d12", "opengl3" } : os == "macos" ? new[] { "metal", "vulkan", "opengl3" } : new[] { "vulkan", "opengl3" };
+    static string[] DrvChain(string os) => os == "windows" ? new[] { "d3d12", "vulkan", "opengl3" } : os == "macos" ? new[] { "metal", "vulkan", "opengl3" } : new[] { "vulkan", "opengl3" };
     static string DrvName(string d) => d switch { "vulkan" => "Vulkan", "d3d12" => "Direct3D 12", "opengl3" => "OpenGL (compatibility)", "metal" => "Metal", "" => "default", _ => d };
     static string DrvNorm(string d) => string.IsNullOrEmpty(d) ? "" : d.StartsWith("opengl3") ? "opengl3" : d.ToLowerInvariant();
 

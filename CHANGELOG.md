@@ -7,6 +7,7 @@ The first open-source release.
 - <b>Open source</b>: Rust Build can now be built from source by anyone. <code>build.bat</code> downloads everything it needs.
 - <b>Help on GitHub</b>: the how-to, this change log and the downloads are now in the [GitHub repository](README.md). The how-to in the editor still works offline.
 - <b>Updates from GitHub</b>: Help ▸ Check for Updates… asks this repository.
+- <b>Starts on more PCs</b>: on Windows Rust Build now starts with Direct3D 12 instead of Vulkan. Some AMD Vulkan drivers crashed before the window was ready.
 
 The versions below were released before the source was published.
 
