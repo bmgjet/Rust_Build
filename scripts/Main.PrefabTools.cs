@@ -927,15 +927,15 @@ public partial class Main
             }
             if (_sculptMode && KBSculptOp(k) is int opIx)
             {
-                _sculptOp = opIx; if (opIx == 11) { _bridgeASet = false; _bridgeDown = false; } GD.Print($"[sculpt] op={_sculptOp} ({SculptOpNames[_sculptOp]})");
+                _sculptOp = opIx; if (opIx == 11) { _bridgeASet = false; _bridgeDown = false; } SyncTerrainPanels(); GD.Print($"[sculpt] op={_sculptOp} ({SculptOpNames[_sculptOp]})");
             }
             else if (_sculptMode && KBAny(k, "sculpt.clone", "sculpt.clone2"))
             {
-                _sculptOp = 10; GD.Print($"[sculpt] op=10 ({SculptOpNames[10]}) — Alt+LMB sets source, then paint copies from it");
+                _sculptOp = 10; SyncTerrainPanels(); GD.Print($"[sculpt] op=10 ({SculptOpNames[10]}) — Alt+LMB sets source, then paint copies from it");
             }
             else if (_sculptMode && KB("sculpt.bridge", k))
             {
-                _sculptOp = 11; _bridgeASet = false; _bridgeDown = false; GD.Print($"[sculpt] op=11 ({SculptOpNames[11]}) — click A then B to lay a flat bridge deck (width {_bridgeWidth:F0}m)");
+                _sculptOp = 11; _bridgeASet = false; _bridgeDown = false; SyncTerrainPanels(); GD.Print($"[sculpt] op=11 ({SculptOpNames[11]}) — click A then B to lay a flat bridge deck (width {_bridgeWidth:F0}m)");
             }
             else if (KB("edit.redo2", k)) UserRedo();
             else if (KB("view.fullscreen", k)) ToggleFullscreen();   // Alt+Enter — Windows fullscreen convention
@@ -985,7 +985,7 @@ public partial class Main
             else if (KB("edit.rotate", k)) { if (_placePath != null) RotatePlaceGhost(k.ShiftPressed ? -45f : 45f); else RotateSelected(k.ShiftPressed ? -45f : 45f); }
             else if (KB("edit.duplicate", k) && !_captured) BigOp("Duplicating prefabs", ActiveSelection().Count, DuplicateSelected);   // Ctrl+D duplicates (ui46; plain D is fly right)
             else if (KB("tool.fillalgo", k) && !_captured) { _fillAlgo = (_fillAlgo + 1) % FillAlgoNames.Length; GD.Print($"[fill] algo={FillAlgoNames[_fillAlgo]}"); }   // A cycles fill algo when not flying
-            else if (KB("tool.brushrot", k) && !_captured) { _brushRotation = (_brushRotation + 15f) % 360f; GD.Print($"[brush] rot={_brushRotation:F0}"); }   // W rotates brush when not flying
+            else if (KB("tool.brushrot", k) && !_captured) { _brushRotation = (_brushRotation + 15f) % 360f; foreach (var r in new Godot.Range[] { _ttRot, _ttRotBox, _tpRot, _tpRotBox }) r?.SetValueNoSignal(_brushRotation); GD.Print($"[brush] rot={_brushRotation:F0}"); }   // W rotates brush when not flying
             else if (KB("view.library", k)) { if (_browser != null) { _browser.Visible = !_browser.Visible; if (!_browser.Visible) LibIconTrimAll(); else if (_libView == 2) LibIconVisibleRefresh(); } }
             else if (KB("tool.sculpt", k)) { _sculptMode = !_sculptMode; _sculpting = false; if (_sculptMode) { _paintMode = false; _painting = false; } GD.Print($"[sculpt] mode={_sculptMode} radius={_sculptRadius:F0}m strength={_sculptStrength:F0}"); }
             else if (KB("edit.ungroup", k)) UngroupSelection(); else if (KB("edit.group", k)) GroupSelection();   // Ctrl+G group / Ctrl+Shift+G ungroup (before plain-G paint toggle)
@@ -1002,7 +1002,7 @@ public partial class Main
             else if (KB("edit.copy", k)) CopySelected();   // Ctrl+C copy selected prefab
             else if (KB("edit.cut", k)) CutSelected();   // Ctrl+X cut selected prefab to clipboard (before plain-X inspect)
             else if (KB("cam.focus", k)) FocusSelected();
-            else if (_paintMode && KBPaintCh(k) is int pch) { _paintLayer = System.Math.Min(pch, PaintChannelCount(_paintLayerType) - 1); GD.Print($"[paint] layer={PaintLayerTypeNames[_paintLayerType]}/{PaintChannelLabel()}"); }
+            else if (_paintMode && KBPaintCh(k) is int pch) { _paintLayer = System.Math.Min(pch, PaintChannelCount(_paintLayerType) - 1); SyncTerrainPanels(); GD.Print($"[paint] layer={PaintLayerTypeNames[_paintLayerType]}/{PaintChannelLabel()}"); }
             else if (KB("time.earlier", k)) { _timeOfDay -= 0.5f; ApplyTimeOfDay(); GD.Print($"[time] {_timeOfDay:F1}h weather={WeatherNames[_weather]}"); }
             else if (KB("time.later", k)) { _timeOfDay += 0.5f; ApplyTimeOfDay(); GD.Print($"[time] {_timeOfDay:F1}h weather={WeatherNames[_weather]}"); }
             else if (KB("time.weather", k)) { _weather = (_weather + 1) % WeatherNames.Length; ApplyTimeOfDay(); GD.Print($"[weather] {WeatherNames[_weather]} time={_timeOfDay:F1}h"); }
