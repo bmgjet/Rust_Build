@@ -60,9 +60,9 @@ public partial class Main
                 avObj = bundles.Manager.LoadObjectByPathID(ar.sf, ar.pathID);
             if (ctrl == null && bundles.FindByName(ClassIDType.AnimatorController, new HashSet<string> { "PlayerAnimation" }).TryGetValue("PlayerAnimation", out var cr))
                 ctrl = bundles.Manager.LoadObjectByPathID(cr.sf, cr.pathID);
-            if (avObj == null || ctrl == null) { _humWhy = $"avatar={avObj != null} controller={ctrl != null}"; return false; }
+            if (avObj == null || ctrl == null) { _humWhy = $"avatar={avObj != null} controller={ctrl != null}"; GD.PrintErr("[anim] players are not animated: " + _humWhy); return false; }
             var av = HumanAvatar.Parse(avObj.ToType());
-            if (av.Hips < 0 || av.AxesArr.Length == 0) { _humWhy = "avatar has no human skeleton"; return false; }
+            if (!av.Bones && (av.Hips < 0 || av.AxesArr.Length == 0)) { _humWhy = "avatar has no human skeleton"; GD.PrintErr("[anim] players are not animated: " + _humWhy); return false; }
             var want = new HashSet<string>(HumClipNames());
             var seen = new HashSet<long>();
             if (ctrl.ToType()?["m_AnimationClips"] is System.Collections.IList clips)
@@ -72,9 +72,9 @@ public partial class Main
                     var nm = (co as NamedObject)?.m_Name ?? "";
                     if (!want.Contains(nm) || _humClips.ContainsKey(nm)) continue;
                     var hc = HumanClip.Parse(co.ToType());
-                    if (hc != null && hc.IsHumanoid) _humClips[nm] = hc;
+                    if (hc != null && hc.Fits(av)) _humClips[nm] = hc;
                 }
-            if (!_humClips.ContainsKey("3p_idle_unarmed")) { _humWhy = "no idle clip"; return false; }
+            if (!_humClips.ContainsKey("3p_idle_unarmed")) { _humWhy = "no idle clip"; GD.PrintErr("[anim] players are not animated: " + _humWhy); return false; }
             _humAv = av;
             _humWhy = $"avatar nodes={av.N} human={av.HN} clips={_humClips.Count}/{want.Count} in {sw.ElapsedMilliseconds} ms";
             GD.Print("[anim] " + _humWhy);

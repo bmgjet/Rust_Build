@@ -28,6 +28,7 @@ The first open-source release.
 - <b>Resize and Crop Map</b> also move the NPC spawners, vehicles, Bradley / CH47 / cargo routes, NPC patrols, crate events, camera paths, cargo stops, markers and dig areas.
 - <b>Merge Map</b> takes Z the way it is shown everywhere else (north +), and says on screen when a value does not fit.
 - <b>Co-op play mode</b>: every player sees the same loot in the same crate.
+- <b>Player animations</b> work again with the current Rust client (Unity 6000.3).
 - <b>Ferrite client</b>: players and scientists are animated in play mode, co-op, demos and simulations; wallpaper, flooring and ceilings show on building blocks; no more grey grid on boat parts.
 - <b>Large UI scale</b>: the toolbar no longer covers the menus; what does not fit goes to a row below.
 - <b>Map pictures</b> in the start screen and open dialogs are kept between starts, so they show at once. Only the newest 200 are stored, inside the editor's own data folder.

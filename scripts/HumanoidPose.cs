@@ -78,6 +78,11 @@ public sealed class HumanAvatar
         for (int i = 0; i < 15; i++) { a.LeftHand[i] = i < lh.Count ? Convert.ToInt32(lh[i]) : -1; a.RightHand[i] = i < rh.Count ? Convert.ToInt32(rh[i]) : -1; }
         var hsi = L(av["m_HumanSkeletonIndexArray"]); a.HToAvatar = new int[a.HN];
         for (int i = 0; i < a.HN; i++) a.HToAvatar[i] = i < hsi.Count ? Convert.ToInt32(hsi[i]) : -1;
+        if (a.HN == 0 || a.AxesArr.Length == 0)   // Rust with Unity 6000.3: a generic avatar, its clips carry bone transforms
+        {
+            a.Bones = true; a.Upper = new();
+            foreach (var kv in a.ByHash) if (a.Path[kv.Value].Contains("spine", StringComparison.Ordinal)) a.Upper.Add(kv.Key);
+        }
         int hh = a.HumanBone[0];
         a.Hips = hh >= 0 ? a.HToAvatar[hh] : -1;
         // hips T-pose relative to the root: walk the human skeleton chain
@@ -296,6 +301,7 @@ public sealed class HumanClip
 
     public int MuscleCurves => _muscle.Count(m => m >= 0);
     public bool IsHumanoid => _root[3] >= 0 || MuscleCurves > 0;
+    public bool Fits(HumanAvatar av) => av?.Bones == true ? _bones != null || _xf.Count(x => x.attr == 2) >= 10 : IsHumanoid;
     public float Travel => (_driftEnd - _driftStart).Length() / Length;   // body travel per second (normalised human units)
     NV _driftStart, _driftEnd;   // root XZ over the clip, removed so loops stay in place
 
@@ -371,7 +377,7 @@ public sealed class HumanClip
             int curve = 0;
             foreach (OrderedDictionary b in gbs)
             {
-                int type = Convert.ToInt32(b["typeID"]), attr = Convert.ToInt32(b["attribute"]), custom = Convert.ToInt32(b["customType"]);
+                int type = Convert.ToInt32(b["typeID"]), attr = unchecked((int)Convert.ToUInt32(b["attribute"])), custom = Convert.ToInt32(b["customType"]);
                 int n = type == 4 ? (attr == 2 ? 4 : attr is 1 or 3 or 4 ? 3 : 1) : 1;
                 if (type == 4 && attr is >= 1 and <= 3) c._xf.Add((Convert.ToUInt32(b["path"]), attr, curve));
                 else if (type == 95 && custom == 8)

@@ -433,6 +433,7 @@ public partial class Main
     {
         if (_pvpClipsLoaded || bundles == null) return;
         _pvpClipsLoaded = true;
+        HumanAnimReady();   // the clips must fit the avatar
         var names = new HashSet<string> { "3p_hatchet_attack", "3p_pickaxe_attack", "3p_torch_attack", "3p_flashlight_attack", "3p_revolver_attack", "3p_hit_reaction_chest", "3p_hit_reaction_head", "devanim_death_stand_front1", "devanim_death_stand_back1" };
         var sw = System.Diagnostics.Stopwatch.StartNew();
         if (FerriteReady) FaPvpClips(names);   // FerriteAnims.cs
@@ -440,7 +441,7 @@ public partial class Main
         {
             var found = bundles.FindByName(ClassIDType.AnimationClip, names);
             foreach (var (n, r) in found)
-                try { var hc = HumanClip.Parse(r.sf.assetsManager.LoadObjectByPathID(r.sf, r.pathID).ToType()); if (hc != null && hc.IsHumanoid) _pvpClips[n] = hc; } catch (System.Exception e) { GD.Print($"[pvp] clip {n}: {e.Message}"); }
+                try { var hc = HumanClip.Parse(r.sf.assetsManager.LoadObjectByPathID(r.sf, r.pathID).ToType()); if (hc != null && hc.Fits(_humAv)) _pvpClips[n] = hc; } catch (System.Exception e) { GD.Print($"[pvp] clip {n}: {e.Message}"); }
         }
         catch (System.Exception e) { GD.PrintErr("[pvp] clips: " + e.Message); }
         GD.Print($"[pvp] {_pvpClips.Count}/{names.Count} attack / reaction / death clips in {sw.ElapsedMilliseconds} ms");
