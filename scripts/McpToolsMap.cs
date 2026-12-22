@@ -270,13 +270,13 @@ public partial class Main
                 SaveGenSettings();
                 if (_genPanel != null) RebuildGenPanel();
                 ctx.Poll = () => { var s = _genLastStatus ?? ""; int i = s.IndexOf('%'); int j = s.LastIndexOf(' ', Math.Max(0, i)); float p = i > 0 && int.TryParse(s.Substring(j + 1, i - j - 1), out int pc) ? pc / 100f : -1f; return (p, s); };
-                string before = MapFile;
+                var before = _world;
                 await RunProcGen();
                 ctx.Poll = null;
                 DrainLog();   // the status line is overwritten by late progress / extras: read the generator's own log line
                 string st = _log.Skip(Math.Max(0, _log.Count - 600)).Select(e => e.Text).LastOrDefault(t => t.Contains("[procgen] Generated in") || t.Contains("[procgen] Generation failed") || t.Contains("[procgen] Generation cancelled") || t.Contains("[procgen] Set the Rust client folder")) ?? _genLastStatus ?? "";
                 st = st.Replace("[procgen] ", "");
-                if (!McpMapOpen || MapFile == before || !st.StartsWith("Generated")) return McpResult.Err("Generation did not finish: " + st);
+                if (!McpMapOpen || ReferenceEquals(_world, before) || LoadCancelled || !st.StartsWith("Generated")) return McpResult.Err("Generation did not finish: " + st);
                 var o = McpMapInfo(true); o["generator"] = st;
                 return McpResult.Of(o);
             });

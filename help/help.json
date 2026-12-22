@@ -2231,7 +2231,7 @@
         "The base arrives selected and grouped, as one undo step."
        ],
        "tips": [
-        "Building grades and IO wiring (timers, branches, counters, RF frequencies) are restored. Item contents, skins and codes are not.",
+        "Building grades, skins and IO wiring (timers, branches, counters, RF frequencies) are restored. Item contents, wallpaper and codes are not.",
         "Big bases import behind a progress window (the camera keeps flying); [b]Cancel[/b] or {{k:Esc}} removes everything placed so far."
        ],
        "ctl": [

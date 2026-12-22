@@ -128,7 +128,7 @@ Paste a base saved with the Oxide CopyPaste plugin (<code>oxide/data/copypaste/&
 | Check placed | skip entities that already stand at the same spot |
 | Deployables / Children / Group | include deployables, locks and attachments; group the result |
 
-> **Tip:** Building grades and IO wiring (timers, branches, counters, RF frequencies) are restored. Item contents, skins and codes are not.
+> **Tip:** Building grades, skins and IO wiring (timers, branches, counters, RF frequencies) are restored. Item contents, wallpaper and codes are not.
 
 > **Tip:** Big bases import behind a progress window (the camera keeps flying); <b>Cancel</b> or <kbd>Esc</kbd> removes everything placed so far.
 

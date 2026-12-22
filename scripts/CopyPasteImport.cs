@@ -242,6 +242,10 @@ public partial class Main
             placed.Add(ins);
             if (e.IoId != 0) byIo.TryAdd(e.IoId, ins);
             _cpEntityOf[ins] = e;
+            if (e.Skin != 0 && _cbeCapture == null)   // the CopyPaste Editor sets them itself
+            {
+                if (block) { var br = new BsRec { Skin = e.Skin }; BsSetRaw(ins, br); } else ExtSet(ins, new ExtRec { Skin = e.Skin });
+            }
             _cbeCapture?.Add((ins, e));   // CopyPasteEditor.cs: which placed prefab is which entity
         }
         // IO: outputs reference the other entity's old net id + its input slot
@@ -349,7 +353,7 @@ public partial class Main
             var eu = GodotQuatToUnityEuler(gt.Basis.GetRotationQuaternion());
             var d = new Dictionary<string, object>
             {
-                ["prefabname"] = InstPath(t), ["skinid"] = 0, ["flags"] = new Dictionary<string, object>(),
+                ["prefabname"] = InstPath(t), ["skinid"] = IsBlockInst(t) ? (_bs.TryGetValue(t, out var bskin) ? bskin.Skin : 0UL) : SkSkinOf(t), ["flags"] = new Dictionary<string, object>(),
                 ["pos"] = Vec(rel.X, rel.Y, rel.Z),
                 ["rot"] = Vec(Mathf.DegToRad(eu.X), Mathf.DegToRad(eu.Y), Mathf.DegToRad(eu.Z)),
                 ["ownerid"] = 0,
