@@ -103,7 +103,7 @@ public partial class Main
         var place = new Button { Text = "Place on Map", TooltipText = "Add this effect prefab to the map at the same spot (undoable)" };
         place.Pressed += FtPlaceOnMap;
         bar.AddChild(place);
-        _ftInfo = new Label { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Right, ClipText = true };
+        _ftInfo = new Label { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Right, ClipText = true, MouseFilter = Control.MouseFilterEnum.Pass };
         _ftInfo.AddThemeColorOverride("font_color", new Color(0.65f, 0.7f, 0.78f));
         bar.AddChild(_ftInfo);
         vb.AddChild(bar);
@@ -140,7 +140,9 @@ public partial class Main
             n++;
         }
         foreach (var fi in folders.Values) fi.SetText(0, $"{fi.GetText(0)} ({fi.GetChildCount()})");
-        _ftInfo.Text = $"{n:N0} of {FtPaths().Count:N0} effects";
+        int all = FtPaths().Count;
+        _ftInfo.Text = n == all ? $"{all:N0} effects" : $"{n:N0} of {all:N0}";
+        _ftInfo.TooltipText = $"{n:N0} of {all:N0} effects";
     }
 
     // The spot the effect plays at: screen centre on the ground (or 12 m ahead), with the ground's normal.
