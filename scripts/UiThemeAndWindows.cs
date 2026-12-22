@@ -146,7 +146,7 @@ public partial class Main
         if (fitNow - _uiFitMs < 90) return;   // window fitting about 10 times a second (it was every 4th frame: 36 times at 144 fps)
         _uiFitMs = fitNow;
         foreach (var p in _floatPanels)
-            if (GodotObject.IsInstanceValid(p) && p.Visible) { if (!_shrunk.Contains(p)) FitWindowWidth(p); CapWindowWidth(p); CapWindowHeight(p); }   // WindowCaps.cs; WindowShrinkReset.cs: a shrunk window scrolls sideways on purpose
+            if (GodotObject.IsInstanceValid(p) && p.Visible) { WinFlexOnOpen(p, fitNow); if (!_shrunk.Contains(p)) FitWindowWidth(p); CapWindowWidth(p); CapWindowHeight(p); }   // WindowCaps.cs; WindowShrinkReset.cs: a shrunk window scrolls sideways on purpose
         if (_prefsPanel != null && GodotObject.IsInstanceValid(_prefsPanel) && _prefsPanel.Visible && !_floatPanels.Contains(_prefsPanel)) FitWindowWidth(_prefsPanel);
     }
 

@@ -61,6 +61,12 @@ public partial class Main
     {
         float maxW = MaxWinW(p);
         float over = p.GetCombinedMinimumSize().X - maxW;
+        // often only the window's own minimum is over the cap: lower that first, the parts keep their size if they fit
+        if (over > 0.5f && p.CustomMinimumSize.X > maxW)
+        {
+            p.CustomMinimumSize = new Vector2(maxW, p.CustomMinimumSize.Y);
+            over = p.GetCombinedMinimumSize().X - maxW;
+        }
         if (over <= 0.5f) { if (p.Size.X > maxW + 0.5f) p.Size = new Vector2(0, p.Size.Y); return; }
         _capWTries.TryGetValue(p, out int tries);
         if (tries >= 6) return;

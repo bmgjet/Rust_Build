@@ -1256,7 +1256,6 @@ public partial class Main : Node3D
         GD.Print($"[t={sw.ElapsedMilliseconds}ms] string pool: {pool.Count} strings{(ferrite && FerriteReady ? " (ferrite)" : "")}");
         if (ferrite && FerriteReady)
         {
-            Notify($"Ferrite client loaded — {FerriteInfo}. Prefabs and game data are read from the Ferrite packs.", LogNotice);
             if (System.Environment.GetEnvironmentVariable("RUSTBUILD_FERRITE_SMOKE") is string smoke && smoke.Trim() != "")
                 FerriteSmokeTest(smoke);   // FerriteAssets.cs: dev-only end-to-end prefab build check
             if (System.Environment.GetEnvironmentVariable("RUSTBUILD_OPEN_MAP") is string openMap && openMap.Trim() != "" && File.Exists(openMap.Trim()))

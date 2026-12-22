@@ -9,7 +9,7 @@ namespace RustBuild;
 // Floating windows resize by dragging their corners or edges.
 // Each MakeFloating panel gets eight invisible grips (top-level controls under FloatRoot, so the PanelContainer neither
 // lays them out nor counts them in its minimum) with resize cursors; the bottom-right one draws a small grip mark.
-// The first resize lets the window's lists / trees / text areas / previews expand so the content follows the size.
+// When a window opens, its lists / trees / text areas / previews are set to expand so the content follows the size.
 // Sizes persist per window in prefs [winsize] (positions stay in [winpos]); the chosen size is re-applied every frame
 // (content changes that shrink a window to its minimum don't undo it) and clamped to min 220×140 or the content
 // minimum, max the non-modal caps (WindowCaps.cs) and the screen. Reset Window Positions also resets sizes.
@@ -67,7 +67,7 @@ public partial class Main
             {
                 if (ev is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left)
                 {
-                    if (mb.Pressed) { drag = true; start = g.GetGlobalTransform() * mb.Position; r0 = new Rect2(panel.Position, panel.Size); _winResizing = panel; panel.MoveToFront(); WinFlex(panel); }
+                    if (mb.Pressed) { drag = true; start = g.GetGlobalTransform() * mb.Position; r0 = new Rect2(panel.Position, panel.Size); _winResizing = panel; panel.MoveToFront(); WinFlex(panel, true); }
                     else if (drag) { drag = false; _winResizing = null; WinSaveRect(panel); }
                     g.AcceptEvent();
                 }
@@ -126,9 +126,9 @@ public partial class Main
 
     // Let the content follow a bigger window: lists, trees, text areas, tab pages, scroll areas and big previews expand
     // (and the containers between them and the window), so the extra room goes to them instead of empty space.
-    void WinFlex(PanelContainer p)
+    void WinFlex(PanelContainer p, bool again = false)
     {
-        if (!_winFlexed.Add(p)) return;
+        if (!_winFlexed.Add(p) && !again) return;
         var pad = p.GetNodeOrNull<Control>("FloatRoot/Pad");
         if (pad == null) return;
         var flex = new List<Control>();
@@ -151,7 +151,17 @@ public partial class Main
                 else if (par is ScrollContainer sc && sc.Name != "CapScroll" && sc.Name != "ShrinkScroll") break;
             }
         }
-        if (flex.Count > 0) GD.Print($"[ui] window '{p.Name}': {flex.Count} part(s) follow the window size");
+        if (flex.Count > 0 && !again) GD.Print($"[ui] window '{p.Name}': {flex.Count} part(s) follow the window size");
+    }
+
+    // UiThemeAndWindowsTick hook: a window can open bigger than its content needs (text that wrapped while it was laid
+    // out, a width cap), so the content fills it from the start and not only after the first resize. Once more after a
+    // second for windows that add their content after opening.
+    readonly Dictionary<PanelContainer, ulong> _winFlexAgain = new();
+    void WinFlexOnOpen(PanelContainer p, ulong now)
+    {
+        if (!_winFlexAgain.TryGetValue(p, out var at)) { _winFlexAgain[p] = now + 1000; WinFlex(p); }
+        else if (at != 0 && now >= at) { _winFlexAgain[p] = 0; WinFlex(p, true); }
     }
 
     // NoticeTick hook (runs after Main._Process): grips follow their windows, chosen sizes stay applied and on screen.
@@ -199,7 +209,7 @@ public partial class Main
                 if (g.Size != size) g.Size = size;
             }
         }
-        if (dead != null) foreach (var p in dead) _winGrips.Remove(p);
+        if (dead != null) foreach (var p in dead) { _winGrips.Remove(p); _winFlexAgain.Remove(p); }
     }
 
     // Reset Window Positions hook: sizes back to how each window first opened.
