@@ -20,6 +20,13 @@ The first open-source release.
 - <b>Monument labels</b> no longer cover the menu bar.
 - <b>New Procedural Map on a Ferrite client</b> makes the same map as on the normal client: monuments now shape the ground and stand in the same places. Prefab Terrain, its ghost and placing monuments with their terrain work there too.
 - <b>Item icons</b> show on a Ferrite client (spawn loadout, dig loot, CopyPaste loot, skins, outfit).
+- <b>Unsaved changes</b>: quitting, or opening, reloading or creating a map, now asks Save / Don't save / Cancel when the open map has changes that are not saved.
+- <b>Autosave</b> writes its files again.
+- <b>Pasting and moving</b> tilted or mirrored prefabs, also from saved groups, keeps their exact rotation. A multi-selection stays selected after align, drop and snap.
+- <b>Puzzle reset</b> settings are offered on every monument that has a puzzle, with the game's own times.
+- <b>Web view of a demo</b>: clothing colours, and items players put away, are shown.
+- <b>High-quality screenshots</b> no longer contain notices and labels.
+- <b>Linux</b>: maps also load on systems that do not report the available memory.
 - <b>New pictures</b>: the how-to pictures and animations show the current windows.
 
 The versions below were released before the source was published.

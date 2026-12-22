@@ -893,7 +893,7 @@ public partial class Main
     {
         var plane = new byte[res * res];
         System.Array.Copy(src, offset, plane, 0, res * res);
-        var img = Image.CreateFromData(res, res, false, Image.Format.R8, plane);
+        var img = Image.CreateFromData(res, res, false, Image.Format.L8, plane);   // grey, not red
         return img != null && img.SavePng(path) == Error.Ok;
     }
     static bool ReadGrayPng(string path, byte[] dst, int offset, int res)

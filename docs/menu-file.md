@@ -31,7 +31,7 @@ Start an empty, flat map of any size.
 | --- | --- |
 | Map size | 300–8000 m, or up to 100,000 m when the editor was started with <code>--no-map-limit</code> (for example <code>RustBuildEditor.exe --no-map-limit</code>). An orange warning appears outside 1000–6000: Rust servers only accept those sizes. Above 8192 m the heightmap stays 4097 × 4097, so the ground gets coarser (about 24 m per height sample at 100 km) |
 | Base height (m) | −60 to 300; 20 m gives land with a beach-free flat |
-| Create | replaces the open map (save first) |
+| Create | replaces the open map (asks first when it has changes that are not saved) |
 
 <img src="../help/img/new_map.webp" alt="File ▸ New Map…">
 
@@ -47,9 +47,9 @@ Open a <code>.map</code> from disk, reopen one of the last eight, or reload the 
 
 1. <b>Open Map…</b> and pick a <code>.map</code>. Password-protected maps ask for their password first.
 2. <b>Recent Files</b> lists the last maps (hover for the full path).
-3. <b>Reload Map</b> reads the file again from disk and throws away unsaved edits.
+3. <b>Reload Map</b> reads the file again from disk and throws away unsaved edits (it asks first).
 
-> **Note:** Reload Map does not ask first. A map that fails to load returns you to the start screen with the error.
+> **Note:** A map that fails to load returns you to the start screen with the error.
 
 <a name="file-demo"></a>
 

@@ -150,7 +150,16 @@ public partial class Main
     JsonObject MisPoints() { if (_mis["points"] is not JsonObject p) { p = new JsonObject(); _mis["points"] = p; } return p; }
     JsonArray MisStagesArr() { if (_mis["stages"] is not JsonArray a) { a = new JsonArray(); _mis["stages"] = a; } return a; }
     static string MisStr(JsonNode n) { try { return n is JsonValue v && v.TryGetValue(out string s) ? s : null; } catch { return null; } }
-    static double? MisNum(JsonNode n) { try { return n is JsonValue v && v.TryGetValue(out double d) ? d : null; } catch { return null; } }
+    // a number read from a file, or one this window made (int, long, float…)
+    static double? MisNum(JsonNode n)
+    {
+        try
+        {
+            if (n is not JsonValue v || v.GetValueKind() != System.Text.Json.JsonValueKind.Number) return null;
+            return v.TryGetValue(out double d) ? d : double.Parse(v.ToJsonString(), System.Globalization.CultureInfo.InvariantCulture);
+        }
+        catch { return null; }
+    }
     static double MisR(double v, int d = 2) { double r = Math.Round(v, d); return r == 0 ? 0 : r; }   // no -0 in the file
     static JsonArray MisVec(double x, double y, double z) => new() { MisR(x), MisR(y), MisR(z) };
     static bool MisVecOf(JsonNode n, out Vector3 v)

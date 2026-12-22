@@ -111,7 +111,7 @@ public sealed class RelayRcon
         }
         catch (Exception e) when (!ct.IsCancellationRequested) { why = e.GetBaseException().Message; }
         catch { }
-        foreach (var kv in _pending) if (_pending.TryRemove(kv.Key, out var pd)) pd.Tcs.TrySetException(new WebSocketException("RCON connection " + why));
+        foreach (var kv in _pending) if (_pending.TryRemove(kv.Key, out var pd)) { pd.Tcs.TrySetException(new WebSocketException("RCON connection " + why)); _ = pd.Tcs.Task.Exception; }   // read here: nobody may be waiting for it any more
         if (!ct.IsCancellationRequested && State == St.Online) { State = St.Failed; LastError = "RCON connection " + why; }
     }
 

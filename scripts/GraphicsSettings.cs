@@ -453,7 +453,7 @@ public partial class Main
         Row("Compress meshes", Chk(() => Gs.G.CompressMeshes, v => Gs.G.CompressMeshes = v, true), "16-bit vertex data: about 40 % less video memory for models, tiny precision loss.");
         Row("Decode textures on the CPU", Chk(() => Gs.G.CpuTextures, v => Gs.G.CpuTextures = v, true), "Turn on if buildings, trees and rocks show coloured noise instead of their textures: the game's compressed textures are unpacked before they reach the graphics card. Uses about 4 times the video memory for textures and loads slower.");
         var reload = new Button { Text = "Reload the map now (unsaved changes are lost)", FocusMode = Control.FocusModeEnum.None };
-        reload.Pressed += () => { if (!string.IsNullOrEmpty(MapFile) && System.IO.File.Exists(MapFile)) _ = ReloadMapAsync(MapFile); };
+        reload.Pressed += () => { if (!string.IsNullOrEmpty(MapFile) && System.IO.File.Exists(MapFile)) AskUnsaved("Reload the map", () => _ = ReloadMapAsync(MapFile)); };
         vb.AddChild(reload);
 
         Head("Lighting & effects");

@@ -142,7 +142,7 @@ public partial class Main
     void CbeRunGuarded(Action go)
     {
         // the open map with edits, or the base being edited with changes since it was saved (a generated base: never saved)
-        bool dirty = _world != null && (_cbe == null ? _undoTop > 0 : _undoTop != _cbe.SavedUndo);
+        bool dirty = MapUnsaved();   // UnsavedChanges.cs
         if (!dirty) { HideStartMenu(); go(); return; }
         string what = _cbe != null ? (_cbe.File != null ? System.IO.Path.GetFileName(_cbe.File) : _cbe.Name + " (never saved)") : System.IO.Path.GetFileName(MapFile ?? "the open map");
         var d = new ConfirmationDialog { Title = "CopyPaste Editor", DialogText = $"The editor opens on a new blank map. Changes to {what} that are not saved will be lost.", OkButtonText = "Continue" };

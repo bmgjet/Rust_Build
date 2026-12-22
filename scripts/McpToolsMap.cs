@@ -145,6 +145,7 @@ public partial class Main
                     if (string.IsNullOrEmpty(MapFile)) throw new McpArgException("This map has no file yet: give a path.");
                     path = EditedMapPath();
                     if (!SaveTo(path)) return McpResult.Err("Save failed (see get_log).");
+                    UnsavedSaved();
                     return McpResult.Of(new JsonObject { ["saved"] = path, ["note"] = "File ▸ Save style: the current file name with _edited." });
                 }
                 try { path = Path.GetFullPath(path); } catch { throw new McpArgException("not a valid path: " + path); }
@@ -152,7 +153,7 @@ public partial class Main
                 if (File.Exists(path) && !a.Bool("overwrite", false)) throw new McpArgException($"{path} exists. Pass overwrite: true to replace it, or pick another name.");
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 if (!SaveTo(path)) return McpResult.Err("Save failed (see get_log).");
-                MapFile = path; RecordRecent(path);
+                MapFile = path; RecordRecent(path); UnsavedSaved();
                 return McpResult.Of(new JsonObject { ["saved"] = path, ["bytes"] = new FileInfo(path).Length });
             });
 

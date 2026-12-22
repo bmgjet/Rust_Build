@@ -574,7 +574,7 @@ public partial class Main
         _ioMode = on; _wireSource = -1;
         if (on) { _npcMode = false; _vehicleMode = false; _sculptMode = false; _paintMode = false; _scatterMode = false; _fillMode = false; if (_newPathMode) CancelNewPath(); CancelPlace(); if (_ioPanel == null) BuildIOPanel(); _ioPanel.Visible = true; }
         if (_ioModeCb != null) _ioModeCb.SetPressedNoSignal(on);
-        if (_status != null) _status.Text = on ? $"IO place mode: LMB on the ground places a {IoTypeNames[_ioType]} (IO window \u25b8 Place) \u00b7 E ends it" : "IO place mode off";
+        if (_status != null) _status.Text = on ? $"IO place mode: LMB on the ground places: {IoTypeNames[_ioType]} (IO window \u25b8 Place) \u00b7 E ends it" : "IO place mode off";
         RebuildIOHandles();
         GD.Print($"[io] mode={_ioMode} type={IoTypeNames[_ioType]}");
     }

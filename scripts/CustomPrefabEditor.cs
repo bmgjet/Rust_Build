@@ -129,7 +129,7 @@ public partial class Main
     // The editor opens its own blank map: ask first when the open map has edits that are not saved.
     void CpeRunGuarded(Action go)
     {
-        bool dirty = _world != null && _undoTop > 0 && _cpe == null;
+        bool dirty = _cpe == null && MapUnsaved();   // UnsavedChanges.cs
         if (!dirty) { HideStartMenu(); go(); return; }
         var d = new ConfirmationDialog { Title = "Custom Prefab Editor", DialogText = $"The editor opens on a new blank map. Changes to {System.IO.Path.GetFileName(MapFile ?? "the open map")} that are not saved will be lost.", OkButtonText = "Continue" };
         AddChild(d);
@@ -203,6 +203,7 @@ public partial class Main
         bool legacy = f.terrLayers.Count == 0 && f.HasTerrain;
         s.Height = had(0) || legacy; s.Splat = had(1) || legacy; s.Biome = had(2); s.Alpha = had(3); s.Topo = had(4); s.Paths = true; s.Prefabs = true;
         CpeBegin(s);
+        UnsavedSaved();   // UnsavedChanges.cs: as in its file
         FocusEntity(new Vector3(s.Anchor.X, SampleTerrain(s.Anchor.X, s.Anchor.Y), s.Anchor.Y), Mathf.Clamp(r * 1.6f, 60f, 600f));
         CpeResult = $"ok {name}: map {size} m (height {_heightRes}, splat {_splatRes}), placed {placed.Count} prefabs, layers [{string.Join(",", f.terrLayers.Select(l => CustomPrefabCreateKindNames[l.kind]))}], undo {_undoTop - undo0}";
         GD.Print("[cpe] " + CpeResult);
@@ -485,6 +486,7 @@ public partial class Main
             foreach (var ext in CustomPrefabCreateSideExt) { try { if (System.IO.File.Exists(tmp + ext)) System.IO.File.Delete(tmp + ext); } catch { } }
         }
         s.File = target.Replace('\\', '/');
+        UnsavedSaved();   // UnsavedChanges.cs
         CpeRefresh();
         RebuildPrefabTree(_search?.Text ?? "");   // library ▸ Custom
         Notify($"Saved {System.IO.Path.GetFileName(target)}", LogNotice, null, true);

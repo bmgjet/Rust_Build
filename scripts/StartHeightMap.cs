@@ -245,7 +245,7 @@ public partial class Main
 
     async Task StartHeightMapHmGo(string path, int size, HmSettings d)
     {
-        if (!await StartScreenBlank(size, 0f, "Creating the map for the height map…")) return;
+        if (!await AskUnsavedAsync("New map") || !await StartScreenBlank(size, 0f, "Creating the map for the height map…")) return;
         int commits = _hmiCommits;
         _hmiFlow = true;
         try

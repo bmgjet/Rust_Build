@@ -62,7 +62,7 @@ public partial class Main
         _otbMax = new OtbButton(1) { TooltipText = "Maximize / restore (or double-click the title bar)" };
         _otbMax.Pressed += TitleBarToggleMax;
         var close = new OtbButton(2) { TooltipText = "Close" };
-        close.Pressed += () => FastQuit("title bar close");   // same as the window ✕
+        close.Pressed += () => AskThenQuit("title bar close");   // same as the window ✕
         foreach (var b in new[] { min, _otbMax, close }) _otbButtons.AddChild(b);
         _otbInput = new OtbInput { Name = "OwnTitleBarInput", M = this };
         AddChild(_otbInput);

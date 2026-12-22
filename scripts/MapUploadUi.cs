@@ -194,8 +194,8 @@ public partial class Main
     void UpConfirmOpen(UpRec r)
     {
         if (UpBusy) return;
-        if (_world == null || !LoadNeedsSnapshot()) { UpStartDownload(r, true); return; }
-        var d = new ConfirmationDialog { Title = "Open " + r.Name, DialogText = "The open map may have unsaved changes.\nSave it before opening the downloaded map?", OkButtonText = "Open without saving", Exclusive = true };
+        if (_world == null || !MapUnsaved()) { UpStartDownload(r, true); return; }
+        var d = new ConfirmationDialog { Title = "Open " + r.Name, DialogText = "The open map has unsaved changes.\nSave it before opening the downloaded map?", OkButtonText = "Open without saving", Exclusive = true };
         bool canSave = !_coopClient && !string.IsNullOrEmpty(MapFile);
         if (canSave) d.AddButton("Save, then open", true, "save");
         AddChild(d);

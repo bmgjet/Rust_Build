@@ -278,7 +278,7 @@ public partial class Main
     Button _startRecentSel;
     void StartRecentClick(Button b, string path)
     {
-        if (_startRecentSel == b && IsInstanceValid(b)) { _startRecentSel = null; _ = ReloadMapAsync(path); return; }
+        if (_startRecentSel == b && IsInstanceValid(b)) { _startRecentSel = null; AskUnsaved("Open another map", () => _ = ReloadMapAsync(path)); return; }
         _startRecentSel = b;
         if (_startRecent == null) return;
         foreach (var c in _startRecent.GetChildren())

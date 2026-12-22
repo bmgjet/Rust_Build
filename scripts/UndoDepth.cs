@@ -75,7 +75,7 @@ public partial class Main
         }
         if (dropped > 0)
         {
-            _undoTrimmedTotal += dropped;
+            _undoTrimmedTotal += dropped; _unsavedTrimmed = true;   // UnsavedChanges.cs
             _undoBytesN = -1;
             GD.Print($"[undo] dropped {dropped} oldest step(s) (now {_undoTop}/{_undoStack.Count}, {UndoTotalBytes() / 1048576.0:0.0} MB, limit {(_undoStepsPref > 0 ? _undoStepsPref + " steps" : $"auto {UndoAutoMaxSteps} steps / {UndoBudgetBytes / 1048576} MB")})");
         }

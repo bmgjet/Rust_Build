@@ -100,6 +100,7 @@ public partial class Main
 
     async Task StartOpenDemGo(string demPath, int mode, string mapPath, int blankSize)
     {
+        await AskUnsavedAsync("Open a demo");   // UnsavedChanges.cs
         HideStartMenu();
         if (mode == 2)
         {
@@ -187,6 +188,7 @@ public partial class Main
 
     async Task StartOpenSavGo(string savPath, string mapPath, uint genSize, uint genSeed, int blankSize)
     {
+        await AskUnsavedAsync("Open a server save");   // UnsavedChanges.cs
         HideStartMenu();
         bool ok;
         if (mapPath != null) { await ReloadMapAsync(mapPath); ok = await StartOpenWaitLoaded(); }
@@ -201,7 +203,7 @@ public partial class Main
     void StartOpenPngStart() => _ = StartOpenPngGo();
     async Task StartOpenPngGo()
     {
-        if (!await StartScreenBlank(1000, 20f, "Creating a blank map for PNG to Prefab…")) return;
+        if (!await AskUnsavedAsync("New map") || !await StartScreenBlank(1000, 20f, "Creating a blank map for PNG to Prefab…")) return;
         if (_pngPanel == null || !_pngPanel.Visible) TogglePngPanel();   // PrefabBreak.cs: Create Prefabs from PNG
         StartOpenMsg($"png: blank {_heightSize} m map, window={_pngPanel?.Visible}");
     }

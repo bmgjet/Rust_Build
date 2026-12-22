@@ -120,7 +120,7 @@ public partial class Main
         nm.AddChild(hRow);
         var create = new Button { Text = "Create", CustomMinimumSize = new Vector2(0, 44), TooltipText = "A flat map of this size (Ctrl+N)" };
         StartScreenBigButtonStyle(create, new Color(0.45f, 0.85f, 0.5f));
-        create.Pressed += () => MapRebuildUi("Creating new map…", () => NewMap(_startSizeGet(), (float)_startHeight.Value));   // SelectionPerf.cs: overlay painted first
+        create.Pressed += () => AskUnsaved("New map", () => MapRebuildUi("Creating new map…", () => NewMap(_startSizeGet(), (float)_startHeight.Value)));   // SelectionPerf.cs: overlay painted first
         create.Shortcut = new Shortcut { Events = new Godot.Collections.Array { new InputEventKey { Keycode = Key.N, CtrlPressed = true } } };
         nm.AddChild(create);
 
@@ -147,7 +147,7 @@ public partial class Main
         _startBack.Pressed += HideStartMenu;
         footR.AddChild(_startBack);
         var quit = new Button { Text = "Quit", CustomMinimumSize = new Vector2(StartFootW, 36) };
-        quit.Pressed += () => FastQuit("start screen");   // FastQuit.cs
+        quit.Pressed += () => AskThenQuit("start screen");   // FastQuit.cs
         footR.AddChild(quit);
         _startScreenFoot.AddChild(footR);
         page.AddChild(_startScreenFoot);

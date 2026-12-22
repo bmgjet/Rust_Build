@@ -29,7 +29,7 @@ public partial class Main
     {
         if (_coopClient) { CoopStatus("Only the host saves the shared map. Use File > Save As to keep your own copy."); ShowCoopPanel(2); return; }
         if (string.IsNullOrEmpty(MapFile) || IsScenePath(MapFile)) { OpenSaveAsDialog(); return; }   // SceneImport.cs: never written back
-        SlowOp("Saving map", () => { if (SaveTo(MapFile.Replace(".map", "_edited.map"))) SpawnBeachesAfterSave(); }, System.IO.Path.GetFileName(MapFile));   // SlowOps.cs; SpawnBeaches.cs: spawn area check
+        SlowOp("Saving map", () => { if (SaveTo(MapFile.Replace(".map", "_edited.map"))) { UnsavedSaved(); SpawnBeachesAfterSave(); } }, System.IO.Path.GetFileName(MapFile));   // SlowOps.cs; SpawnBeaches.cs: spawn area check
     }
 
     // Full save pipeline to an explicit path (manual save + autosave share it). Returns true on success.
@@ -448,7 +448,7 @@ public partial class Main
     // live as plain int consts on Godot.Node (there is no Notification enum in 4.7 bindings).
     public override void _Notification(int what)
     {
-        if (what == Node.NotificationWMCloseRequest) FastQuit("window close");   // FastQuit.cs: ends the process before the tree teardown
+        if (what == Node.NotificationWMCloseRequest) AskThenQuit("window close");   // UnsavedChanges.cs → FastQuit.cs: ends the process before the tree teardown
         else if (what == Node.NotificationWMAbout)
             SavePrefs();
     }
@@ -720,7 +720,7 @@ public partial class Main
     {
         if (string.IsNullOrEmpty(f) || !f.EndsWith(".map", System.StringComparison.OrdinalIgnoreCase) && !IsScenePath(f))   // SceneImport.cs
         { GD.Print($"[load] ignored non-.map selection: {f}"); return; }
-        _ = ReloadMapAsync(f);
+        AskUnsaved("Open another map", () => _ = ReloadMapAsync(f));   // UnsavedChanges.cs
     }
 
     void OpenLoadPrefabDialog()
@@ -751,7 +751,7 @@ public partial class Main
                 FileMode = FileDialog.FileModeEnum.OpenFile,
                 Filters = new[] { "*.xml ; World Creator XML" },
             };
-            _wcDlg.FileSelected += (f) => { if (!string.IsNullOrEmpty(f)) MapRebuildUi("Importing World Creator map…", () => ImportWorldCreator(f)); };   // SelectionPerf.cs
+            _wcDlg.FileSelected += (f) => { if (!string.IsNullOrEmpty(f)) AskUnsaved("Import a World Creator map", () => MapRebuildUi("Importing World Creator map…", () => ImportWorldCreator(f))); };   // SelectionPerf.cs
             AddChild(_wcDlg);
         }
         _wcDlg.PopupCenteredRatio(0.7f);
@@ -994,6 +994,7 @@ public partial class Main
         if (_newMapPanel != null) _newMapPanel.Visible = false;
         ShowLoading("Creating new map…");
         ReloadFromWorld(w, path);
+        _unsavedKept = true;   // UnsavedChanges.cs: a blank map without edits is nothing to save
         HideLoading();
     }
 
@@ -1523,7 +1524,7 @@ public partial class Main
         box.AddChild(_nmHeight);
         box.AddChild(_nmHeightLabel);
         var btn = new Button { Text = "Create" };
-        btn.Pressed += () => MapRebuildUi("Creating new map…", () => NewMap(_nmSizeGet(), (float)_nmHeight.Value));   // SelectionPerf.cs
+        btn.Pressed += () => AskUnsaved("New map", () => MapRebuildUi("Creating new map…", () => NewMap(_nmSizeGet(), (float)_nmHeight.Value)));   // SelectionPerf.cs
         box.AddChild(btn);
     }
 
@@ -1535,7 +1536,7 @@ public partial class Main
         else if (id == 21) OpenServerFolderDialog();
         else if (id == 2) SaveMap();
         else if (id == 8) OpenSaveAsDialog();
-        else if (id == 3) FastQuit("menu");   // FastQuit.cs
+        else if (id == 3) AskThenQuit("menu");   // UnsavedChanges.cs
         else if (id == 1) OpenLoadDialog();
         else if (id == 4) OpenLoadPrefabDialog();
         else if (id == 5) OpenWcDialog();
@@ -1557,7 +1558,7 @@ public partial class Main
     void ReloadCurrentMap()
     {
         if (string.IsNullOrEmpty(MapFile) || !System.IO.File.Exists(MapFile)) { GD.Print("[reload] no current map file on disk"); return; }
-        _ = ReloadMapAsync(MapFile);
+        AskUnsaved("Reload the map", () => _ = ReloadMapAsync(MapFile));   // UnsavedChanges.cs
     }
 
     // Rotate the whole map 90° CW/CCW about
@@ -1723,7 +1724,7 @@ public partial class Main
         string p = _recentMaps[i];
         if (!System.IO.File.Exists(p)) { GD.Print($"[recent] missing, dropping: {p}"); _recentMaps.RemoveAt(i); SavePrefs(); RebuildRecentMenu(); return; }
         if (string.Equals(p, MapFile, StringComparison.OrdinalIgnoreCase)) return;
-        _ = ReloadMapAsync(p);
+        AskUnsaved("Open another map", () => _ = ReloadMapAsync(p));   // UnsavedChanges.cs
     }
 
     FileDialog _hmExportDlg, _hmImportDlg;
@@ -1830,6 +1831,7 @@ public partial class Main
             }
         }
         catch { }
+        _unsavedAfterSaveAs = null;   // UnsavedChanges.cs: sets it again when the question opened this
         _saveAsDlg.PopupCenteredRatio(0.7f);
     }
 
@@ -1848,6 +1850,8 @@ public partial class Main
         {
             MapFile = f;   // the saved file becomes the current document (autosave/F5 follow it)
             GD.Print($"[saveas] now editing {MapFile}");
+            UnsavedSaved();   // UnsavedChanges.cs
+            if (_unsavedAfterSaveAs != null) { var go = _unsavedAfterSaveAs; _unsavedAfterSaveAs = null; Callable.From(go).CallDeferred(); return; }
             SpawnBeachesAfterSave();   // SpawnBeaches.cs: spawn area check
         } }, System.IO.Path.GetFileName(f));
     }

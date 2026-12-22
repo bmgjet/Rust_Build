@@ -1051,7 +1051,7 @@ public partial class Main
                 string name = NpcTypeNames[Mathf.Clamp(s.npcType, 0, NpcTypeNames.Length - 1)];
                 if (!MatchEntity(f, name, s.ux, s.uz)) continue;
                 _entitiesFiltered.Add((1, i));
-                _entitiesList.AddItem($"[NPC] {name}  ({s.ux:F0}, {s.uy:F0}, {s.uz:F0})", null, false);
+                _entitiesList.AddItem($"[NPC] {name}  ({N0(s.ux)}, {N0(s.uy)}, {N0(s.uz)})", null, false);
                 _entitiesList.SetItemTooltip(_entitiesList.ItemCount - 1, $"NPC spawner #{i}\ntype={name} respawn {s.respawnMin}-{s.respawnMax}s\ncategory={s.category}\nunity ({s.ux:F1}, {s.uy:F1}, {s.uz:F1})");
                 npc++;
             }
@@ -1064,7 +1064,7 @@ public partial class Main
                 string name = ti >= 0 ? VehicleTypeNames[ti] : $"veh#{v.id}";
                 if (!MatchEntity(f, name, v.ux, v.uz)) continue;
                 _entitiesFiltered.Add((2, i));
-                _entitiesList.AddItem($"[VEH] {name}  ({v.ux:F0}, {v.uy:F0}, {v.uz:F0})", null, false);
+                _entitiesList.AddItem($"[VEH] {name}  ({N0(v.ux)}, {N0(v.uy)}, {N0(v.uz)})", null, false);
                 _entitiesList.SetItemTooltip(_entitiesList.ItemCount - 1, $"Vehicle #{i}\n{name} (id={v.id})\nyaw={v.rotY:F0}\nunity ({v.ux:F1}, {v.uy:F1}, {v.uz:F1})");
                 veh++;
             }
@@ -1072,16 +1072,18 @@ public partial class Main
         if (showAll)
             for (int i = 0; i < _io.Count; i++)
             {
-                var e = _io[i];
+                var e = _io[i]; if (!RecLive(e)) continue;   // deleted / undone: the record stays until the save
                 string name = IoNameOf(e);
                 if (!MatchEntity(f, name, e.ux, e.uz)) continue;
                 _entitiesFiltered.Add((3, i));
-                _entitiesList.AddItem($"[IO] {name}  ({e.ux:F0}, {e.uy:F0}, {e.uz:F0})", null, false);
+                _entitiesList.AddItem($"[IO] {name}  ({N0(e.ux)}, {N0(e.uy)}, {N0(e.uz)})", null, false);
                 _entitiesList.SetItemTooltip(_entitiesList.ItemCount - 1, $"IO entity #{i}\n{name}\ninputs={e.inputs.Count} outputs={e.outputs.Count}\nrc={e.rcIdentifier}\nunity ({e.ux:F1}, {e.uy:F1}, {e.uz:F1})");
                 io++;
             }
         _entitiesCount.Text = $"showing {_entitiesFiltered.Count}  (npc {npc} / veh {veh} / io {io})";
     }
+
+    static string N0(float v) => (Mathf.Round(v) + 0f).ToString("F0", InvCulture);   // never "-0"
 
     static bool MatchEntity(string f, string name, float ux, float uz)
     {

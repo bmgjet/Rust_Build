@@ -127,7 +127,63 @@ public partial class Main
         // the static quarry prefabs themselves when the bundle gave nothing readable
         if (info.Quarries.Count == 0 && (path.Contains("/static/miningquarry_static") || path.Contains("/static/pumpjack-static") || path.Contains("/monument/small/mining_quarry_")))
         { var q = new MonumentQuarry(); MonumentServerSettingsGuessQuarry(path, q); info.Quarries.Add(q); }   // at the prefab origin: the server takes the nearest static quarry
+        MonumentServerSettingsKnownPuzzles(path, info);
         return _ssInfo[path] = info;
+    }
+
+    // The puzzle resets of the game's monuments as the server has them (the client's bundles leave most of them out):
+    // count x reset seconds / player radius, b = players nearby hold it back, a = waits until its area is empty.
+    static readonly Dictionary<string, string> MonumentServerPuzzles = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["arctic_bases/arctic_research_base_a"] = "1x1800/0ba",
+        ["fishing_village/fishing_village_a"] = "1x1800/5",
+        ["fishing_village/fishing_village_b"] = "1x1800/5",
+        ["fishing_village/fishing_village_c"] = "1x1800/5",
+        ["harbor/ferry_terminal_1"] = "3x1800/5 1x1800/5b",
+        ["harbor/harbor_1"] = "4x1800/5 1x1800/30 1x1800/7b",
+        ["harbor/harbor_2"] = "5x1800/5 1x1800/7b",
+        ["large/airfield_1"] = "1x1800/30b 1x1800/27.6b 2x1800/5",
+        ["large/excavator_1"] = "1x1800/150b 1x1800/5",
+        ["large/military_tunnel_1"] = "1x1800/150b 2x1800/5",
+        ["large/powerplant_1"] = "1x1800/40b 3x1800/5 2x1800/30b",
+        ["large/trainyard_1"] = "2x1800/20b 3x1800/5 1x1800/30 1x1800/130b",
+        ["large/water_treatment_plant_1"] = "1x1800/15b 1x1800/12b 2x1800/5",
+        ["lighthouse/lighthouse"] = "1x1800/30b",
+        ["medium/apartments_complex_1"] = "2x1800/5",
+        ["medium/bandit_town"] = "1x1800/5",
+        ["medium/junkyard_1"] = "1x1800/30b 2x1800/5",
+        ["medium/nuclear_missile_silo"] = "1x30/5b 1x1800/80b 2x1800/5",
+        ["medium/radtown_small_3"] = "1x1800/60b 3x1800/5",
+        ["offshore/oilrig_1"] = "1x3900/200b",
+        ["offshore/oilrig_2"] = "1x3900/150b",
+        ["roadside/gas_station_1"] = "1x1800/30b",
+        ["roadside/radtown_1"] = "3x1800/5 1x1800/20b",
+        ["roadside/supermarket_1"] = "1x1800/30b 1x1800/5",
+        ["roadside/warehouse"] = "1x1800/30",
+        ["small/satellite_dish"] = "1x1800/5b",
+        ["small/sphere_tank"] = "1x1800/6b",
+        ["small/stables_a"] = "1x1800/5",
+        ["small/stables_b"] = "1x1800/5",
+        ["swamp/swamp_c"] = "1x1800/20b",
+        ["underwater_lab/underwater_lab_a"] = "1x1800/73.1ba",
+        ["underwater_lab/underwater_lab_b"] = "1x1800/73.1ba",
+        ["underwater_lab/underwater_lab_c"] = "1x1800/73.1ba",
+        ["underwater_lab/underwater_lab_d"] = "1x1800/73.1ba",
+        ["xlarge/launch_site_1"] = "3x1800/20b 2x1800/10b 1x1800/70b 1x1800/30 4x1800/5",
+    };
+    static void MonumentServerSettingsKnownPuzzles(string path, MonumentSettingsInfo info)
+    {
+        int at = path.IndexOf("/autospawn/monument/", StringComparison.OrdinalIgnoreCase);
+        if (at < 0 || !path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase) || !MonumentServerPuzzles.TryGetValue(path[(at + 20)..^7], out var known)) return;
+        var all = new List<MonumentPuzzle>();
+        foreach (var part in known.Split(' '))
+        {
+            int x = part.IndexOf('x'), s = part.IndexOf('/');
+            for (int i = int.Parse(part[..x], InvCulture); i > 0; i--)
+                all.Add(new MonumentPuzzle { Reset = float.Parse(part[(x + 1)..s], InvCulture), Radius = float.Parse(part[(s + 1)..].TrimEnd('a', 'b'), InvCulture), Blocks = part.Contains('b'), Aiz = part.Contains('a') });
+        }
+        if (all.Count <= info.Puzzles.Count) return;   // the bundle has them
+        info.Puzzles.Clear(); info.Puzzles.AddRange(all);
     }
 
     static void MonumentServerSettingsGuessQuarry(string path, MonumentQuarry q)

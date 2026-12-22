@@ -1453,7 +1453,7 @@ public partial class Main : Node3D
         var spacer = new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         newRow.AddChild(spacer);
         var create = new Button { Text = "Create", CustomMinimumSize = new Vector2(110, 0) };
-        create.Pressed += () => MapRebuildUi("Creating new map…", () => NewMap(_startSizeGet(), (float)_startHeight.Value));   // SelectionPerf.cs: overlay painted first
+        create.Pressed += () => AskUnsaved("New map", () => MapRebuildUi("Creating new map…", () => NewMap(_startSizeGet(), (float)_startHeight.Value)));   // SelectionPerf.cs: overlay painted first
         newRow.AddChild(create);
         vb.AddChild(newRow);
         var procgen = new Button { Text = "New Procedural Map…", TooltipText = "Make a whole new map with Rust's own generator (size, seed and every setting)", CustomMinimumSize = new Vector2(0, 30) };
@@ -1498,7 +1498,7 @@ public partial class Main : Node3D
         _startBack.Pressed += HideStartMenu;
         foot.AddChild(_startBack);
         var quit = new Button { Text = "Quit", CustomMinimumSize = new Vector2(90, 0) };
-        quit.Pressed += () => FastQuit("start screen");   // FastQuit.cs
+        quit.Pressed += () => AskThenQuit("start screen");   // FastQuit.cs
         foot.AddChild(quit);
         vb.AddChild(foot);
     }
@@ -1988,7 +1988,7 @@ public partial class Main : Node3D
         _selPath = null; _selNode = -1;
         instances.Clear(); _pathVizes.Clear(); _nodeWorld.Clear();
         deletedMapIndices.Clear(); _newPlacements.Clear(); _mapPaths.Clear(); pathToId.Clear();
-        _undoStack.Clear(); _undoTop = 0;
+        _undoStack.Clear(); _undoTop = 0; UnsavedMapReset();   // UnsavedChanges.cs
         _bpBlocksStamp = -1; _bpGridStamp = -1;   // their (count, undo depth) stamp can repeat on the next map and hand back this map's freed blocks
         MarkersReset();   // Markers.cs: prefab names and markers belong to one map
         placed = missing = skippedMountain = 0; _missingPaths.Clear(); _gizmoCount = 0;

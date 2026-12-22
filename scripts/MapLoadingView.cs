@@ -81,7 +81,7 @@ public partial class Main
     LoadSess _ld;
     int _ldIdle, _ldUndo0, _ldCount0; long _ldHeight0;
     bool _ldMapDiffers;   // the open map has changes its file does not have and that are not on the undo stack (restored copy, rebuilt world)
-    void LoadMapDiffers() => _ldMapDiffers = true;   // ReloadFromWorld hook (new map, rotate, World Creator import)
+    void LoadMapDiffers() { _ldMapDiffers = true; _unsavedKept = false; }   // ReloadFromWorld hook (new map, rotate, World Creator import)
     volatile bool _ldCancelReq;   // read by the warm-up workers
     const string LoadCancelledErr = "\u0001load cancelled";
     public bool LoadCancelled { get; private set; }   // the last map open was cancelled (callers stop what they were doing)

@@ -1529,7 +1529,7 @@
         ],
         [
          "Create",
-         "replaces the open map (save first)"
+         "replaces the open map (asks first when it has changes that are not saved)"
         ]
        ],
        "media": [
@@ -1550,10 +1550,10 @@
        "steps": [
         "[b]Open Map…[/b] and pick a [code].map[/code]. Password-protected maps ask for their password first.",
         "[b]Recent Files[/b] lists the last maps (hover for the full path).",
-        "[b]Reload Map[/b] reads the file again from disk and throws away unsaved edits."
+        "[b]Reload Map[/b] reads the file again from disk and throws away unsaved edits (it asks first)."
        ],
        "warn": [
-        "Reload Map does not ask first. A map that fails to load returns you to the start screen with the error."
+        "A map that fails to load returns you to the start screen with the error."
        ]
       },
       {

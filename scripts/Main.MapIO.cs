@@ -588,9 +588,9 @@ public partial class Main
     void RefreshIOPanel()
     {
         if (_ioLabel == null) return;
-        int wires = _io.Sum(e => e.outputs.Count(c => c != null));
+        int wires = _io.Where(RecLive).Sum(e => e.outputs.Count(c => c != null));
         if (_ioPlaceOb != null && GodotObject.IsInstanceValid(_ioPlaceOb)) _ioPlaceOb.Selected = _ioType;
-        _ioLabel.Text = $"place type: {IoTypeNames[_ioType]}   ·   {_io.Count} IO record(s), {wires} wire(s)"
+        _ioLabel.Text = $"place type: {IoTypeNames[_ioType]}   ·   {_io.Count(RecLive)} IO record(s), {wires} wire(s)"
                         + (_wireSource >= 0 && _wireSource < _io.Count ? $"\nwiring from #{_wireSource} {IoNameOf(_io[_wireSource])} out{_wireSlot} → click the target" : "");
         if (_ioEditI != null)
         {

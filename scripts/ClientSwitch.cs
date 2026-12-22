@@ -23,7 +23,7 @@ public partial class Main
         if (BusyActive || MapLoading) { Notify("Wait until the current operation is finished, then set the client folder again.", LogWarn); return; }
         string kind = ClientLayout.IsFerrite(folder) ? "Ferrite" : "Unity";
         bool hasFile = !string.IsNullOrEmpty(MapFile) && System.IO.File.Exists(MapFile);
-        bool edited = _world != null && (_cbe == null ? _undoTop > 0 : _undoTop != _cbe.SavedUndo);
+        bool edited = MapUnsaved();   // UnsavedChanges.cs
         if (!edited) { ClientSwitchGo(folder, hasFile ? MapFile : null); return; }
 
         bool canSave = _cbe == null && !_coopClient && !string.IsNullOrEmpty(MapFile) && !IsScenePath(MapFile);
