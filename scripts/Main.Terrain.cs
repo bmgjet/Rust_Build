@@ -51,9 +51,9 @@ public partial class Main
         int size;
         // Accept any sane size field (WC imports write clamped non-pow2 sizes); reject the
         // 0xFFFFFFFF sentinel and sizes too small to contain the prefabs.
-        if (w.size >= 512 && w.size <= MapSizeUnlockedMax && w.size != 0xFFFFFFFF && (w.size >= maxAbs * 1.8f || w.size * 0.5f + 600f >= maxAbs))   // procgen offshore monuments (oil rigs) sit 100–500 m past the edge
+        if (w.size >= 512 && w.size <= MapSizeUnlockedMax && w.size != 0xFFFFFFFF && MapSizeFits(w, w.size))
             size = (int)w.size;
-        else if (_mapSizeHint >= 512 && (_mapSizeHint >= maxAbs * 1.8f || _mapSizeHint * 0.5f + 600f >= maxAbs))
+        else if (_mapSizeHint >= 512 && MapSizeFits(w, _mapSizeHint))
             size = _mapSizeHint;                  // MapSizeHint.cs: the size the server ran it at (a demo's header), when the map has none
         else
         {

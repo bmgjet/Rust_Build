@@ -173,7 +173,7 @@ public partial class Main
             if (p.position != null)
                 sMaxAbs = System.Math.Max(sMaxAbs, System.Math.Max(System.Math.Abs(p.position.x), System.Math.Abs(p.position.z)));
         int ssize;
-        if (src.size >= 512 && src.size <= MapSizeUnlockedMax && src.size != 0xFFFFFFFF && src.size >= sMaxAbs * 1.8f) ssize = (int)src.size;
+        if (src.size >= 512 && src.size <= MapSizeUnlockedMax && src.size != 0xFFFFFFFF && MapSizeFits(src, src.size)) ssize = (int)src.size;
         else { ssize = sres - 1; while (ssize < sMaxAbs * 2f) ssize *= 2; }
 
         // Validation (faithful MergeMap() order: InvalidSize, LargerSize, PasteOutOfBounds, CopyOutOfBounds).

@@ -502,7 +502,7 @@ public partial class Main
         if (w.prefabs != null)
             foreach (var p in w.prefabs)
                 if (p?.position != null) maxAbs = Math.Max(maxAbs, Math.Max(Math.Abs(p.position.x), Math.Abs(p.position.z)));
-        if (w.size >= 512 && w.size <= MapSizeUnlockedMax && w.size != 0xFFFFFFFF && (w.size >= maxAbs * 1.8f || w.size * 0.5f + 600f >= maxAbs)) return (int)w.size;
+        if (w.size >= 512 && w.size <= MapSizeUnlockedMax && w.size != 0xFFFFFFFF && MapSizeFits(w, w.size)) return (int)w.size;
         int size = res - 1;
         while (size < maxAbs * 2f) size *= 2;
         return size;

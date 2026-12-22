@@ -24,6 +24,7 @@ The first open-source release.
 - <b>Autosave</b> writes its files again.
 - <b>Pasting and moving</b> tilted or mirrored prefabs, also from saved groups, keeps their exact rotation. A multi-selection stays selected after align, drop and snap.
 - <b>Map password</b>: maps with protected data (an NPC patrol or AI zone, for example) ask for their password again. Such maps saved by an older version are read correctly too; save them once to correct the file.
+- <b>Map size</b>: a map scaled up, or with a prefab far outside its edge, opens at its own size.
 - <b>Resize and Crop Map</b> also move the NPC spawners, vehicles, Bradley / CH47 / cargo routes, NPC patrols, crate events, camera paths, cargo stops, markers and dig areas.
 - <b>Merge Map</b> takes Z the way it is shown everywhere else (north +), and says on screen when a value does not fit.
 - <b>Effects with sound</b> play on the Ferrite client.
