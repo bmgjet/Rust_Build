@@ -29,7 +29,7 @@ The first open-source release.
 - <b>Merge Map</b> takes Z the way it is shown everywhere else (north +), and says on screen when a value does not fit.
 - <b>Co-op play mode</b>: every player sees the same loot in the same crate.
 - <b>Small plants</b> of several monuments are all drawn (gas station, airfield, supermarket, junkyard and others showed only one of each kind).
-- <b>New Procedural Map</b>: Cancel with <b>Road tunnels (early)</b> on brings the open map back.
+- <b>New Procedural Map</b>: Cancel with <b>Road tunnels (early)</b> on brings the open map back. Generating the same size and seed again no longer replaces the older map file.
 - <b>CopyPaste</b> import and export keep the skins of blocks and deployables.
 - <b>Command line</b>: map generation jobs work with a Ferrite client.
 - <b>Online Custom Prefabs</b>: prefabs with terrain can be published.

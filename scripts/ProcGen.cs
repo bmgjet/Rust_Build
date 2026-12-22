@@ -199,7 +199,7 @@ public partial class Main
             _genWarm = true;
             string dir = System.IO.Path.Combine(UserDataDir, "newmaps");
             Directory.CreateDirectory(dir);
-            mapPath = System.IO.Path.Combine(dir, GenMapFileName(size, seed));
+            mapPath = GenNewMapPath(dir, size, seed);   // never over an older map
             RustBuild.MapIO.WorldFile.Save(mapPath, data);
             WGen.WorldGenerator.ReleaseScene();   // free the generator's scene before the map loads
             var rep = WGen.WorldGenerator.LastReport;
@@ -219,7 +219,7 @@ public partial class Main
         {
             if (_genPanel != null) _genPanel.Visible = false;
             // the rest of the steps runs on the loaded map: cancelling or failing there brings the old one back
-            var old = generatorStepsRest != null ? GenKeepOpenMap(mapPath) : null;
+            var old = generatorStepsRest != null ? GenKeepOpenMap() : null;
             await ReloadMapAsync(mapPath);
             LogGeneratorMemory("map loaded");
             if (LoadCancelled) GenDropKept(old);
@@ -231,7 +231,7 @@ public partial class Main
                 string why = _pmStop == "cancelled" ? "Generation cancelled." : "Generation " + _pmStop;
                 FastGenerationOverlayOff(); _fastGenerationFast = false;
                 GeneratorMemoryRunEnd();
-                try { if (old.HadMap && string.Equals(old.PrevFile, mapPath, System.StringComparison.OrdinalIgnoreCase) && old.Snapshot != null) System.IO.File.Copy(old.Snapshot, mapPath, true); else System.IO.File.Delete(mapPath); } catch { }   // it holds only the first steps
+                try { System.IO.File.Delete(mapPath); } catch { }   // it holds only the first steps
                 LoadSessBegin(old);
                 await LoadRestoreAsync();   // MapLoadingView.cs
                 GenStatus(why);
@@ -245,12 +245,12 @@ public partial class Main
         GeneratorMemoryRunEnd();
     }
 
-    LoadSess GenKeepOpenMap(string newPath)
+    LoadSess GenKeepOpenMap()
     {
         var s = new LoadSess { Path = MapFile ?? "", Fast = true, Cancellable = false, PrevFile = MapFile ?? "", HadMap = _world != null && !string.IsNullOrEmpty(MapFile), PrevPw = _mapPassword, PrevPwLocked = _mapPasswordLocked };
         if (!s.HadMap) return s;
         if (_cam != null) { s.CamPos = _cam.GlobalPosition; s.Yaw = _yaw; s.Pitch = _pitch; s.Speed = _moveSpeed; s.CamSaved = true; }
-        if (!LoadNeedsSnapshot() && !string.Equals(MapFile, newPath, System.StringComparison.OrdinalIgnoreCase)) return s;   // same size and seed again: the file is already the new one
+        if (!LoadNeedsSnapshot()) return s;
         string tmp = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(LoadSnapshotPath()), $"generate_restore_{System.Environment.ProcessId}.map");
         try { if (SaveTo(tmp)) s.Snapshot = tmp; } catch (System.Exception e) { GD.PrintErr("[procgen] copy of the open map failed: " + e.Message); }
         try { System.IO.File.Delete(tmp + "_cctv_ids.txt"); } catch { }

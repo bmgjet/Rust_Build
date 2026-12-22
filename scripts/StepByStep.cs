@@ -98,7 +98,7 @@ public partial class Main
                 HideStartMenu();
                 if (_genPanel != null) _genPanel.Visible = false;
                 ShowLoading("Creating new map…");
-                ReloadFromWorld(MakeEmptyWorld((int)size, 20f), System.IO.Path.Combine(dir, GenMapFileName(size, _sbsBaseSeed)));
+                ReloadFromWorld(MakeEmptyWorld((int)size, 20f), GenNewMapPath(dir, size, _sbsBaseSeed));
                 HideLoading();
                 GD.Print($"[stepbystep] new {size} m map, seed {_sbsBaseSeed}, {steps.Count} steps");
             }

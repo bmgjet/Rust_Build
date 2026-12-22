@@ -90,6 +90,13 @@ public partial class Main
         finally { (_hmiPath, _hmiSrc, _hmiSrcW, _hmiSrcH, _hmiSrcPacked, _hmiSrcColour) = keep; }
     }
 
+    // A map of the same size and seed is kept: the new one becomes "… (2).map".
+    string GenNewMapPath(string dir, uint size, uint seed)
+    {
+        string p = System.IO.Path.Combine(dir, GenMapFileName(size, seed)), b = p[..^System.IO.Path.GetExtension(p).Length], e = System.IO.Path.GetExtension(p);
+        for (int n = 2; System.IO.File.Exists(p); n++) p = $"{b} ({n}){e}";
+        return p;
+    }
     string GenMapFileName(uint size, uint seed)
     {
         string n = string.Concat(GenS("map.name").Split(System.IO.Path.GetInvalidFileNameChars())).Trim();

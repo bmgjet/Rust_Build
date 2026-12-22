@@ -62,7 +62,7 @@ The result line says what each step built, or that it found no free spot (small 
 2. On the <b>Map</b> tab set the size (1000–6000) and the seed, or click <b>Random seed</b>. For small maps click <b>Find seed with land</b>: it tries random seeds (fast, height map only) until one has at least the <b>minimum land %</b> set on the same tab (default 10 %).
 3. Change any tab you like, or load a <b>Preset</b>. Hover any setting for what it does and its default. The <b>Included Steps</b> tab lists the steps a new map runs: untick one to leave it out (for example no rocks).
 4. Click <b>Generate New Map</b>. The progress bar shows the step being run.
-5. The map is saved to <code>RustBuildData&#92;newmaps&#92;proceduralmap.&lt;size&gt;.&lt;seed&gt;.map</code> and opens. Use Save Map As to keep it elsewhere.
+5. The map is saved to <code>RustBuildData&#92;newmaps&#92;proceduralmap.&lt;size&gt;.&lt;seed&gt;.map</code> and opens. Generating the same size and seed again makes a second file with (2) behind the name. Use Save Map As to keep it elsewhere.
 6. If the new map has less than 2 % land, the result line warns you and suggests <b>Find seed with land</b>.
 
 | Control | What it does |

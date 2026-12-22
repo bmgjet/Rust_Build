@@ -238,7 +238,7 @@ public partial class Main
         IEnumerable<Inst> cands = _ext.Keys.Concat(instances.Where(i => InstAlive(i) && !_ext.ContainsKey(i) && ExtIsScaled(i)));
         foreach (var ins in cands)
         {
-            if (!done.Add(ins) || !IsExtInst(ins)) continue;
+            if (!done.Add(ins) || !InstAlive(ins) || !IsExtInst(ins)) continue;   // removed ones stay in _ext for redo
             _ext.TryGetValue(ins, out var rec);
             var pd = ExtSavedPd(ins);
             int idx = IndexOf(pd);
