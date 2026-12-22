@@ -82,6 +82,11 @@
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition=" $([System.String]::new('%(Filename)').StartsWith('mscordaccore')) Or '%(Filename)' == 'mscordbi' Or '%(Filename)' == 'libmscordbi' Or '%(Filename)' == 'libmscordaccore' Or $([System.String]::new('%(Filename)').StartsWith('Microsoft.DiaSymReader')) Or '%(Filename)' == 'createdump' " />
       <!-- the old assembly names Facepunch.Steamworks refers to -->
       <_OldName Include="@(RuntimePackAsset)" Condition=" '%(Filename)' == 'mscorlib' Or '%(Filename)' == 'System' Or '%(Filename)' == 'System.Core' " />
+    </ItemGroup>
+  </Target>
+  <!-- the trimmer empties those, so the full ones go back in after it -->
+  <Target Name="KeepOldNames" AfterTargets="ILLink" Condition=" '$(RustBuildTrim)' == 'true' ">
+    <ItemGroup>
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition=" '%(Filename)%(Extension)' == 'mscorlib.dll' Or '%(Filename)%(Extension)' == 'System.dll' Or '%(Filename)%(Extension)' == 'System.Core.dll' " />
       <ResolvedFileToPublish Include="@(_OldName)" RelativePath="%(Filename)%(Extension)" />
     </ItemGroup>

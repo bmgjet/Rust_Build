@@ -140,4 +140,10 @@
     <type fullname="System.UIntPtr" />
     <type fullname="System.ValueType" />
   </assembly>
+  <assembly fullname="System.Threading.Tasks">
+    <type fullname="System.Threading.Tasks.TaskExtensions" />
+  </assembly>
+  <assembly fullname="System.Runtime">
+    <type fullname="System.Threading.Tasks.TaskExtensions" />
+  </assembly>
 </linker>
