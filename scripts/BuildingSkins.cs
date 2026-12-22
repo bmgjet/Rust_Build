@@ -435,6 +435,7 @@ public partial class Main
 
     void BsAddWallpapers(string blockPath, Node3D holder, GameObject sgo, BsRec rec)
     {
+        if (FerriteReady) sgo = ResolveDataGo(holder.GetMeta("rb_block_path", "").AsString()) ?? sgo;   // the build's stand-in object has no children: the shim's graph does
         foreach (var m in BsWpModels(sgo, holder.GetMeta("rb_block_path", "").AsString()))
         {
             int side = m.Soft ? 0 : 1;

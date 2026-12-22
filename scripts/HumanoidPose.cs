@@ -90,6 +90,31 @@ public sealed class HumanAvatar
         return a;
     }
 
+    public bool Bones;   // a plain skeleton whose clips carry bone transforms (Ferrite: FerriteAnims.cs)
+    public HashSet<uint> Upper;   // Bones: path hashes of the spine and everything above it
+
+    /// <summary>An avatar from a clip's bone tracks (attr 1 position, 2 rotation; the first frame is the default pose).</summary>
+    public static HumanAvatar FromBones(IEnumerable<(string path, int attr, float[] v)> tracks, Func<string, uint> hash)
+    {
+        var a = new HumanAvatar { Bones = true, Upper = new(), AxesArr = Array.Empty<Axes>(), HParent = Array.Empty<int>(), HAxes = Array.Empty<int>(), HToAvatar = Array.Empty<int>(), HT = Array.Empty<NV>(), HQ = Array.Empty<NQ>(), RootXQ = NQ.Identity };
+        Array.Fill(a.HumanBone, -1); Array.Fill(a.LeftHand, -1); Array.Fill(a.RightHand, -1);
+        var t = tracks.ToList();
+        var paths = t.Select(x => x.path).Distinct().OrderBy(p => p.Count(c => c == '/')).ThenBy(p => p, StringComparer.Ordinal).ToList();   // parents first
+        a.N = paths.Count; a.Path = paths.ToArray(); a.Parent = new int[a.N];
+        a.DefT = new NV[a.N]; a.DefQ = Enumerable.Repeat(NQ.Identity, a.N).ToArray(); a.DefS = Enumerable.Repeat(NV.One, a.N).ToArray();
+        var ix = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (int i = 0; i < a.N; i++)
+        {
+            string p = paths[i]; ix[p] = i; uint h = hash(p); a.ByHash[h] = i;
+            int s = p.LastIndexOf('/'); a.Parent[i] = s > 0 && ix.TryGetValue(p[..s], out var pi) ? pi : -1;
+            if (p.Contains("spine", StringComparison.Ordinal)) a.Upper.Add(h);
+        }
+        foreach (var (p, attr, v) in t)
+            if (attr == 1) a.DefT[ix[p]] = new NV(v[0], v[1], v[2]);
+            else { var q = new NQ(v[0], v[1], v[2], v[3]); if (q.LengthSquared() > 1e-8f) a.DefQ[ix[p]] = NQ.Normalize(q); }
+        return a;
+    }
+
     public int IndexOfPath(string path) { for (int i = 0; i < N; i++) if (Path[i] == path) return i; return -1; }
 
     static float HalfTan(float a) => MathF.Tan(0.5f * a);
@@ -205,6 +230,19 @@ public sealed class HumanPose
             Xf[k] = v;
         }
     }
+    /// <summary>Bone clips: blend another pose's bones in by <paramref name="w"/> (all bones, or the hashes in <paramref name="only"/>).</summary>
+    public void BlendBones(HumanPose o, float w, HashSet<uint> only)
+    {
+        foreach (var kv in o.Xf)
+        {
+            if (only != null && !only.Contains(kv.Key.path)) continue;
+            var v = kv.Value;
+            if (!Xf.TryGetValue(kv.Key, out var cur)) { Xf[kv.Key] = v; continue; }
+            if (kv.Key.attr == 2 && System.Numerics.Vector4.Dot(cur, v) < 0) v = -v;
+            v = cur + (v - cur) * w;
+            Xf[kv.Key] = kv.Key.attr == 2 && v.LengthSquared() > 1e-10f ? System.Numerics.Vector4.Normalize(v) : v;
+        }
+    }
     readonly float[] _tmpM = new float[HumanAvatar.MuscleCount];
     readonly Dictionary<(uint, int), System.Numerics.Vector4> _tmpX = new();
 }
@@ -219,6 +257,43 @@ public sealed class HumanClip
     readonly int[] _muscle = Enumerable.Repeat(-1, HumanAvatar.MuscleCount).ToArray();
     readonly int[] _root = Enumerable.Repeat(-1, 7).ToArray();   // RootT xyz, RootQ xyzw
     readonly List<(uint path, int attr, int curve)> _xf = new();
+    List<(uint path, int attr, float[] v)> _bones;   // Ferrite: sampled bone tracks, evenly spread over the clip
+
+    /// <summary>A clip of sampled bone tracks. Every clip gives all rotations and the moving bones' positions; a position
+    /// that stays at the avatar's default is left out.</summary>
+    public static HumanClip FromBones(string name, float length, bool loop, List<(string path, int attr, float[] v)> tracks, HumanAvatar av, Func<string, uint> hash)
+    {
+        var c = new HumanClip { Name = name, Start = 0f, Stop = length, Loop = loop, _kt = Array.Empty<float[]>(), _kc = Array.Empty<float[]>(), _dense = Array.Empty<float>(), _const = Array.Empty<float>(), _bones = new() };
+        foreach (var (p, attr, v) in tracks)
+        {
+            uint h = hash(p);
+            if (!av.ByHash.TryGetValue(h, out int bi)) continue;
+            // the pelvis carries the body's height, the props the held item; other bones keep the skeleton's lengths
+            if (attr == 1 && av.Parent[bi] >= 0 && !p.EndsWith("_prop", StringComparison.Ordinal)) continue;
+            c._bones.Add((h, attr, v));
+        }
+        return c;
+    }
+
+    void SampleBones(float ph, Dictionary<(uint, int), System.Numerics.Vector4> xf)
+    {
+        foreach (var (path, attr, v) in _bones)
+        {
+            int ch = attr == 2 ? 4 : 3, n = v.Length / ch;
+            float f = n > 1 ? Math.Clamp(ph / Length, 0f, 1f) * (n - 1) : 0f;
+            int i0 = Math.Min((int)f, n - 1), i1 = Math.Min(i0 + 1, n - 1); float k = f - i0;
+            var a = new System.Numerics.Vector4(v[i0 * ch], v[i0 * ch + 1], v[i0 * ch + 2], ch == 4 ? v[i0 * ch + 3] : 0f);
+            if (k > 0f && i1 != i0)
+            {
+                var b = new System.Numerics.Vector4(v[i1 * ch], v[i1 * ch + 1], v[i1 * ch + 2], ch == 4 ? v[i1 * ch + 3] : 0f);
+                if (ch == 4 && System.Numerics.Vector4.Dot(a, b) < 0) b = -b;
+                a += (b - a) * k;
+                if (ch == 4 && a.LengthSquared() > 1e-10f) a = System.Numerics.Vector4.Normalize(a);
+            }
+            xf[(path, attr)] = a;
+        }
+    }
+
     public int MuscleCurves => _muscle.Count(m => m >= 0);
     public bool IsHumanoid => _root[3] >= 0 || MuscleCurves > 0;
     public float Travel => (_driftEnd - _driftStart).Length() / Length;   // body travel per second (normalised human units)
@@ -318,6 +393,7 @@ public sealed class HumanClip
     {
         float len = Length;
         float ph = Loop ? ((t % len) + len) % len : Math.Clamp(t, 0f, len);
+        if (_bones != null) { rootT = NV.Zero; rootQ = NQ.Identity; Array.Clear(muscles); xf.Clear(); SampleBones(ph, xf); return; }
         float tt = Start + ph;
         for (int i = 0; i < muscles.Length; i++) muscles[i] = Eval(_muscle[i], tt);
         rootT = new NV(Eval(_root[0], tt), Eval(_root[1], tt), Eval(_root[2], tt));

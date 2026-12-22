@@ -694,6 +694,7 @@ void fragment() {
     AnimAvatar BuildOutfitAvatar(Outfit o)
     {
         if (bundles == null || o == null) return null;
+        HumanAnimReady();   // before the parts are read: they take the avatar's bones
         var cat = OfCatalog();
         var lk = OfResolveLook(o);
         if (lk == null || cat == null) return null;
@@ -712,8 +713,15 @@ void fragment() {
             if (OfPartOf(p) is { } pt) uses.Add(new OfUse { Part = pt, Swaps = OfSkinSwaps(it, skin) });
         }
         if (uses.Count == 0 || uses.All(u => u.Part.Meshes.Count == 0)) return null;
-        HumanAnimReady();
-        var a = new AnimAvatar { Suit = OfFormat(o) };
+        var av = OfAssemble(uses, s, lk, OfFormat(o));
+        _ofLastInfo += $" worn={worn.Count}/{o.Wear.Count}";
+        return av;
+    }
+
+    // parts → one skeleton with skinned meshes (s, lk: the body's skin set and look; null for a suit prefab alone)
+    AnimAvatar OfAssemble(List<OfUse> uses, OfSkinSet s, OfLook lk, string suit)
+    {
+        var a = new AnimAvatar { Suit = suit };
         var root = new Node3D { Name = "Avatar" };
         var skel = new Skeleton3D { Name = "Skeleton" };
         root.AddChild(skel);
@@ -741,13 +749,13 @@ void fragment() {
                 if (u.Swaps != null)
                     for (int k = 0; k < mats.Length; k++)
                         foreach (var (from, to) in u.Swaps) if (OfSameMat(m.UMats[k], from)) { if (GetMaterial(to) is { } tm && to.TryGet(out ASMMat tum)) mats[k] = OfClothMat(tm, tum); break; }
-                if (m.SkinType >= 0 && mats.Length > 0)
+                if (s != null && m.SkinType >= 0 && mats.Length > 0)
                 {
                     if (OfSkinMat(s, m.SkinType) is { } sm) mats[0] = sm;   // OutfitFerrite.cs: Unity PPtr or Ferrite guid
                 }
-                if (u.Hair && lk.Dye is Color dye) for (int k = 0; k < mats.Length; k++) mats[k] = OfDyed(mats[k], dye);
+                if (u.Hair && lk?.Dye is Color dye) for (int k = 0; k < mats.Length; k++) mats[k] = OfDyed(mats[k], dye);
                 var mi = new MeshInstance3D { Name = m.Mesh.ResourceName, Mesh = m.Mesh, CastShadow = m.Shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin = 1.5f };
-                string tattooSlot = !u.Hair && m.SkinType != 1 && u.Part.Path == s.Head ? "head"
+                string tattooSlot = s == null ? null : !u.Hair && m.SkinType != 1 && u.Part.Path == s.Head ? "head"
                     : !u.Hair && (u.Part.Path == s.Torso || u.Part.Path == s.Legs || u.Part.Path == s.Feet || u.Part.Path == s.Hands) ? "body" : null;
                 if (tattooSlot != null) mi.SetMeta("tattoo_slot", tattooSlot);
                 for (int k = 0; k < mats.Length; k++) mi.SetSurfaceOverrideMaterial(k, mats[k]);
@@ -792,7 +800,7 @@ void fragment() {
         }
         else a.AvToBone = Array.Empty<int>();
         _ofAvatarBuilds++;
-        _ofLastInfo = $"{s.Name} {(lk.Female ? "female" : "male")} parts={uses.Count} ({string.Join(",", uses.Select(u => System.IO.Path.GetFileNameWithoutExtension(u.Part.Path)))}) meshes={skins} bones={a.Bones} mapped={a.Mapped} worn={worn.Count}/{o.Wear.Count}";
+        _ofLastInfo = $"{s?.Name} {(lk?.Female == true ? "female" : "male")} parts={uses.Count} ({string.Join(",", uses.Select(u => System.IO.Path.GetFileNameWithoutExtension(u.Part.Path)))}) meshes={skins} bones={a.Bones} mapped={a.Mapped}";
         return a;
     }
 

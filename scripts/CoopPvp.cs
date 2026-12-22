@@ -435,7 +435,8 @@ public partial class Main
         _pvpClipsLoaded = true;
         var names = new HashSet<string> { "3p_hatchet_attack", "3p_pickaxe_attack", "3p_torch_attack", "3p_flashlight_attack", "3p_revolver_attack", "3p_hit_reaction_chest", "3p_hit_reaction_head", "devanim_death_stand_front1", "devanim_death_stand_back1" };
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        try
+        if (FerriteReady) FaPvpClips(names);   // FerriteAnims.cs
+        else try
         {
             var found = bundles.FindByName(ClassIDType.AnimationClip, names);
             foreach (var (n, r) in found)
@@ -467,6 +468,12 @@ public partial class Main
         float t = Mathf.Min(p.T, len - 1e-3f);
         float w = p.Kind == 2 ? Mathf.Clamp(p.T / 0.12f, 0f, 1f) : Mathf.Clamp(Mathf.Min(p.T / 0.08f, (len - p.T) / 0.2f), 0f, 1f) * (p.Kind == 1 ? 0.85f : 1f);
         _pvpPose.Begin(); _pvpPose.Add(p.Clip, t, 1f); _pvpPose.End();
+        if (_humAv?.Bones == true)
+        {
+            a.Pose.BlendBones(_pvpPose, w, p.Kind == 2 ? null : _humAv.Upper);
+            if (p.Kind == 2) a.State = "dead";
+            return;
+        }
         var M = a.Pose.M; var O = _pvpPose.M;
         if (p.Kind == 2)
         {

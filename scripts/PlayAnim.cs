@@ -39,6 +39,7 @@ public partial class Main
     {
         if (_humTried) return _humAv != null;
         _humTried = true;
+        if (FerriteReady) return FaReady();   // FerriteAnims.cs: cooked bone clips
         if (bundles == null) { _humWhy = "no bundles"; _humTried = false; return false; }
         var sw = System.Diagnostics.Stopwatch.StartNew();
         try
@@ -101,6 +102,7 @@ public partial class Main
     {
         var a = new AnimAvatar { Suit = suitPath };
         if (string.IsNullOrEmpty(suitPath)) suitPath = CoopSuits[0].path;
+        if (FaSuitAvatar(suitPath) is { } fa) { fa.Suit = a.Suit; return fa; }   // FerriteAnims.cs
         GameObject go = null; Node3D body = null;
         try
         {

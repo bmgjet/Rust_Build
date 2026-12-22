@@ -298,7 +298,7 @@ public partial class Main
         readonly Main m; readonly Inst ins; readonly Node3D parent;
         public string Label => "place";
         public PlaceOp(Main m, Inst ins, Node3D p) { this.m = m; this.ins = ins; parent = p; }
-        public void DoUndo() { if (ins.Node.IsInsideTree()) parent.RemoveChild(ins.Node); m.PlaceUndoRemove(ins); if (m._selected == ins) m.Select(null); m.RebuildWaterFor(ins); }
+        public void DoUndo() { if (ins.Node.IsInsideTree()) parent.RemoveChild(ins.Node); m.PlaceUndoRemove(ins); m.RebuildWaterFor(ins); }   // selection: SelectionDropGone
         public void DoRedo() { if (!ins.Node.IsInsideTree()) parent.AddChild(ins.Node); m.instances.Add(ins); m._newPlacements.Add(ins.NewPath); m.RebuildWaterFor(ins); }
     }
 
@@ -308,7 +308,7 @@ public partial class Main
         readonly Main m; readonly List<Inst> es; readonly Node3D parent;
         public string Label => "scatter";
         public ScatterOp(Main m, List<Inst> es, Node3D p) { this.m = m; this.es = es; parent = p; }
-        public void DoUndo() { foreach (var ins in es) { if (ins.Node.IsInsideTree()) parent.RemoveChild(ins.Node); m.instances.Remove(ins); if (m._selected == ins) m.Select(null); } foreach (var ins in es) m._newPlacements.Remove(ins.NewPath); }
+        public void DoUndo() { foreach (var ins in es) { if (ins.Node.IsInsideTree()) parent.RemoveChild(ins.Node); m.instances.Remove(ins); } foreach (var ins in es) m._newPlacements.Remove(ins.NewPath); }
         public void DoRedo() { foreach (var ins in es) { if (!ins.Node.IsInsideTree()) parent.AddChild(ins.Node); m.instances.Add(ins); m._newPlacements.Add(ins.NewPath); } }
     }
 
