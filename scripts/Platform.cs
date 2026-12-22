@@ -95,15 +95,16 @@ public partial class Main
         try
         {
             if (!File.Exists("/proc/meminfo")) return (0, 0);
-            ulong total = 0, avail = 0;
+            ulong total = 0, avail = 0, free = 0; bool known = false;
             foreach (var line in File.ReadLines("/proc/meminfo"))
             {
                 var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
                 if (parts.Length < 2 || !ulong.TryParse(parts[1], out var kb)) continue;
                 if (parts[0] == "MemTotal:") total = kb * 1024;
-                else if (parts[0] == "MemAvailable:") avail = kb * 1024;
+                else if (parts[0] == "MemAvailable:") { avail = kb * 1024; known = true; }
+                else if (parts[0] is "MemFree:" or "Buffers:" or "Cached:") free += kb * 1024;   // systems without MemAvailable (WSL 1)
             }
-            return (avail, total);
+            return (known ? avail : free, total);
         }
         catch { return (0, 0); }
     }
