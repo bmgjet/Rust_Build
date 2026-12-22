@@ -36,7 +36,9 @@ public static class WorldFile
             using (var output = File.Create(temp))
                 Lz4NetFraming.DecompressAll(fs, output);
             using var proto = File.OpenRead(temp);
-            MapProto.Warm(); return Serializer.Deserialize<WorldData>(proto);
+            MapProto.Warm(); var w = Serializer.Deserialize<WorldData>(proto);
+            BlobCrypto.FixNames(w);
+            return w;
         }
         finally { try { File.Delete(temp); } catch { } }
     }

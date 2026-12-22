@@ -992,7 +992,7 @@ public partial class Main
                 if (id != null && (id == "npcspawnpoints" || id == "lootcontainerdata" || id == "vendingdata" || id == "vehiclespawnpoints" || id == "ioentitydata")) entityBlobs++;
             }
             long expH = _heightRaw != null ? _heightRaw.Length * 2L : -1L;
-            bool good = rp == _loadedPrefabCount && rpaths == _world.paths.Count && (expH < 0 || hlen == expH);
+            bool good = rp == _savedFileCount && rpaths == _world.paths.Count && (expH < 0 || hlen == expH);
             string msg = $"verify {(good ? "OK" : "MISMATCH")}: v{ver} prefabs={rp} paths={rpaths} maps={rmaps} height={hlen} entityBlobs={entityBlobs}";
             GD.Print($"[verify] {msg}");
             if (_status != null) _status.Text = msg;

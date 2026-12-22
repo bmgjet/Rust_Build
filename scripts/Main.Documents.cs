@@ -33,6 +33,7 @@ public partial class Main
     }
 
     // Full save pipeline to an explicit path (manual save + autosave share it). Returns true on success.
+    int _savedFileCount;   // prefabs in the last written file (fewer than on the map when the protected block holds some)
     bool SaveTo(string outPath)
     {
         if (_world == null) { GD.Print("[save] no world loaded"); return false; }
@@ -251,7 +252,10 @@ public partial class Main
         _oceanMapData = findBlob("oceanpathpoints");
         _apcMapData = findBlob("bradleypathpoints");
         _oceanDirty = false; _apcDirty = false; // saved — clear blob-path edit flags
-        var outWorld = new WorldData { size = _world.size, maps = maps, prefabs = ExtensionDataFilePrefabs(newPrefabs), paths = savePaths };   // ExtensionData.cs: entity records leave the prefab list
+        // names in the file are for the file's prefab count (servers and the map password look them up by it)
+        var filePrefabs = ExtensionDataFilePrefabs(newPrefabs); _savedFileCount = filePrefabs.Count;
+        var fileMaps = _savedFileCount == finalCount ? maps : RustBuild.MapIO.BlobCrypto.RenameBlobs(maps, finalCount, _savedFileCount);
+        var outWorld = new WorldData { size = _world.size, maps = fileMaps, prefabs = filePrefabs, paths = savePaths };   // ExtensionData.cs: entity records leave the prefab list
         try
         {
             WorldFile.Save(outPath, outWorld);

@@ -82,7 +82,7 @@ using UObject = UnityEngine.Object;
 
 namespace Oxide.Plugins
 {
-    [Info("RustBuildHelper", "RustBuild", "1.29.0")]
+    [Info("RustBuildHelper", "RustBuild", "1.29.1")]
     [Description("Applies RustBuild map data (sign images and GIFs, skin IDs, entity scale, player boats, CH47 route, key / code locks, crate events, building skins and wallpapers, dig loot areas, boombox stations, NPC patrols, safe zones off, quarry settings, puzzle resets, safe player spawns and Outpost / Bandit Camp respawn points, map extension features when no server extension is installed, underwater lab spawners, player spawn loadout, spawn populations and full-grown trees, map spray decals) to the map on server start")]
     public class RustBuildHelper : RustPlugin
     {
@@ -6074,9 +6074,21 @@ namespace Oxide.Plugins
             if (lxResps != null) return lxResps;
             lxResps = IxCfg.Respawn ? LxRespawns(LxRb()) : new List<LxResp>();
             var pf = RbPrefabs();
-            foreach (var r in lxResps) if (pf != null && r.Index >= 0 && r.Index < pf.Count && pf[r.Index] != null) r.Rot = Quaternion.Euler(V3x(pf[r.Index].rotation));
+            if (pf != null)
+                foreach (var r in lxResps)
+                {   // by place: the index counts prefabs the protected block took out of the list
+                    PrefabData at = r.Index >= 0 && r.Index < pf.Count && LxIs(pf[r.Index], r) ? pf[r.Index] : null;
+                    if (at == null) foreach (var p in pf) if (LxIs(p, r)) { at = p; break; }
+                    if (at != null) { r.Rot = Quaternion.Euler(V3x(at.rotation)); continue; }
+                    foreach (var bn in BaseNetworkable.serverEntities)
+                    {
+                        var be = bn as BaseEntity;
+                        if (be != null && !be.IsDestroyed && be.PrefabName == r.Prefab && Vector3.Distance(be.transform.position, r.Spot) < 0.2f) { r.Rot = be.transform.rotation; break; }
+                    }
+                }
             return lxResps;
         }
+        private static bool LxIs(PrefabData p, LxResp r) => p != null && Vector3.Distance(V3x(p.position), r.Spot) < 0.05f && StringPool.Get(p.id) == r.Prefab;
         private static Vector3 V3x(VectorData v) => v == null ? Vector3.zero : new Vector3(v.x, v.y, v.z);
         private LxResp LxRespAt(string prefab, Vector3 spot) { foreach (var r in LxResps()) if (r.Prefab == prefab && Vector3.Distance(r.Spot, spot) < 1f) return r; return null; }
 

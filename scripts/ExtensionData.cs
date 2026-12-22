@@ -428,7 +428,7 @@ public partial class Main
         byte[] Get(string n) => plain.LastOrDefault(e => e.name == n)?.data;
         var byUid = mark.ents.ToDictionary(e => e.u);
         var recs = new HashSet<uint>(mark.recs);
-        int back = 0; bool fileList = mark.n < 0 || mark.n == w.prefabs.Count;   // an internal reload of the open map has its prefabs already
+        int back = 0, fileCount = w.prefabs.Count; bool fileList = mark.n < 0 || mark.n == w.prefabs.Count;   // an internal reload of the open map has its prefabs already
         if (Get(ProtectedData.Entities) is byte[] eb)
             try
             {
@@ -479,6 +479,9 @@ public partial class Main
         Profiles(ProtectedData.LootProfiles, mark.loot);
         Profiles(ProtectedData.VendingProfiles, mark.vend);
         plain.RemoveAll(e => e.name == ExtensionDataBlock);
+        if (back > 0 && w.maps != null)   // the names are for the file's count: now for the full list
+            foreach (var m in w.maps)
+                if (m?.name != null && m.name.Length >= 24 && BlobCrypto.DecryptName(m.name, fileCount) is string id) m.name = BlobCrypto.EncryptName(id, w.prefabs.Count);
         _loadedPrefabCount = w.prefabs.Count;
         GD.Print($"[extdata] server extension data taken out of the protected block: {back} prefab(s) back in the prefab list, {mark.recs.Count} record(s), {mark.loot.Count + mark.vend.Count} profile(s)");
     }

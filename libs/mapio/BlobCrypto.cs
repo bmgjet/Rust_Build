@@ -81,5 +81,32 @@ namespace RustBuild.MapIO
             }
             return outMaps;
         }
+
+        /// <summary>
+        /// Rust Build before 1.0.0 named the entity blobs of maps with a protected data block for more prefabs than the file
+        /// has (the block holds the others), so the map password was not found. Finds that count and names them for the file's.
+        /// </summary>
+        public static void FixNames(WorldData w)
+        {
+            int n = w?.prefabs?.Count ?? 0;
+            if (w?.maps == null || n == 0) return;
+            string probe = null;
+            foreach (var m in w.maps)
+            {
+                if (m?.name == null || m.name.Length < 24) continue;
+                byte[] raw;
+                try { raw = Convert.FromBase64String(m.name); } catch { continue; }
+                if (raw.Length == 0 || raw.Length % 16 != 0) continue;
+                if (DecryptName(m.name, n) != null) return;   // named for this file
+                probe ??= m.name;
+            }
+            if (probe == null) return;
+            for (int c = n + 1; c <= n + 3000; c++)
+            {
+                if (DecryptName(probe, c) == null) continue;
+                w.maps = RenameBlobs(w.maps, c, n);
+                return;
+            }
+        }
     }
 }

@@ -133,7 +133,7 @@ public partial class Main
         var src = MdSource;
         _mdSrcRef = _world; _mdMapsRef = _world?.maps; _mdMapsCount = _world?.maps?.Count ?? 0;
         MdGridReset();
-        _mdBlobs = MdScan(src, _loadedPrefabCount);
+        _mdBlobs = MdScan(src, ReferenceEquals(src, _mdSaved) ? src.prefabs.Count : _loadedPrefabCount);
         if (src != null) _mdBlobs.Insert(0, new MdBlob { Key = "#overview", Title = "Overview", Group = "", Kind = "overview", SizeText = MdSize(_mdBlobs.Sum(b => b.Size)), Desc = "Every data blob stored in this map. Click one to look inside." });
         string file = ReferenceEquals(src, _mdSaved) ? $"saved to {System.IO.Path.GetFileName(_mdSavedPath)} at {_mdSavedAt:HH:mm}" : string.IsNullOrEmpty(MapFile) ? "new map (not saved yet)" : $"as opened from {System.IO.Path.GetFileName(MapFile)}";
         _mdSrcLbl.Text = src == null ? "No map open." : $"Map data {file}. Edits since then show after the next save.";
