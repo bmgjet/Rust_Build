@@ -113,8 +113,7 @@ public partial class Main
             g.EnsureLinks();
             if (!g.m_IsActive && d > 0) return;
             var t = g.m_Transform; var xf = d > 0 && t != null ? parent * CvUnityXf(t) : parent;
-            var mr = g.m_MeshRenderer;
-            if (mr != null && mr.m_Enabled && g.m_MeshFilter?.m_Mesh != null && g.m_MeshFilter.m_Mesh.TryGet(out ASM m) && m.m_Vertices != null && m.m_Indices != null
+            if (GoMeshDrawn(g, out ASM m) && m.m_Vertices != null && m.m_Indices != null
                 && !g.m_Name.Contains("shadow") && !m.m_Name.Contains("LOD1") && !m.m_Name.Contains("LOD2"))
                 PortalRocksOpenBottomMeshRim(m, xf, pts);
             if (t != null) foreach (var cr in t.m_Children) if (cr.TryGet(out UTransform ct) && ct.m_GameObject.TryGet<GameObject>(out var cg)) Walk(cg, xf, d + 1);

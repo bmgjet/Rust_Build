@@ -50,7 +50,7 @@ public partial class Main
                 var c = xf * VolVec3(vol["Center"]); var s = VolVec3(vol["Size"]).Abs() * xf.Basis.Scale.Abs();
                 pc.Trig.Add(new Aabb(c - s * 0.5f, s));
             }
-            if (g.m_MeshFilter?.m_Mesh != null && g.m_MeshFilter.m_Mesh.TryGet(out ASM m) && m.m_Name.StartsWith("road_tunnel") && m.m_Vertices != null && m.m_Indices != null)
+            if (GoMesh(g, out ASM m) && m.m_Name.StartsWith("road_tunnel") && m.m_Vertices != null && m.m_Indices != null)
             {
                 var v = m.m_Vertices; int n = m.m_VertexCount;
                 Vector3 V(int i) => xf * new Vector3(v[i * 3], v[i * 3 + 1], v[i * 3 + 2]);

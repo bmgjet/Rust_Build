@@ -197,6 +197,7 @@ public partial class Main
             {
                 if (!cr.TryGet(out AssetStudio.Transform ct) || !ct.m_GameObject.TryGet<GameObject>(out var cg)) continue;
                 cg.EnsureLinks();
+                if (BreakShimMesh(cg) is { } fs && BreakShimPreview(fs) is { } fmi) { fmi.Name = cg.m_Name; fmi.Transform = LocalTransform(ct); n.AddChild(fmi); break; }   // Ferrite
                 if (cg.m_MeshFilter == null || cg.m_MeshRenderer == null || !cg.m_MeshFilter.m_Mesh.TryGet(out var mesh)) continue;
                 var mi = new MeshInstance3D { Name = cg.m_Name, Mesh = GetArrayMesh(mesh), Transform = LocalTransform(ct) };
                 ApplyMaterials(mi, cg.m_MeshRenderer, mesh.assetsFile, mesh.m_PathID);

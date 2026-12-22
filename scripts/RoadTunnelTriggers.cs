@@ -25,7 +25,7 @@ public partial class Main
             g.EnsureLinks();
             var t = g.m_Transform; var xf = d > 0 && t != null ? parent * CvUnityXf(t) : parent;
             if (!g.m_IsActive && d > 0) return;
-            if (g.m_MeshFilter?.m_Mesh != null && g.m_MeshFilter.m_Mesh.TryGet(out ASM m) && m.m_Name.StartsWith("road_tunnel") && m.m_Vertices != null && m.m_Indices != null)
+            if (GoMesh(g, out ASM m) && m.m_Name.StartsWith("road_tunnel") && m.m_Vertices != null && m.m_Indices != null)
             {
                 var v = m.m_Vertices; int n = m.m_VertexCount;
                 Vector3 V(int i) => xf * new Vector3(v[i * 3], v[i * 3 + 1], v[i * 3 + 2]);

@@ -34,9 +34,7 @@ public partial class Main
                 xf = parent * new Godot.Transform3D(b, new Vector3(p.X, p.Y, p.Z));
             }
             if (!g.m_IsActive && d > 0) return;
-            var mr = g.m_MeshRenderer;
-            if (g.m_MeshFilter?.m_Mesh != null && g.m_MeshFilter.m_Mesh.TryGet(out ASM m) && mr != null && mr.m_Enabled
-                && mr.m_Materials != null && mr.m_Materials.Any(pm => pm.TryGet(out var mt) && mt.m_Name.StartsWith("cave_blend"))
+            if (GoMeshDrawn(g, out ASM m) && GoHasMaterial(g, "cave_blend")
                 && (best == null || m.m_VertexCount > best.m_VertexCount))
             { best = m; bestXf = xf; bestName = m.m_Name; }
             if (t != null)

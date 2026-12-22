@@ -232,8 +232,7 @@ public partial class Main
             g.EnsureLinks();
             if (!g.m_IsActive && d > 0) return;
             var t = g.m_Transform; var xf = d > 0 && t != null ? parent * CvUnityXf(t) : parent;
-            var mr = g.m_MeshRenderer;
-            if (mr != null && mr.m_Enabled && g.m_MeshFilter?.m_Mesh != null && g.m_MeshFilter.m_Mesh.TryGet(out ASM m) && m.m_Vertices != null && !g.m_Name.Contains("shadow") && !m.m_Name.Contains("LOD1") && !m.m_Name.Contains("LOD2"))
+            if (GoMeshDrawn(g, out ASM m) && m.m_Vertices != null && !g.m_Name.Contains("shadow") && !m.m_Name.Contains("LOD1") && !m.m_Name.Contains("LOD2"))
             {
                 var v = m.m_Vertices; int n = System.Math.Min(m.m_VertexCount, v.Length / 3);
                 for (int i = 0; i < n; i++) all.Add(xf * new Vector3(v[i * 3], v[i * 3 + 1], v[i * 3 + 2]));

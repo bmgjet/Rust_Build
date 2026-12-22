@@ -75,7 +75,8 @@ public partial class Main
         if (rerun && _heightRaw == null) { GenStatus("Open or create a map first."); return; }
         var steps = SbsStepList(rerun);
         if (steps.Count == 0) { GenStatus("No steps to run: tick at least one step."); return; }
-        _ = SbsRunAsync(rerun, steps);
+        if (rerun) _ = SbsRunAsync(true, steps);
+        else AskUnsaved("Step by Step", () => _ = SbsRunAsync(false, steps));   // it replaces the open map
     }
 
     // ---------------------------------------------------------------- the run

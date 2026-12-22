@@ -252,6 +252,7 @@ public partial class Main
     bool ComponentsWindowGoMeshAabb(GameObject g, out Aabb a)
     {
         a = default;
+        if (BreakShimMesh(g) is { } fs) { if (GetFerriteMesh(fs.guid, fs.fid) is not { } fm) return false; a = fm.GetAabb(); return a.Size.LengthSquared() > 0f; }   // Ferrite
         var mref = g.m_MeshFilter?.m_Mesh ?? g.m_SkinnedMeshRenderer?.m_Mesh;
         if (mref == null) return false;
         ArrayMesh am = null;
@@ -268,7 +269,7 @@ public partial class Main
         var res = new List<MeshInstance3D>();
         void Match(GameObject g, Transform3D local)
         {
-            if (g.m_MeshFilter == null && g.m_SkinnedMeshRenderer == null) return;
+            if (g.m_MeshFilter == null && g.m_SkinnedMeshRenderer == null && BreakShimMesh(g) == null) return;
             string nm = g.m_Name ?? "";
             int best = -1; float bd = 0.06f;
             var cand = new List<int>();

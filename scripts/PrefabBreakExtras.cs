@@ -145,7 +145,7 @@ public partial class Main
     BreakShimM BreakShimMesh(GameObject go)
     {
         if (go == null || _fShimFile == null || go.assetsFile != _fShimFile || go.m_Components == null) return null;
-        if (_breakShimMesh.TryGetValue(go.m_PathID, out var have)) return have;
+        lock (_breakShimMesh) if (_breakShimMesh.TryGetValue(go.m_PathID, out var have)) return have;
         BreakShimM r = null;
         System.Collections.IDictionary mf = null, mr = null;
         foreach (var cp in go.m_Components)
@@ -161,16 +161,19 @@ public partial class Main
             lock (_fShimLock) ok = _fShimKeys.TryGetValue(System.Convert.ToInt64(mp["m_PathID"]), out key);
             if (ok && !key.guid.IsEmpty)
             {
-                if (!_breakShimName.TryGetValue(key, out var nm))
+                string nm; bool known;
+                lock (_breakShimMesh) known = _breakShimName.TryGetValue(key, out nm);
+                if (!known)
                 {
-                    nm = GetFerriteMesh(key.guid, key.fid)?.ResourceName;
+                    nm = System.Environment.CurrentManagedThreadId == PtMainThread ? GetFerriteMesh(key.guid, key.fid)?.ResourceName : DecodeFerriteMeshFor(key.guid, key.fid)?.Name;
                     if (string.IsNullOrEmpty(nm) && FerritePathByGuid(key.guid) is string fp) nm = System.IO.Path.GetFileNameWithoutExtension(fp) + "_" + key.fid;
-                    _breakShimName[key] = nm;
+                    lock (_breakShimMesh) _breakShimName[key] = nm;
                 }
                 if (!string.IsNullOrEmpty(nm)) r = new BreakShimM { name = nm, guid = key.guid, fid = key.fid, mats = mr["m_Materials"] as System.Collections.IList };
             }
         }
-        return _breakShimMesh[go.m_PathID] = r;
+        lock (_breakShimMesh) _breakShimMesh[go.m_PathID] = r;
+        return r;
     }
 
     // the object in the question window's left preview

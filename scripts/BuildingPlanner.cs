@@ -472,9 +472,8 @@ public partial class Main
                 rot = (rot * new Quaternion(lr.X, lr.Y, lr.Z, lr.W)).Normalized();
                 scl *= new Vector3(ls.X, ls.Y, ls.Z);
             }
-            void AddMesh(ASM m, List<Vector3[]> into, List<BpObb> bounds)
+            void AddMesh(ArrayMesh am, List<Vector3[]> into, List<BpObb> bounds)
             {
-                var am = m != null ? GetArrayMesh(m) : null;
                 if (am == null) return;
                 var f = am.GetFaces();
                 if (f.Length < 3) return;
@@ -488,15 +487,16 @@ public partial class Main
                 {
                     if (c.Trigger || !c.Enabled) continue;
                     if (c.Kind != 3) { cols.Boxes.Add(new BpObb(pos + rot * (scl * BpMirror(c.Center)), scl * c.Size * 0.5f, rot)); continue; }
-                    ASM m = null;
-                    if (c.ColMesh != null) c.ColMesh.TryGet(out m);
-                    if (m == null && g.m_MeshFilter != null) g.m_MeshFilter.m_Mesh.TryGet(out m);
-                    AddMesh(m, cols.Meshes, cols.MeshBounds);
+                    ASM m = null; ArrayMesh cm = null;
+                    if (ColMeshInShim(c.ColMesh)) cm = ColMeshOf(c.ColMesh);   // FerritePlay.cs
+                    else if (c.ColMesh != null) c.ColMesh.TryGet(out m);
+                    if (cm == null && m == null) GoMesh(g, out m);   // GoMesh.cs
+                    AddMesh(cm ?? (m != null ? GetArrayMesh(m) : null), cols.Meshes, cols.MeshBounds);
                 }
                 // client bundles ship building skins without colliders: the LOD0 render mesh stands in for them
                 string nm = g.m_Name ?? "";
-                if (g.m_MeshFilter != null && !System.Text.RegularExpressions.Regex.IsMatch(nm, "LOD[1-9]$|shadow", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
-                    && g.m_MeshFilter.m_Mesh.TryGet(out ASM rm)) AddMesh(rm, renderTris, renderBounds);
+                if (!System.Text.RegularExpressions.Regex.IsMatch(nm, "LOD[1-9]$|shadow", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+                    && GoMesh(g, out ASM rm)) AddMesh(GetArrayMesh(rm), renderTris, renderBounds);
             }
             foreach (var ch in t.m_Children)
                 if (ch.TryGet(out Transform ct) && ct.m_GameObject.TryGet<GameObject>(out var cgo)) Walk(cgo, pos, rot, scl, depth + 1);

@@ -256,8 +256,8 @@ public partial class Main
             g.EnsureLinks();
             if (g != root && !g.m_IsActive) continue;
             string gn = g.m_Name ?? "";
-            if (g.m_MeshFilter != null && !IsLowerLOD(gn) && !gn.Contains("shadow", StringComparison.OrdinalIgnoreCase)
-                && g.m_MeshFilter.m_Mesh.TryGet(out ASM m) && !IsLowerLOD(m.m_Name) && m.m_Vertices != null && m.m_VertexCount > 0 && m.m_Vertices.Length >= m.m_VertexCount * 3)
+            if (!IsLowerLOD(gn) && !gn.Contains("shadow", StringComparison.OrdinalIgnoreCase)
+                && GoMesh(g, out ASM m) && !IsLowerLOD(m.m_Name) && m.m_Vertices != null && m.m_VertexCount > 0 && m.m_Vertices.Length >= m.m_VertexCount * 3)
             {
                 var xf = SimRootXf(g); int b0 = verts.Count, n = m.m_VertexCount;
                 for (int i = 0; i < n; i++) verts.Add(xf * new Vector3(m.m_Vertices[i * 3], m.m_Vertices[i * 3 + 1], -m.m_Vertices[i * 3 + 2]));

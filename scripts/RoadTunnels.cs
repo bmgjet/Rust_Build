@@ -68,6 +68,7 @@ public partial class Main
             "bend" => new RtlEnd { P = new Vector3(-36, 0, -36), N = new Vector3(-1, 0, 0) }, _ => new RtlEnd { P = new Vector3(0, 0, -36), N = -z },
         };
         RtlMeasureRoof(go, pc);
+        if (pc.Roof.Count == 0) { GD.PrintErr($"[roadtunnel] {path}: no mesh to measure"); return null; }
         if (key == "exit") RtlMeasureTriggers(go, pc);   // RoadTunnelPortals.cs
         _rtlPieces[key] = pc;
         return pc;
@@ -90,7 +91,7 @@ public partial class Main
                 xf = parent * new Transform3D(new Basis(new GQuat(q.X, q.Y, q.Z, q.W).Normalized()).ScaledLocal(new Vector3(s.X, s.Y, s.Z)), new Vector3(p.X, p.Y, p.Z));
             }
             if (!g.m_IsActive && d > 0) return;
-            if (g.m_MeshFilter?.m_Mesh != null && g.m_MeshFilter.m_Mesh.TryGet(out ASM m) && m.m_Name.StartsWith("road_tunnel") && m.m_Vertices != null && m.m_Indices != null)
+            if (GoMesh(g, out ASM m) && m.m_Name.StartsWith("road_tunnel") && m.m_Vertices != null && m.m_Indices != null)
             {
                 var v = m.m_Vertices; int n = m.m_VertexCount;
                 Vector3 V(int i) => xf * new Vector3(v[i * 3], v[i * 3 + 1], v[i * 3 + 2]);

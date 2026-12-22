@@ -117,11 +117,11 @@ public partial class Main
                     for (float t = 0; t > -s.MaxLen * 0.5f; t -= 6f) { var q = o + f * t; if (RtlGround(q.X, q.Y) > 0.5f) { ta = t; break; } }
                     for (float t = 0; t < s.MaxLen * 0.5f; t += 6f) { var q = o + f * t; if (RtlGround(q.X, q.Y) > 0.5f) { tb = t; break; } }
                     if (float.IsNaN(ta) || float.IsNaN(tb)) continue;
-                    for (int ka = 0; ka < 20; ka++)
+                    for (int ka = 0; ka < 20 && !cancelled(); ka++)
                     {
                         var A = o + f * (ta - 10f - 25f * ka);
                         if (!RtlPortalSpot(A, f, out float floorA)) continue;
-                        for (int kb = 0; kb < 20; kb++)
+                        for (int kb = 0; kb < 20 && !cancelled(); kb++)
                         {
                             float want = tb + 10f + 25f * kb - (ta - 10f - 25f * ka);
                             int n = Mathf.RoundToInt(want / RtlCell) - 2;
