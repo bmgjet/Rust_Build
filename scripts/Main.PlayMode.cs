@@ -513,7 +513,11 @@ public partial class Main
         if (_autosaveOn && _world != null)
         {
             _autosaveTimer += delta;
-            if (_autosaveTimer >= _autosaveMinutes * 60.0) { _autosaveTimer = 0; SlowOp("Autosaving", AutoSaveNow); }
+            if (_autosaveTimer >= _autosaveMinutes * 60.0)
+            {
+                if (BusyActive || MapLoading) _autosaveTimer = _autosaveMinutes * 60.0 - 15.0;   // never mid-load / mid-operation; retry in 15 s
+                else { _autosaveTimer = 0; SlowOp("Autosaving", AutoSaveNow); }
+            }
         }
         if (_progressTime)
         {

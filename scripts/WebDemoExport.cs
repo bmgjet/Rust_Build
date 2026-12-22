@@ -132,6 +132,7 @@ public partial class Main
     static readonly Transform3D WdHidden = new(new Basis(Vector3.Zero, Vector3.Zero, Vector3.Zero), Vector3.Zero);
 
     /// <summary>Writes the web view of the demo range around one player. Returns "saved …" or why not.</summary>
+    List<Node3D> _wdKeepHeld;   // items players put away during the range (else gone with DemHeldSet)
     async Task<string> WdExport(string path, int follow, int t0, int t1, int rate, float radius, float limitMb, int detail, bool normals, bool shots, System.Threading.CancellationToken ct, Action<float, string> report)
     {
         var s = _dem; if (s == null) return "no demo";
@@ -142,7 +143,7 @@ public partial class Main
         int S = Math.Max(2, (int)Math.Floor((t1 - t0) / 1000.0 * rate) + 1);
         double step = 1000.0 / rate;
         double ms0 = s.Ms; bool play0 = s.Playing; int watch0 = s.Watch;
-        s.Playing = false; s.Watch = tp.Ix;
+        s.Playing = false; s.Watch = tp.Ix; _wdKeepHeld = new List<Node3D>();
         try
         {
             // the followed player's path and the players near them
@@ -218,6 +219,7 @@ public partial class Main
                 if (still) { node.GlobalTransform = arr[0]; targets.Add(Wrap(node)); continue; }
                 extra.Parts.Add((node, arr.ToList())); targets.Add(Wrap(node));
             }
+            foreach (var k in _wdKeepHeld) if (IsInstanceValid(k)) k.Visible = true;
             foreach (var (node, arr) in heldSamples) { if (!IsInstanceValid(node)) continue; extra.Parts.Add((node, arr.ToList())); targets.Add(Wrap(node)); }
             var rigPlayers = new List<DemPlayer>();
             foreach (var p in players)
@@ -262,6 +264,8 @@ public partial class Main
         }
         finally
         {
+            foreach (var k in _wdKeepHeld) if (IsInstanceValid(k)) k.QueueFree();
+            _wdKeepHeld = null;
             s.Ms = ms0; s.Watch = watch0; s.Playing = play0;
             DemUpdate(0f, true);
         }

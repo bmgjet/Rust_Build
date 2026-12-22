@@ -281,7 +281,6 @@ public partial class Main
     // pruning to the newest _autosaveMax files (timestamped names sort chronologically).
     void AutoSaveNow()
     {
-        if (BusyActive || MapLoading) { _autosaveTimer = _autosaveMinutes * 60.0 - 15.0; return; }   // LoadAsync.cs: never mid-load / mid-operation; retry in 15 s
         if (_world == null || string.IsNullOrEmpty(MapFile)) { GD.Print("[autosave] skipped (no map)"); return; }
         string dir = System.IO.Path.GetDirectoryName(MapFile);
         string baseName = System.IO.Path.GetFileNameWithoutExtension(MapFile).Replace("_edited", "");

@@ -630,7 +630,7 @@ public partial class Main
     void DemHeldSet(DemAv av, string path)
     {
         av.HeldPath = path;
-        if (av.Att != null && IsInstanceValid(av.Att)) av.Att.QueueFree();
+        if (av.Att != null && IsInstanceValid(av.Att)) { if (_wdKeepHeld != null) { av.Att.Visible = false; _wdKeepHeld.Add(av.Att); } else av.Att.QueueFree(); }   // web view export: earlier items stay until it is written
         av.Att = null; av.Held = null;
         var a = av.A;
         if (string.IsNullOrEmpty(path) || a?.Skel == null || !IsInstanceValid(a.Skel)) return;
