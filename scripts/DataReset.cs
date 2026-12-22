@@ -32,8 +32,8 @@ public partial class Main
     {
         var l = new List<string>();
         void Add(string d) { if (string.IsNullOrEmpty(d)) return; d = Path.GetFullPath(d).TrimEnd('\\', '/'); if (!l.Any(x => string.Equals(x, d, StringComparison.OrdinalIgnoreCase))) l.Add(d); }
+        if (DataDirOverride() is { Length: > 0 } own) { Add(own); return l; }   // a separate data folder (tests): never the real one
         Add(OS.GetUserDataDir());
-        Add(DataDirOverride());
         if (OS.HasFeature("template") && !OS.HasFeature("editor") && !IsAndroid) Add(Path.Combine(Path.GetDirectoryName(OS.GetExecutablePath()) ?? "", PortableDirName));
         return l;
     }
