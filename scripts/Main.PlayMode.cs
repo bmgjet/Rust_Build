@@ -113,6 +113,7 @@ public partial class Main
         _doorClosed.Clear(); _doorAnims.Clear(); PlayExtrasExit();
         _playBodies.Clear();
         _specGrid.Clear();
+        PlayTrimShapes();   // FerriteMem.cs
         if (_playRoot != null) { _playRoot.QueueFree(); _playRoot = null; }
         _player = null; _terrainBody = null;
         foreach (var cl in _playHiddenLayers) if (GodotObject.IsInstanceValid(cl)) cl.Visible = true;
@@ -212,7 +213,7 @@ public partial class Main
                 var key = (m, new Vector3(Mathf.Snapped(abs.X, 0.01f), Mathf.Snapped(abs.Y, 0.01f), Mathf.Snapped(abs.Z, 0.01f)));
                 if (!_trimeshCache.TryGetValue(key, out shape))
                 {
-                    var faces = m.GetFaces();
+                    var faces = MeshFacesOf(m);   // FerriteMem.cs
                     if (faces.Length == 0) return null;
                     for (int i = 0; i < faces.Length; i++) faces[i] *= key.Item2;
                     shape = new ConcavePolygonShape3D { Data = faces, BackfaceCollision = true };

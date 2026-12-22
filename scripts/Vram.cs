@@ -109,7 +109,7 @@ public partial class Main
     static long VramTexBytes(Texture2D t)
     {
         if (t is not ImageTexture it || !GodotObject.IsInstanceValid(it)) return 0;
-        return VramTexBytes(it.GetWidth(), it.GetHeight(), it.GetFormat(), it.HasMipmaps());
+        return VramTexBytes(it.GetWidth(), it.GetHeight(), it.GetFormat(), true);   // Godot 4.8's ImageTexture.HasMipmaps() is always false; prefab textures have them
     }
 
     // Vertex + attribute + index buffer bytes of a runtime-built mesh (Godot 4.2+ stream layout).
@@ -362,6 +362,7 @@ public partial class Main
         }
     }
 
+    double _vramRetryT;   // over the limit with nothing left to lower: only look again after a while (every round costs a full collection)
     async Task VramTick()
     {
         long used = VramUsed(), limit = VramLimit;
@@ -379,7 +380,7 @@ public partial class Main
         if (MapLoading || _pmBusy)   // _pmBusy: generation steps on the open map place monuments too (Step by Step ran the card out of memory)
         {
             // during placement: halve the cap for the textures still to come (the plan may underestimate)
-            if ((used > limit * 92 / 100 || newOom) && _vramTexCap > 64 && now - _vramLastCut > 2)
+            if ((used > limit * 92 / 100 && !FerriteReady || newOom) && _vramTexCap > 64 && now - _vramLastCut > 2)
             {
                 _vramLastCut = now;
                 _vramTexCap = Math.Max(64, Math.Min(_vramTexCap, Math.Clamp(_gfx.MaxTex, 64, 8192)) / 2);
@@ -391,7 +392,7 @@ public partial class Main
         }
         if (BusyActive || _gfxApplying) return;
         if (newOom) { await VramReduce(used, limit, true); return; }
-        if (used > limit * 97 / 100 || (_vramDropPending && used > limit * 90 / 100)) await VramReduce(used, limit, false);
+        if (used > limit * 97 / 100 || (_vramDropPending && used > limit * 90 / 100)) { if (now >= _vramRetryT) await VramReduce(used, limit, false); }
         else { _vramDropPending = false; VramNearTick(used, limit); }   // VramNear.cs
     }
 
@@ -404,6 +405,7 @@ public partial class Main
             var sw = System.Diagnostics.Stopwatch.StartNew();
             long target = limit * (emergency ? 75 : 88) / 100, need = Math.Max(used - target, 16L << 20);
             var acts = new List<string>();
+            bool lowered = false;
             _vnUp.Clear(); _vnNext = NowS + 30;   // VramNear.cs: no upgrades for a while
             if (emergency)
             {
@@ -417,12 +419,15 @@ public partial class Main
             if (after > target)
             {
                 var (n, saved) = await VramDropMips(Math.Max(after - target, need / 2), emergency ? 2 : 1);
+                int before = acts.Count;
                 if (n > 0) acts.Add($"{n} textures halved (~{VramMB(saved)} MB)");
-                else if (_vramFloor > 64) { _vramFloor = 64; acts.Add("texture floor 64 px"); }
+                else if (_vramFloor > 64 && (emergency || !_vramTexSmall)) { _vramFloor = 64; acts.Add("texture floor 64 px"); }
                 else if (_vramRenderLevel < 3 && instances.Count > 0 && NowS - _vramRenderT > 5) { _vramRenderT = NowS; _vramRenderLevel++; VramApplyRenderCaps(); acts.Add($"effects lowered (step {_vramRenderLevel})"); }
+                lowered = acts.Count > before;
             }
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             after = VramUsed();
+            _vramRetryT = !lowered && _vramRenderLevel >= 3 && after > limit * 97 / 100 ? NowS + 30 : 0;
             if (acts.Count == 0) { _vramDropPending = false; return; }
             _vramAct = $"{DateTime.Now:HH:mm} {string.Join(", ", acts)}: {VramMB(used)} → {VramMB(after)} MB";
             GD.Print($"[vram] {(emergency ? "GPU out of memory" : $"over {VramMB(limit) * (emergency ? 75 : 97) / 100} MB")}: {string.Join(", ", acts)}; {VramMB(used)} → {VramMB(after)} MB of {VramMB(limit)} ({sw.ElapsedMilliseconds} ms)");
@@ -447,25 +452,32 @@ public partial class Main
         foreach (var kv in _skinnedCache.ToList()) if (Unused(kv.Value)) { _skinnedCache.Remove(kv.Key); MemDropMesh(kv.Value); n++; }
         foreach (var kv in godotTexCache.ToList()) if (kv.Value != null && Unused(kv.Value)) { godotTexCache.Remove(kv.Key); texColorSpace.Remove(kv.Key); _memLastUse.Remove(kv.Value); n++; }
         foreach (var kv in normalTexCache.ToList()) if (kv.Value != null && Unused(kv.Value)) { normalTexCache.Remove(kv.Key); _memLastUse.Remove(kv.Value); n++; }
-        return n;
+        return n + FerriteFreeUnused();   // FerriteMem.cs
     }
 
     // Largest prefab textures first: drop `levels` top mips (read back from the GPU, replaced in place — materials keep the
     // same texture object) until about `need` bytes are saved; sliced over frames.
+    // Once all of them together are under an eighth of the limit it stops (levels = 1): smaller ones save next to nothing.
+    bool _vramTexSmall;
     async Task<(int n, long saved)> VramDropMips(long need, int levels)
     {
         var all = new HashSet<ImageTexture>();
         foreach (var t in godotTexCache.Values) if (t is ImageTexture it && GodotObject.IsInstanceValid(it)) all.Add(it);
         foreach (var t in normalTexCache.Values) if (t is ImageTexture it && GodotObject.IsInstanceValid(it)) all.Add(it);
-        var cands = all.Where(t => t.HasMipmaps() && Math.Max(t.GetWidth(), t.GetHeight()) > _vramFloor).Select(t => (t, b: VramTexBytes(t))).OrderByDescending(x => x.b).ToList();
+        foreach (var t in _ferriteTextures.Values) if (t is ImageTexture it && GodotObject.IsInstanceValid(it)) all.Add(it);
+        long total = all.Sum(t => VramTexBytes(t)), small8 = VramLimit / 8;
+        // Direct3D 12 gives every texture whole 64 KB blocks: under 256 px there is next to nothing left to save
+        int floor = levels <= 1 && VramD3d12 ? Math.Max(_vramFloor, 256) : _vramFloor;
+        var cands = all.Where(t => Math.Max(t.GetWidth(), t.GetHeight()) > floor).Select(t => (t, b: VramTexBytes(t))).OrderByDescending(x => x.b).ToList();
         long saved = 0; int n = 0;
         var sw = System.Diagnostics.Stopwatch.StartNew();
         foreach (var (t, b) in cands)
         {
             if (saved >= need) break;
+            if (levels <= 1 && total - saved < small8) break;
             if (!GodotObject.IsInstanceValid(t)) continue;
             int lv = levels;
-            while (lv > 1 && Math.Max(t.GetWidth(), t.GetHeight()) >> (lv - 1) <= _vramFloor) lv--;
+            while (lv > 1 && Math.Max(t.GetWidth(), t.GetHeight()) >> (lv - 1) <= floor) lv--;
             var img = t.GetImage();
             var small = VramDropLevels(img, lv);
             if (small == null) continue;
@@ -473,6 +485,7 @@ public partial class Main
             saved += b - VramTexBytes(t); n++;
             if (sw.ElapsedMilliseconds > 8) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); sw.Restart(); }
         }
+        _vramTexSmall = total - saved < small8;
         return (n, saved);
     }
 

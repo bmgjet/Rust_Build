@@ -147,7 +147,7 @@ public partial class Main
                 if (m == null || m.GetSurfaceCount() == 0) return null;
                 var key = (m, new Vector3(Mathf.Snapped(abs.X, 0.01f), Mathf.Snapped(abs.Y, 0.01f), Mathf.Snapped(abs.Z, 0.01f)));
                 if (_psMeshShapes.TryGetValue(key, out var sh)) return sh;
-                var faces = m.GetFaces(); if (faces.Length == 0) return null;
+                var faces = MeshFacesOf(m); if (faces.Length == 0) return null;
                 for (int i = 0; i < faces.Length; i++) faces[i] *= key.Item2;
                 return _psMeshShapes[key] = new ConcavePolygonShape3D { Data = faces, BackfaceCollision = true };
             }

@@ -51,6 +51,7 @@ public partial class Main
     readonly Dictionary<ASMMat, ShaderMaterial> _nwBodyMats = new();   // prefab water bodies (lakes, oasis, bandit town …): per game material
     ShaderMaterial _nwBodyDefault;
     int _nwBodySeen = -1, _nwBodyFrame;
+    (Vector3, Vector3, int, ShaderMaterial, ShaderMaterial) _nwSunSig;
     bool _nwActive;
     static int _nwGridTris;
 
@@ -61,6 +62,7 @@ public partial class Main
         bool want = _gfx.NativeWater && have;
         if (_nwActive && (!want || _nwWaterOf != _waterNode || !GodotObject.IsInstanceValid(_nwGrid))) NwDeactivate();
         if (want && !_nwActive) NwActivate();
+        if (!_gfx.NativeWater && _nwGridMesh != null) NwRelease();
     }
 
     void NwActivate()
@@ -109,6 +111,14 @@ public partial class Main
         int bodies = NwSwapBodies(true);
         NativeWaterTick();
         GD.Print($"[nwater] on: game materials {_nwGame.Src} (ocean {(_nwGame.Ocean != null ? "yes" : "no")}, river {(_nwGame.River != null ? "yes" : "no")}, lake {(_nwGame.Lake != null ? "yes" : "no")}), grid {_nwGridTris:N0} tris, mask {_nwMask?.GetWidth() ?? 0}², rivers {rivers}, water bodies {bodies} ({sw.ElapsedMilliseconds} ms)");
+    }
+
+    // Switched off in Preferences: its grid, mask and game textures are let go (read again when it is switched on).
+    void NwRelease()
+    {
+        _nwOceanMat = _nwInlandMat = _nwRiverMat = _nwBodyDefault = null; _nwBodyMats.Clear();
+        _nwGridMesh = null; _nwMask = null; _nwGame = null; _nwSunSig = default;
+        _ = System.Threading.Tasks.Task.Run(() => { GC.Collect(); GC.WaitForPendingFinalizers(); });
     }
 
     void NwDeactivate()
@@ -219,6 +229,9 @@ public partial class Main
             var toSun = _sun.GlobalTransform.Basis.Z.Normalized();
             var c = _sun.LightColor * (_sun.Visible ? _sun.LightEnergy : 0f);
             var lc = new Vector3(c.R, c.G, c.B);
+            var sig = (toSun, lc, _nwBodyMats.Count, _nwOceanMat, _nwBodyDefault);   // written only when it changed, not every frame
+            if (sig.Equals(_nwSunSig)) return;
+            _nwSunSig = sig;
             foreach (var m in new[] { _nwOceanMat, _nwInlandMat, _nwRiverMat, _nwBodyDefault }.Concat(_nwBodyMats.Values))
             {
                 if (m == null) continue;

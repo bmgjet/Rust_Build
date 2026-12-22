@@ -10,6 +10,9 @@ The first open-source release.
 - <b>Starts on more PCs</b>: on Windows Rust Build now starts with Direct3D 12 instead of Vulkan. Some AMD Vulkan drivers crashed before the window was ready.
 - <b>Windows open in the right layout</b>: the Tattoo Editor, Skin Editor, Skin Creator, Bundle Explorer, Co-op and Brush windows no longer open with their contents squashed until you resize them.
 - <b>Quieter start</b>: the "Ferrite client loaded" message is gone.
+- <b>Less memory on a Ferrite client</b>: about 2 GB less after a large map has loaded. Unused models and textures are now unloaded, and the video memory limit in Preferences also applies to Ferrite textures.
+- <b>Native environment</b>: grass and plants reuse their memory while the camera moves, and switching native water or native environment off frees what they used.
+- <b>Play mode</b>: leaving play mode gives its collision memory back.
 
 The versions below were released before the source was published.
 

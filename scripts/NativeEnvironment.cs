@@ -27,6 +27,8 @@ namespace RustBuild;
 //  • Drawn as one MultiMesh per species per 24 m cell (LOD mesh by distance), cells within NeRadius of the camera,
 //    generated on worker threads. Materials: the game material through the prefab material rules, tinted with the
 //    cell's biome (the ground_plants atlases carry _TintBiome = grass). No shadows, not pickable.
+//  • The MultiMeshes are reused: a cell that leaves, or changes its LOD, hands its own back to a pool and the next cell
+//    fills them again. A moving camera used to create and free thousands of GPU buffers a second.
 public partial class Main
 {
     const float NeCell = 24f;
@@ -47,11 +49,12 @@ public partial class Main
     {
         public int Cx, Cz, Gen, Biome;
         public float[][] Inst;   // per placement: x, y, z, yaw, scale, rank (6 floats each)
+        public float Y0 = float.MaxValue, Y1 = float.MinValue;   // height range of the plants
     }
 
     sealed class NeCellNode
     {
-        public Node3D Node; public int Lod = -1, Gen = -1; public float K = -1f;
+        public List<NeBatch> Batches; public int Lod = -1, Gen = -1; public float K = -1f;
         public NeCellData Data; public bool Pending;
     }
 
@@ -94,7 +97,8 @@ public partial class Main
     void NeDeactivate()
     {
         _neActive = false;
-        NeClearNodes();
+        NeClearNodes(); NePoolClear();
+        _nePlaces = null; _neKey = null;   // the plants' models and textures can be unloaded
         if (GodotObject.IsInstanceValid(_neRoot)) _neRoot.QueueFree();
         _neRoot = null; _neDust = null;
         if (_env != null) _env.VolumetricFogEnabled = false;
@@ -102,9 +106,67 @@ public partial class Main
         GD.Print("[nenv] off");
     }
 
+    // ---- the pool ----
+    sealed class NeBatch { public MultiMeshInstance3D Node; public MultiMesh Mm; public ArrayMesh Mesh; public int Cap; }
+    // Instance counts the buffers come in. 1365 instances fill 64 KB, what Direct3D 12 takes for any smaller buffer too.
+    static readonly int[] NeCaps = { 64, 256, 1365, 2730, 5460, 10920, 21840 };
+    const int NeSpareMax = 600;
+    readonly Dictionary<(ArrayMesh, int), Stack<NeBatch>> _nePool = new();
+    readonly Dictionary<int, float[]> _neBuf = new();
+    int _neLive, _nePooled;
+
+    static int NeCapFor(int n) { foreach (int c in NeCaps) if (n <= c) return c; return n; }
+    bool NeUses(StandardMaterial3D m) => _neActive && _nePlaces != null && _nePlaces.Any(p => p.Mat == m);
+
+    NeBatch NeRent(ArrayMesh mesh, int n)
+    {
+        int cap = NeCapFor(n);
+        _neLive++;
+        if (_nePool.TryGetValue((mesh, cap), out var st) && st.Count > 0) { _nePooled--; return st.Pop(); }
+        var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh };
+        mm.InstanceCount = cap;
+        var mmi = new MultiMeshInstance3D
+        {
+            Multimesh = mm, Visible = false,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            GIMode = GeometryInstance3D.GIModeEnum.Disabled,
+        };
+        mmi.SetMeta(PickIgnoreMeta, true);
+        _neRoot.AddChild(mmi);
+        return new NeBatch { Node = mmi, Mm = mm, Mesh = mesh, Cap = cap };
+    }
+
+    static void NeFree(NeBatch b)
+    {
+        if (GodotObject.IsInstanceValid(b.Node)) { b.Node.Multimesh = null; b.Node.QueueFree(); }
+        b.Mm?.Dispose();   // its GPU buffer now, not at some later collection
+        b.Mm = null;
+    }
+
+    void NeReturn(NeCellNode cn)
+    {
+        if (cn.Batches == null) return;
+        foreach (var b in cn.Batches)
+        {
+            _neLive--;
+            if (!GodotObject.IsInstanceValid(b.Node)) { b.Mm?.Dispose(); continue; }
+            if (_nePooled >= NeSpareMax) { NeFree(b); continue; }
+            b.Node.Visible = false;
+            if (!_nePool.TryGetValue((b.Mesh, b.Cap), out var st)) _nePool[(b.Mesh, b.Cap)] = st = new Stack<NeBatch>();
+            st.Push(b); _nePooled++;
+        }
+        cn.Batches = null;
+    }
+
+    void NePoolClear()
+    {
+        foreach (var st in _nePool.Values) foreach (var b in st) NeFree(b);
+        _nePool.Clear(); _nePooled = 0; _neBuf.Clear();
+    }
+
     void NeClearNodes()
     {
-        foreach (var c in _neCells.Values) if (GodotObject.IsInstanceValid(c.Node)) c.Node.QueueFree();
+        foreach (var c in _neCells.Values) NeReturn(c);
         _neCells.Clear();   // grows still running come back stale (generation) and are dropped
     }
 
@@ -191,7 +253,7 @@ public partial class Main
         if (world == null || _terrH == null || _nePlaces == null) return;
         if (!GodotObject.IsInstanceValid(_neRoot) || !_neRoot.IsInsideTree() || _neRoot.GetParent() != world)
         {
-            _neCells.Clear();
+            NeClearNodes(); NePoolClear();
             _neRoot = new Node3D { Name = "NativeEnvironment" };
             _neRoot.SetMeta(PickIgnoreMeta, true);
             world.AddChild(_neRoot);
@@ -226,7 +288,7 @@ public partial class Main
             }
         foreach (var k in _neCells.Keys.Where(k => !want.Contains(k)).ToList())
         {
-            if (GodotObject.IsInstanceValid(_neCells[k].Node)) _neCells[k].Node.QueueFree();
+            NeReturn(_neCells[k]);
             _neCells.Remove(k);
         }
         while (_neDone.TryDequeue(out var cd))
@@ -250,7 +312,7 @@ public partial class Main
             int lod = d < 22f ? 0 : d < 50f ? 1 : 2;
             float kk = Mathf.Clamp(28f / Mathf.Max(d, 1f), 0.25f, 1f);
             kk = Mathf.Round(kk * 8f) / 8f;   // steps, so a moving camera does not rebuild every frame
-            if (cn.Node != null && cn.Lod == lod && cn.Gen == cn.Data.Gen && Mathf.IsEqualApprox(cn.K, kk)) continue;
+            if (cn.Batches != null && cn.Lod == lod && cn.Gen == cn.Data.Gen && Mathf.IsEqualApprox(cn.K, kk)) continue;
             NeBuildNode(cn, lod, kk);
             builds++;
         }
@@ -259,15 +321,17 @@ public partial class Main
     // ---------------------------------------------------------------- growing (worker thread)
     NeCellData NeGrow(int cx, int cz, int gen, float dens)
     {
-        var cd = new NeCellData { Cx = cx, Cz = cz, Gen = gen, Inst = new float[_nePlaces.Count][] };
+        var places = _nePlaces;   // switched off meanwhile: null
+        var cd = new NeCellData { Cx = cx, Cz = cz, Gen = gen, Inst = new float[places?.Count ?? 0][] };
+        if (places == null) return cd;
         try
         {
             float x0 = cx * NeCell, z0 = cz * NeCell, half = _heightSize * 0.5f;
             cd.Biome = BiomeAt(x0 + NeCell * 0.5f, z0 + NeCell * 0.5f);
             var buf = new List<float>(4096);
-            for (int pi = 0; pi < _nePlaces.Count; pi++)
+            for (int pi = 0; pi < places.Count; pi++)
             {
-                var p = _nePlaces[pi];
+                var p = places[pi];
                 float n = p.Density * NeCell * NeCell * dens;
                 if (n <= 0f) continue;
                 var rng = new Random(HashCode.Combine(cx, cz, pi, 7919));
@@ -295,6 +359,7 @@ public partial class Main
                     if (!p.Underwater && y < -0.3f) continue;   // land plants stay out of the sea
                     float k = Mathf.Clamp((fac - p.Cut) / Mathf.Max(1f - p.Cut, 0.05f), 0f, 1f);
                     float s = (1f + (r3 * 2f - 1f) * p.RScale) * Mathf.Lerp(1f, 0.55f + 0.45f * k, Mathf.Clamp(p.FScale, 0f, 1f));
+                    if (y < cd.Y0) cd.Y0 = y; if (y > cd.Y1) cd.Y1 = y;
                     buf.Add(x); buf.Add(y); buf.Add(z); buf.Add(yaw); buf.Add(s); buf.Add(p.DistDens > 0f ? rank : -1f);
                 }
                 if (buf.Count > 0) cd.Inst[pi] = buf.ToArray();
@@ -306,9 +371,10 @@ public partial class Main
 
     void NeBuildNode(NeCellNode cn, int lod, float kk)
     {
-        if (GodotObject.IsInstanceValid(cn.Node)) cn.Node.QueueFree();
+        NeReturn(cn);
         var cd = cn.Data;
-        var node = new Node3D { Name = $"Cell_{cd.Cx}_{cd.Cz}" };
+        cn.Batches = new List<NeBatch>();
+        var box = new Aabb(new Vector3(cd.Cx * NeCell, cd.Y0 - 3f, cd.Cz * NeCell), new Vector3(NeCell, Mathf.Max(cd.Y1 - cd.Y0, 0f) + 9f, NeCell)).Grow(3f);
         int keepBiome = _curBiome;
         _curBiome = cd.Biome;
         try
@@ -322,7 +388,9 @@ public partial class Main
                 for (int i = 0; i < a.Length; i += 6) if (a[i + 5] < 0f || a[i + 5] < kk) n++;
                 if (n == 0) continue;
                 float grow = p.DistDens > 0f && kk < 1f ? 1f + (1f / Mathf.Sqrt(kk) - 1f) * 0.5f * Mathf.Clamp(p.DistScale, 0f, 2f) : 1f;
-                var buf = new float[n * 12];
+                var bt = NeRent(p.Lod[lod], n);
+                cn.Batches.Add(bt);
+                if (!_neBuf.TryGetValue(bt.Cap, out var buf)) _neBuf[bt.Cap] = buf = new float[bt.Cap * 12];
                 int o = 0;
                 for (int i = 0; i < a.Length; i += 6)
                 {
@@ -333,23 +401,15 @@ public partial class Main
                     buf[o++] = 0f; buf[o++] = s; buf[o++] = 0f; buf[o++] = a[i + 1];
                     buf[o++] = -sn; buf[o++] = 0f; buf[o++] = c; buf[o++] = a[i + 2];
                 }
-                var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = p.Lod[lod] };
-                mm.InstanceCount = n;
-                mm.Buffer = buf;
-                var mmi = new MultiMeshInstance3D
-                {
-                    Name = p.Name, Multimesh = mm,
-                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                    GIMode = GeometryInstance3D.GIModeEnum.Disabled,
-                };
-                if (p.Mat != null) mmi.MaterialOverride = BiomeMaterial(p.Mat);
-                mmi.SetMeta(PickIgnoreMeta, true);
-                node.AddChild(mmi);
+                bt.Mm.CustomAabb = box;   // set first: Godot then skips measuring every instance
+                bt.Mm.Buffer = buf;       // what is past n is left over from another cell and not drawn
+                bt.Mm.VisibleInstanceCount = n;
+                bt.Node.MaterialOverride = p.Mat != null ? BiomeMaterial(p.Mat) : null;
+                bt.Node.Visible = true;
             }
         }
         finally { _curBiome = keepBiome; }
-        _neRoot.AddChild(node);
-        cn.Node = node; cn.Lod = lod; cn.K = kk; cn.Gen = cd.Gen;
+        cn.Lod = lod; cn.K = kk; cn.Gen = cd.Gen;
     }
 
     // ---------------------------------------------------------------- terrain sampling (thread-safe reads)

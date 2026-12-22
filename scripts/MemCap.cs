@@ -94,6 +94,7 @@ public partial class Main
                 if (rc.GetReferenceCount() > 1 || !_memLastUse.ContainsKey(rc)) _memLastUse[rc] = now;
             }
         }
+        Scan(_ferriteMeshes.Values); Scan(_ferriteTextures.Values);   // FerriteMem.cs
         Scan(meshCache.Values); Scan(matCache.Values); Scan(godotTexCache.Values); Scan(normalTexCache.Values); Scan(_skinnedCache.Values); Scan(_biomeMatCache.Values);
         if (_memLastUse.Count > 200000) _memLastUse.Clear();
     }
@@ -115,7 +116,7 @@ public partial class Main
             for (int round = 0; round < 6 && now > target; round++)
             {
                 MemScanUse();
-                int n2 = MemEvictUnused(all ? int.MaxValue : 0);
+                int n2 = MemEvictUnused(all ? int.MaxValue : 0) + FerriteFreeUnused();
                 if (n2 == 0) break;
                 done.Add($"{n2} unused models/materials/textures");
                 now = await MemCollect(false);
@@ -125,7 +126,7 @@ public partial class Main
             // 3. parsed bundle objects
             if (now > target)
             {
-                int n3 = 0;
+                int n3 = FShimEvict();   // FerriteMem.cs
                 foreach (var sf in bundles.Manager.assetsFileList)
                     n3 += sf.EvictObjects(o => o is AssetStudio.Mesh || o is AssetStudio.MonoBehaviour || o.GetType() == typeof(AssetStudio.Object));
                 _selRev.Clear(); _selRevN = -1;
@@ -137,7 +138,7 @@ public partial class Main
             if (!all) MemCapPassDone(before, now, cap);
             _memLast = $"{DateTime.Now:HH:mm} freed {freed:0.0} GB ({before / 1073741824.0:0.0} → {now / 1073741824.0:0.0} GB)";
             string msg = $"[memcap] {(all ? "manual" : $"over the {MemCapGb:0.#} GB cap")}: {string.Join(", ", done)}; {before / 1048576} → {now / 1048576} MB in {sw.ElapsedMilliseconds} ms";
-            GD.Print(msg);
+            GD.Print(msg + " | " + MemBreakdown());
             MemNotice(all ? $"Freed {Math.Max(0, freed):0.0} GB of cached data (now {now / 1073741824.0:0.0} GB)."
                           : $"RAM over the {MemCapGb:0.#} GB cap: unloaded cached data not on screen, {Math.Max(0, freed):0.0} GB freed (now {now / 1073741824.0:0.0} GB).");
             if (_memUsageLbl != null && GodotObject.IsInstanceValid(_memUsageLbl)) _memUsageLbl.Text = MemUsageText();

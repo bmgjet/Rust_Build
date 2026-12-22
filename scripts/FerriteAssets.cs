@@ -1398,6 +1398,7 @@ partial class Main
         if (guid.Equals(FerriteBuiltinExtra)) return BuiltinMeshById(fileId);   // BuiltinMeshes.cs
         string key = guid + ":" + fileId;
         if (_ferriteMeshes.TryGetValue(key, out var cached)) return cached;
+        if (FWeakTake<ArrayMesh>(_fWeakMesh, key) is { } alive) return _ferriteMeshes[key] = alive;   // FerriteMem.cs
         long t0 = System.Environment.TickCount64;
         var raw = GetFerriteMeshRaw(guid, fileId);
         var am = raw != null ? BuildFerriteArrayMesh(raw) : new ArrayMesh();
@@ -2158,6 +2159,7 @@ partial class Main
         if (usage == FTexNormal && !_gfx.NormalMaps) return null;   // GraphicsSettings.cs (GetNormalTexture parity)
         string key = guid.ToString() + (usage == FTexNormal ? "|n" : usage == FTexData ? "|d" : "");
         if (_ferriteTextures.TryGetValue(key, out var cached)) return cached;
+        if (FWeakTake<Godot.Texture2D>(_fWeakTex, key) is { } alive) return _ferriteTextures[key] = alive;   // FerriteMem.cs
         long t0 = System.Environment.TickCount64;
         // a decoded raw landed already: build the texture synchronously — no placeholder
         if (_ferriteTexRaw.TryRemove(key, out var raw))
@@ -2384,6 +2386,7 @@ partial class Main
                 try
                 {
                     var img = BuildFerriteImage(r.raw);
+                    if (img != null && _vramTexCap < 8192) img = VramFitImage(img, GfxMaxTex);   // FerriteTexPlan: the video memory limit
                     if (img != null) r.tex.SetImage(img);
                 }
                 catch (System.Exception ex) { GD.PrintErr($"[ferrite] texture swap failed: {ex.Message}"); }
@@ -2402,7 +2405,9 @@ partial class Main
     // on NZ5K); the swaps themselves are ~2 s, so they are finished here, before the map is handed over.
     void FerriteTexFinishLoad()
     {
+        if (FerriteReady) FerriteLoadSettled();   // FerriteMem.cs
         if (_ferriteTexDoneQ.IsEmpty) return;
+        FerriteTexPlan();
         var sw = System.Diagnostics.Stopwatch.StartNew();
         int before = _ferriteTexDoneQ.Count;
         while (!_ferriteTexDoneQ.IsEmpty && sw.ElapsedMilliseconds < 6000) DrainFerriteTexDecodes(100, 4096);

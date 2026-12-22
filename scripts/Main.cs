@@ -1720,7 +1720,7 @@ public partial class Main : Node3D
         LoadIOData(w);
         if (pump && !FerriteReady) LoadGoSoft();   // LoadAsync.cs: from here the camera flies over the map while prefabs stream in (ferrite builds synchronously)
 
-        if (FerriteReady) { FerriteResetTimers(); await FerriteWarmAsync(w, pump, f0, f1); }   // FerriteAssets.cs: warm blobs/walks/meshes/materials on worker threads
+        if (FerriteReady) { VramLoadBegin(); FerriteResetTimers(); await FerriteWarmAsync(w, pump, f0, f1); }   // FerriteAssets.cs: warm blobs/walks/meshes/materials on worker threads
         else await PerfWarmAsync(w, pump, f0, f1);   // LoadWarm.cs: parse + decode on worker threads (Unity bundles only)
         int total = w.prefabs.Count;
         int mapIndex = 0, pk = 0;

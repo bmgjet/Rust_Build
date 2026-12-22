@@ -44,13 +44,21 @@ public partial class Main
     // of them LOD levels). A surface of at most DeindexMax indices is uploaded with its vertices expanded per triangle
     // corner: its vertex and attribute buffers still fit in 64 KB each and the index buffer is gone.
     const int DeindexMax = 2730;   // 2730 corners × 24 B (largest attribute stride) ≤ 64 KB
+    const int DeindexMaxD3d = 5461;   // Direct3D 12: up to here when both streams of this surface still fit (12 B with 16-bit data)
     bool _deindexOff;
+    static readonly bool _deindexD3d = VramD3d12;
     int _deindexed;
 
     void MeshDeindex(ref Vector3[] v, ref Vector3[] n, ref float[] t, ref Vector2[] uv, ref Color[] col, ref Vector2[] uv2, ref int[] idx)
     {
-        if (_deindexOff || idx == null || idx.Length < 3 || idx.Length > DeindexMax || v == null) return;
+        if (_deindexOff || idx == null || idx.Length < 3 || idx.Length > DeindexMaxD3d || v == null) return;
         int k = idx.Length, mx = -1;
+        if (k > DeindexMax)
+        {
+            bool c = MeshCompressOn && t != null;
+            int vs = c ? 12 : t != null ? 20 : 16, at = (c ? 4 : 8) + (col != null ? 4 : 0) + (uv2 != null ? (c ? 4 : 8) : 0);
+            if (!_deindexD3d || VramAlign((long)k * vs) > VramAlign((long)v.Length * vs) || VramAlign((long)k * at) > VramAlign((long)v.Length * at)) return;
+        }
         foreach (int i in idx) { if (i < 0) return; if (i > mx) mx = i; }
         if (mx >= v.Length || (n != null && mx >= n.Length) || (uv != null && mx >= uv.Length) || (col != null && mx >= col.Length) || (uv2 != null && mx >= uv2.Length) || (t != null && mx * 4 + 3 >= t.Length)) return;
         static T[] X<T>(T[] a, int[] ix) { if (a == null) return null; var r = new T[ix.Length]; for (int i = 0; i < ix.Length; i++) r[i] = a[ix[i]]; return r; }

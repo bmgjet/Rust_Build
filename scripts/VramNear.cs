@@ -15,13 +15,14 @@ public partial class Main
 {
     const float VnRadius = 160f;
     readonly Dictionary<ImageTexture, (SerializedFile sf, long id)> _vnKey = new();
+    readonly Dictionary<ImageTexture, string> _vnFKey = new();
     int _vnKeyCount = -1;
     readonly Dictionary<ImageTexture, (int baseMax, double seen)> _vnUp = new();   // upgraded → size before, last time near
     readonly Dictionary<Inst, ImageTexture[]> _vnInstTex = new();
     double _vnNext;
     int _vnUpgrades, _vnDowngrades;
 
-    void VramNearReset() { _vnKey.Clear(); _vnKeyCount = -1; _vnUp.Clear(); _vnInstTex.Clear(); }
+    void VramNearReset() { _vnKey.Clear(); _vnFKey.Clear(); _vnKeyCount = -1; _vnUp.Clear(); _vnInstTex.Clear(); }
 
     // From VramTick (1 s) when idle and under the limit.
     void VramNearTick(long used, long limit)
@@ -32,11 +33,12 @@ public partial class Main
         int user = Math.Clamp(_gfx.MaxTex, 64, 8192);
         if (_vnUp.Count == 0 && _vramTexCap >= user && _vramFloor >= 128 && string.IsNullOrEmpty(_vramAct)) return;   // nothing was lowered
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        if (_vnKeyCount != godotTexCache.Count)
+        if (_vnKeyCount != godotTexCache.Count + _ferriteTextures.Count)
         {
-            _vnKey.Clear();
+            _vnKey.Clear(); _vnFKey.Clear();
+            foreach (var kv in _ferriteTextures) if (kv.Value is ImageTexture ft && GodotObject.IsInstanceValid(ft)) _vnFKey[ft] = kv.Key;   // FerriteMem.cs
             foreach (var kv in godotTexCache) if (kv.Value is ImageTexture it && GodotObject.IsInstanceValid(it)) _vnKey[it] = kv.Key;
-            _vnKeyCount = godotTexCache.Count;
+            _vnKeyCount = godotTexCache.Count + _ferriteTextures.Count;
         }
         var cp = _cam.GlobalPosition;
         // textures of the prefabs near the camera, nearest first
@@ -77,10 +79,15 @@ public partial class Main
         {
             if (room < (4L << 20) || sw.ElapsedMilliseconds > 14) break;
             int cur = Math.Max(t.GetWidth(), t.GetHeight());
-            if (cur >= user || _vnUp.ContainsKey(t) || !_vnKey.TryGetValue(t, out var key)) continue;
-            if (key.sf == null || bundles.Manager.LoadObjectByPathID(key.sf, key.id) is not ASM2D src) continue;
-            if (Math.Max(src.m_Width, src.m_Height) <= cur) continue;
-            var img = VnDecode(src, user);
+            if (cur >= user || _vnUp.ContainsKey(t)) continue;
+            Image img;
+            if (_vnFKey.TryGetValue(t, out var fkey)) img = FerriteTexAt(fkey, user, cur);
+            else
+            {
+                if (!_vnKey.TryGetValue(t, out var key) || key.sf == null || bundles.Manager.LoadObjectByPathID(key.sf, key.id) is not ASM2D src) continue;
+                if (Math.Max(src.m_Width, src.m_Height) <= cur) continue;
+                img = VnDecode(src, user);
+            }
             if (img == null || Math.Max(img.GetWidth(), img.GetHeight()) <= cur) continue;
             long cost = VramTexBytes(img.GetWidth(), img.GetHeight(), img.GetFormat(), img.HasMipmaps()) - VramTexBytes(t);
             if (cost > room) continue;

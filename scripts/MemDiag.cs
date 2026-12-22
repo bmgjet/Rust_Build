@@ -78,6 +78,7 @@ public partial class Main
         {
             meshCache.Clear(); matCache.Clear(); godotTexCache.Clear(); texColorSpace.Clear(); normalTexCache.Clear();
             _skinnedCache.Clear(); _biomeMatCache.Clear(); _matSrc.Clear(); _glowMats.Clear(); _terrainLayerMats.Clear();
+            _ferriteMeshes.Clear(); _ferriteTextures.Clear(); _ferriteMaterials.Clear(); _fWeakMesh.Clear(); _fWeakTex.Clear();   // FerriteMem.cs
             _terrainOverrideMats.Clear();   // TerrainOverride.cs
             ReuseForget();
         }
