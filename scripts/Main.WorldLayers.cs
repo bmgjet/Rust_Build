@@ -107,22 +107,61 @@ public partial class Main
     public bool CreateCustomTopo(string name)
     {
         name = name?.Trim();
-        if (string.IsNullOrEmpty(name)) { GD.Print("[custop] name required"); return false; }
-        if (_customTopo.Any(c => string.Equals(c.name, name, System.StringComparison.OrdinalIgnoreCase))) { GD.Print($"[custop] '{name}' already exists"); return false; }
+        if (string.IsNullOrEmpty(name)) { Notify("Type a name for the new custom topology layer.", LogNotice); return false; }
+        if (_customTopo.Any(c => string.Equals(c.name, name, System.StringComparison.OrdinalIgnoreCase))) { Notify($"There is already a custom topology layer '{name}'.", LogNotice); return false; }
         int res = _topoRes >= 2 ? _topoRes : 2048;
         _customTopo.Add(new CustomTopoLayer { name = name, layers = DefaultTopoLayerNames(), grid = new int[res * res], res = res });
         CustopApplyPrefNames(_customTopo[^1]);   // CustomTopoNames.cs: remembered bit names
+        var L = _customTopo[^1]; int at = _customTopo.Count - 1;
+        Push(new DelegateOp($"add custom topology '{name}'", () => CustopPut(L, at, false), () => CustopPut(L, at, true)));
         _activeCustomTopo = _customTopo.Count - 1; _customTopoDirty = true;
         GD.Print($"[custop] created '{name}' res={res}");
         RefreshCustomTopoPanel();
         return true;
     }
 
+    // undo / redo of adding and deleting a layer
+    void CustopPut(CustomTopoLayer L, int at, bool there)
+    {
+        _customTopo.RemoveAll(c => string.Equals(c.name, L.name, System.StringComparison.OrdinalIgnoreCase));
+        if (there) { at = System.Math.Min(at, _customTopo.Count); _customTopo.Insert(at, L); _activeCustomTopo = at; }
+        else _activeCustomTopo = System.Math.Min(_activeCustomTopo, _customTopo.Count - 1);
+        CustopChanged();
+    }
+    void CustopChanged()
+    {
+        _customTopoDirty = true; SyncTerrainPanels(); RefreshCustomTopoPanel(); MarkLayerOverlayDirty(); _ovCtSig = null;
+    }
+
+    // Undo step of naming a bit; typing on in the same name stays one step.
+    sealed class CustopNameOp : IUndoable
+    {
+        public Main M; public string Layer, Old, New; public int Bit;
+        public string Label => $"name custom topology bit {Bit}";
+        void Set(string n)
+        {
+            var l = M._customTopo.Find(c => c.name == Layer)?.layers;
+            if (l != null && Bit < l.Length) { l[Bit] = n; M.CustopChanged(); }
+        }
+        public void DoUndo() => Set(Old);
+        public void DoRedo() => Set(New);
+    }
+    void CustopRename(CustomTopoLayer L, int bit, string name)
+    {
+        string old = L.layers[bit];
+        if (old == name) return;
+        L.layers[bit] = name; _customTopoDirty = true;
+        if (_undoTop > 0 && _undoTop == _undoStack.Count && _undoStack[_undoTop - 1] is CustopNameOp op && op.Layer == L.name && op.Bit == bit && op != _unsavedMark) op.New = name;
+        else Push(new CustopNameOp { M = this, Layer = L.name, Bit = bit, Old = old, New = name });
+    }
+
     public bool DeleteCustomTopo(string name)
     {
         int ix = _customTopo.FindIndex(c => string.Equals(c.name, name, System.StringComparison.OrdinalIgnoreCase));
         if (ix < 0) return false;
+        var L = _customTopo[ix];
         _customTopo.RemoveAt(ix);
+        Push(new DelegateOp($"delete custom topology '{L.name}'", () => CustopPut(L, ix, true), () => CustopPut(L, ix, false)));
         if (_activeCustomTopo >= _customTopo.Count) _activeCustomTopo = _customTopo.Count - 1;
         _customTopoDirty = true;
         GD.Print($"[custop] deleted '{name}'");

@@ -154,7 +154,7 @@ public partial class Main
         }
         for (int b = 0; b < L.layers.Length; b++)
             if (b != bit && string.Equals(L.layers[b]?.Trim(), name, System.StringComparison.OrdinalIgnoreCase)) { if (_custopDlgInfo != null) _custopDlgInfo.Text = $"'{name}' already names bit {b}."; return "duplicate"; }
-        L.layers[bit] = name;
+        CustopRename(L, bit, name);
         _custopColors[name] = new Color(col.R, col.G, col.B, 1f);
         _custopPrefNames[bit] = name;
         _customTopoDirty = true;

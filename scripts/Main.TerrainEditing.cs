@@ -571,6 +571,8 @@ public partial class Main
 
     void DoMergeFromPanel()
     {
+        foreach (var e in new[] { _mgSrcX, _mgSrcZ, _mgDstX, _mgDstZ, _mgSizeX, _mgSizeZ })
+            if (float.IsNaN(ParseF(e, float.NaN))) { Notify($"Merge Map: \"{e.Text}\" is not a number.", LogError); return; }
         var st = new MergeSettings
         {
             sourcePath = string.IsNullOrEmpty(_mergeSource) ? MapFile : _mergeSource,

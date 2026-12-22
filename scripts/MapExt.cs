@@ -296,7 +296,7 @@ public partial class Main
     }
     bool ExtIsScaled(Inst ins)
     {
-        if (!InstAlive(ins)) return false;
+        if (!InstAlive(ins) || !ins.Node.IsInsideTree()) return false;
         var b = ins.Node.GlobalTransform.Basis;
         return Mathf.Abs(b.X.Length() - 1f) > 1e-3f || Mathf.Abs(b.Y.Length() - 1f) > 1e-3f || Mathf.Abs(b.Z.Length() - 1f) > 1e-3f;
     }

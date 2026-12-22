@@ -245,7 +245,7 @@ public partial class Main
                 {
                     if (_loadingCustomBits) return;
                     if (layer.layers == null || bitIx >= layer.layers.Length) return;
-                    layer.layers[bitIx] = t; _customTopoDirty = true;
+                    CustopRename(layer, bitIx, t);
                     if (_paintLayerType == 4 && _layerOpt != null)
                     {
                         int sel = _layerOpt.Selected; _layerOpt.Clear();
