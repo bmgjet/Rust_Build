@@ -8,7 +8,7 @@ using System.Text.Json;
 namespace RustBuild;
 
 // Help ▸ How To window (help45): search box (instant, typo-tolerant), the website's sections as a list, a reader with steps,
-// controls, tips, key badges, menu paths and pictures; links between topics, Back / Forward, "Open on the website" when online.
+// controls, tips, key badges, menu paths and pictures; links between topics, Back / Forward, "Open on GitHub" when online.
 public partial class Main
 {
     PanelContainer _helpWin; LineEdit _helpSearch; Tree _helpTree; ItemList _helpResults; RichTextLabel _helpText; Label _helpStatus;
@@ -59,8 +59,8 @@ public partial class Main
             else if (ev is InputEventKey k2 && k2.Pressed && k2.Keycode == Key.Escape && _helpSearch.Text.Length > 0) { _helpSearch.Text = ""; HelpOnSearch(""); _helpSearch.AcceptEvent(); }
         };
         row.AddChild(_helpSearch);
-        _helpWeb = Btn("Open on the website", "Open this page of the how-to in your browser");
-        _helpWeb.Pressed += () => OS.ShellOpen(_helpUrl + (string.IsNullOrEmpty(_helpCur) || _helpCur.StartsWith("group:") ? "" : "#" + _helpCur));
+        _helpWeb = Btn("Open on GitHub", "Open this page of the how-to in your browser");
+        _helpWeb.Pressed += () => OS.ShellOpen(HelpWebUrl(_helpCur));
         v.AddChild(row);
         var split = new HSplitContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(w, h) };
         var left = new VBoxContainer { CustomMinimumSize = new Vector2(250, 0) };
@@ -177,11 +177,18 @@ public partial class Main
         else for (int i = 0; i < _helpResults.ItemCount; i++) if (_helpResults.GetItemMetadata(i).AsString() == id) { _helpResults.Select(i); _helpResults.EnsureCurrentIsVisible(); break; }
     }
 
+    // The page of a topic on GitHub: docs/<section>.md#<topic> (tools/make_docs.py writes them); no topic = the contents page.
+    string HelpWebUrl(string id)
+    {
+        if (string.IsNullOrEmpty(id) || !_helpById.TryGetValue(id, out var t)) return _helpUrl + "README.md";
+        return _helpUrl + (t.IsSection ? t.Id : t.Sec.Id) + ".md" + (t.IsSection && t.Id == id ? "" : "#" + id);
+    }
+
     void HelpLink(string meta)
     {
         if (string.IsNullOrEmpty(meta)) return;
         if (meta.StartsWith("#")) { HelpGo(meta, true); return; }
-        if (meta.StartsWith("web:")) { OS.ShellOpen(_helpUrl + meta[4..]); return; }
+        if (meta.StartsWith("web:")) { OS.ShellOpen(HelpWebUrl(meta[4..].TrimStart('#'))); return; }
         if (meta.StartsWith("http://") || meta.StartsWith("https://") || meta.StartsWith("mailto:")) { OS.ShellOpen(meta); return; }
         OS.ShellOpen(_helpUrl + meta);
     }
@@ -341,7 +348,7 @@ public partial class Main
             HelpAppend("\n");
         }
         HelpAppend($"[font_size=13][i][color={HelpDim}]{HelpBB(m.Cap)}[/color][/i][/font_size]");
-        if (m.Anim) HelpAppend($"  [font_size=13][url=web:{(f != null ? "#" + f.Id : "")}]▶ Watch the animation on the website[/url][/font_size]");
+        if (m.Anim) HelpAppend($"  [font_size=13][url=web:{(f != null ? "#" + f.Id : "")}]▶ Watch the animation on GitHub[/url][/font_size]");
         HelpAppend("\n\n");
     }
 
@@ -369,7 +376,7 @@ public partial class Main
         _helpTree.Visible = false; _helpResults.Visible = false; _helpSearch.Editable = false;
         _helpText.Clear();
         HelpH1("How To");
-        HelpAppend("The built-in how-to is not included in this copy of Rust Build. Press [b]Open on the website[/b] to read it in your browser.\n");
+        HelpAppend("The built-in how-to is not included in this copy of Rust Build. Press [b]Open on GitHub[/b] to read it in your browser.\n");
         HelpUpdateStatus();
     }
 
@@ -379,7 +386,7 @@ public partial class Main
         return k == Key.None ? "" : OS.GetKeycodeString(k);
     }
 
-    // "Open on the website" is offered when the site can be reached (checked in the background when the window opens, at most once a minute).
+    // "Open on GitHub" is offered when the site can be reached (checked in the background when the window opens, at most once a minute).
     void HelpNetCheck()
     {
         if (_helpForceOffline) { _helpOnline = false; HelpNetApply(); return; }

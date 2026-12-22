@@ -15,23 +15,24 @@ namespace RustBuild;
 // Update checker: Help ▸ Check for Updates… and a background check after startup (Preferences ▸ General ▸ Updates:
 // "Check for updates on startup", default on, at most once per 24 h; never in test runs: RUSTBUILD_NO_UPDATE_CHECK=1,
 // RUSTBUILD_NO_TUNE=1 or a bridge port; a local address still works there for the verifier's mock).
-// Asks the RustBuildDownloads repository's update/<os>.json (raw.githubusercontent.com; the query carries the version and
+// Asks the Rust_Build repository's update/<os>.json (raw.githubusercontent.com; the query carries the version and
 // edition too, which the static file ignores), which answers JSON
 // {ok, latest, current, version, file, url, page, bytes, sha256, date, notes[]}; the editor compares `version` with
 // application/config/version itself (numeric parts: 0.10 > 0.9). Newer → notice + window (current vs latest, notes, size,
 // date; Download opens the GitHub downloads page, Skip this version, Remind me later). Nothing is downloaded or replaced.
 public partial class Main
 {
-    const string UpdDefaultBase = "https://raw.githubusercontent.com/bmgjet/RustBuildDownloads/main/update/";
+    const string UpdDefaultBase = "https://raw.githubusercontent.com/bmgjet/Rust_Build/main/update/";
     const string UpdLegacyUrl = "https://bmgjet.com/rustbuild/index.php?update=1";
-    const string UpdReleasesUrl = "https://github.com/bmgjet/RustBuildDownloads/releases/latest";
+    const string UpdReleasesUrl = "https://github.com/bmgjet/Rust_Build/releases";
     static string UpdDefaultUrl => UpdDefaultBase + UpdOsKey + ".json";
     const long UpdIntervalS = 24 * 3600;
-    static readonly Regex UpdVersionRx = new(@"^\s*v?(\d{1,9}(?:\.\d{1,9}){0,5})", RegexOptions.CultureInvariant);
+    static readonly Regex UpdVersionRx = new(@"^\s*v?(\d{1,9}(?:\.\d{1,9}){0,5})(-[0-9A-Za-z.]{1,20})?", RegexOptions.CultureInvariant);
 
     bool _updOnStart = true;
     string _updUrl = UpdDefaultUrl, _updSkip = "";
-    static bool UpdLegacy(string u) => u != null && string.Equals(u.Trim().TrimEnd('/'), UpdLegacyUrl, StringComparison.OrdinalIgnoreCase);
+    static bool UpdLegacy(string u) => u != null && (string.Equals(u.Trim().TrimEnd('/'), UpdLegacyUrl, StringComparison.OrdinalIgnoreCase)
+        || u.Trim().StartsWith("https://raw.githubusercontent.com/bmgjet/RustBuildDownloads/", StringComparison.OrdinalIgnoreCase));   // defaults of 0.x versions
     long _updLastCheck;
     bool _updBusy, _updNoShell;
     string _updLast = "", _updOpened = "";
@@ -188,7 +189,7 @@ public partial class Main
                 return (null, "the downloads page says: " + (S("error") is { Length: > 0 } er ? er : "no update information"));
             var vm = UpdVersionRx.Match(S("version", 40));
             if (!vm.Success) return (null, bad + " (no version number)");
-            var i = new UpdInfo { Version = vm.Groups[1].Value, File = S("file"), Url = S("url", 1000), Page = S("page", 1000), Sha = S("sha256", 80), Date = S("date", 40) };
+            var i = new UpdInfo { Version = vm.Groups[1].Value + vm.Groups[2].Value, File = S("file"), Url = S("url", 1000), Page = S("page", 1000), Sha = S("sha256", 80), Date = S("date", 40) };
             if (r.TryGetProperty("bytes", out var b) && b.ValueKind == JsonValueKind.Number && b.TryGetInt64(out long n) && n > 0) i.Bytes = n;
             if (r.TryGetProperty("notes", out var nt))
             {

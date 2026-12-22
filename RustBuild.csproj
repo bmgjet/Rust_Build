@@ -16,12 +16,12 @@
     <TieredPGO>true</TieredPGO>
     <!-- libs\ holds separate projects, build\ the finished programs, .tools\ the downloaded build tools: none of them are
          part of this project (Godot skips them through .gdignore) -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);libs/**;help/**;build/**;plugins/**;.tools/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);libs/**;help/**;build/**;plugins/**;docs/**;.tools/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="libs/**;help/**;build/**;plugins/**;.tools/**" />
-    <None Remove="libs/**;help/**;build/**;plugins/**;.tools/**" />
-    <EmbeddedResource Remove="libs/**;help/**;build/**;plugins/**;.tools/**" />
+    <Compile Remove="libs/**;help/**;build/**;plugins/**;docs/**;.tools/**" />
+    <None Remove="libs/**;help/**;build/**;plugins/**;docs/**;.tools/**" />
+    <EmbeddedResource Remove="libs/**;help/**;build/**;plugins/**;docs/**;.tools/**" />
   </ItemGroup>
   <ItemGroup>
     <!-- Help > About > Third-party notices: carried inside the exe -->

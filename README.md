@@ -13,7 +13,9 @@ and prefabs straight from your own Rust client and opens, edits and saves `.map`
 - Walk around your map in play mode, or edit it with others in co-op
 - Works with the Unity client and, as a prototype, the new Ferrite client
 
-Website and how-tos: <https://bmgjet.com/rustbuild/>. The same how-tos are built into the editor (press F1).
+**[Download](https://github.com/bmgjet/Rust_Build/releases)** · **[How-to](docs/README.md)** · **[Feature list](docs/features.md)** · **[Change log](CHANGELOG.md)** · [Online custom prefabs](https://bmgjet.com/rustbuild/prefabs.php) · [Discord](https://discord.gg/ucs5r5mGhd)
+
+The how-to is also built into the editor (press Shift+F1).
 
 ## Build it
 

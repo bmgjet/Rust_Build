@@ -1,5 +1,5 @@
 {
- "url": "https://bmgjet.com/rustbuild/",
+ "url": "https://github.com/bmgjet/Rust_Build/blob/main/docs/",
  "groups": [
   {
    "g": "Overview",
@@ -900,16 +900,16 @@
        "id": "download",
        "t": "Download and install",
        "short": "Download",
-       "what": "One zip with one exe. No installer, nothing written outside the folder you put it in. It is the whole editor: every tool and window on this page.",
-       "body": "[b][font_size=15]Windows 64-bit[/font_size][/b]\n\n[b][font_size=15]Windows on ARM (64-bit)[/font_size][/b]\n\nFor Windows laptops with an ARM processor (Snapdragon X and similar). Runs natively, so it is faster than the 64-bit version under emulation. Procedural generation needs a 64-bit Intel/AMD PC.\n\n[b][font_size=15]Linux x86_64[/font_size][/b]\n\n[b][font_size=15]Linux ARM64[/font_size][/b]\n\nFor 64-bit ARM Linux: Raspberry Pi 5-class boards (8 GB RAM recommended), ARM laptops and ARM servers/desktops with a Vulkan or OpenGL driver. Procedural generation needs a 64-bit Intel/AMD PC.\n\n[b][font_size=15]Android arm64[/font_size][/b]",
+       "what": "One zip with one exe. No installer, nothing written outside the folder you put it in. It is the whole editor: every tool and window in this how-to.",
+       "body": "[b][font_size=15]Windows 64-bit[/font_size][/b]\n\nFile: [code]RustBuildEditor-1.0.0-beta-win64.zip[/code]\n\n[b][font_size=15]Windows on ARM (64-bit)[/font_size][/b]\n\nFile: [code]RustBuildEditor-1.0.0-beta-winarm64.zip[/code]\n\nFor Windows laptops with an ARM processor (Snapdragon X and similar). Runs natively, so it is faster than the 64-bit version under emulation. Procedural generation needs a 64-bit Intel/AMD PC.\n\n[b][font_size=15]Linux x86_64[/font_size][/b]\n\nFile: [code]RustBuild-linux-x86_64.tar.gz[/code]\n\n[b][font_size=15]Linux ARM64[/font_size][/b]\n\nFile: [code]RustBuild-linux-arm64.tar.gz[/code]\n\nFor 64-bit ARM Linux: Raspberry Pi 5-class boards (8 GB RAM recommended), ARM laptops and ARM servers/desktops with a Vulkan or OpenGL driver. Procedural generation needs a 64-bit Intel/AMD PC.\n\n[b][font_size=15]Android arm64[/font_size][/b]\n\nFile: [code]RustBuild-arm64.apk[/code]",
        "steps": [
-        "Click [b]Download for Windows[/b] at the top of this page (file [code]RustBuildEditor-1.0.0-beta-win64.zip[/code]).",
+        "Open the [url=https://github.com/bmgjet/Rust_Build/releases]releases page[/url] and download [code]RustBuildEditor-1.0.0-beta-win64.zip[/code] (under [b]Assets[/b]).",
         "Make a folder you can write to, for example [code]Documents\\RustBuild[/code], and extract the zip there. [b]Avoid Program Files[/b]: the editor keeps its settings next to the exe.",
         "Make sure Rust is installed through Steam (the client is enough; no server needed). A Ferrite client (Rust's new engine, with [code]data\\content\\[/code] instead of [code]Bundles\\[/code]) works too, as a prototype.",
         "Double-click [code]RustBuildEditor.exe[/code]."
        ],
        "tips": [
-        "The SHA-256 under the button lets you check the download: [code]certutil -hashfile RustBuildEditor-1.0.0-beta-win64.zip SHA256[/code] in a command prompt."
+        "The release notes list the SHA-256 of every file, so you can check the download: [code]certutil -hashfile RustBuildEditor-1.0.0-beta-win64.zip SHA256[/code] in a command prompt."
        ],
        "warn": [
         "Windows SmartScreen may warn about an unknown publisher the first time (the exe is not code-signed). Click [i]More info[/i] then [i]Run anyway[/i]."
@@ -1021,7 +1021,7 @@
         },
         {
          "p": "img/start_screen.webp",
-         "cap": "The start screen of 0.15: every way to start plus Settings and Upload Map, a new empty map and the recent maps"
+         "cap": "The start screen: every way to start plus Settings and Upload Map, a new empty map and the recent maps"
         },
         {
          "p": "anim/start_procedural.webp",
@@ -1339,7 +1339,7 @@
       {
        "id": "new-latest",
        "t": "New in version 1.0.0 beta",
-       "body": "[indent]• [b]Open source[/b]: Rust Build can now be built from source by anyone. [code]build.bat[/code] downloads everything it needs.[/indent]",
+       "body": "[indent]• [b]Open source[/b]: Rust Build can now be built from source by anyone. [code]build.bat[/code] downloads everything it needs.[/indent]\n[indent]• [b]Help on GitHub[/b]: the how-to, the change log and the downloads are now on GitHub. This how-to still works offline.[/indent]\n\nAll versions: [url=https://github.com/bmgjet/Rust_Build/blob/main/CHANGELOG.md]change log[/url].",
        "nav": 0
       }
      ]
@@ -4469,7 +4469,7 @@
        "id": "tp-online",
        "t": "Online Custom Prefabs (share and download)",
        "short": "Online Custom Prefabs",
-       "what": "Download custom prefabs other Rust Build users have shared, and publish your own on the Rust Build website. Also [b]Online Prefabs…[/b] at the bottom of the Prefab Library, and the [url=prefabs.php]custom prefabs page[/url] on this website.",
+       "what": "Download custom prefabs other Rust Build users have shared, and publish your own on the Rust Build website. Also [b]Online Prefabs…[/b] at the bottom of the Prefab Library, and the [url=https://bmgjet.com/rustbuild/prefabs.php]custom prefabs page[/url] of the Rust Build website.",
        "path": [
         "Tools",
         "Prefabs",
@@ -4496,7 +4496,7 @@
         ],
         [
          "Open on the website",
-         "the custom prefab's page on this website"
+         "the custom prefab's page on the Rust Build website"
         ]
        ],
        "media": [
@@ -8159,7 +8159,7 @@
         "Open [b]Help ▸ About RustBuild[/b].",
         "[b]Report a bug[/b] shows the path of [code]rustbuild.log[/code]; [b]Open the log folder[/b] (or the [b]Open log folder[/b] button) opens it. The Discord link below it opens the [url=https://discord.gg/ucs5r5mGhd]Rust Build Discord[/url] in your browser, where bugs are reported. See [url=#report-bug]Report a bug[/url].",
         "The credits end with the line [i]Reference material is also taken from bmgjet's GitHub[/i] and a link to it.",
-        "[b]Third-party notices…[/b] lists the licences of the software Rust Build is built with ([b]Copy all[/b] copies the text). The same file is in the download zip and [url=THIRD_PARTY_NOTICES.txt]on this site[/url]."
+        "[b]Third-party notices…[/b] lists the licences of the software Rust Build is built with ([b]Copy all[/b] copies the text). The same file is in the download zip and [url=https://github.com/bmgjet/Rust_Build/blob/main/THIRD_PARTY_NOTICES.txt]on GitHub[/url]."
        ],
        "media": [
         {
@@ -8171,14 +8171,14 @@
       {
        "id": "help-howto",
        "t": "How To",
-       "what": "Every how-to on this website, built into the editor: it works with no internet connection, with the same steps, tips, keys and pictures.",
+       "what": "Every how-to on the GitHub page, built into the editor: it works with no internet connection, with the same steps, tips, keys and pictures.",
        "path": [
         "Help",
         "How To…"
        ],
        "keys": "Shift+F1",
        "steps": [
-        "Open [b]Help ▸ How To…[/b] (or press {{k:Shift+F1}}). The list on the left has the same groups and topics as this website.",
+        "Open [b]Help ▸ How To…[/b] (or press {{k:Shift+F1}}). The list on the left has the same groups and topics as the GitHub page.",
         "Type in the search box: results appear as you type, ranked by title, menu path, keys and text. Small typos are fine ([i]terain paintr[/i] finds the Terrain Painter). {{k:Enter}} opens the first result, {{k:↓}} moves into the list.",
         "Click a topic to read it. Links between topics work offline; [b]◀[/b] / [b]▶[/b] go back and forward, [b]⌂[/b] shows all topics.",
         "[b]Open on the website[/b] opens the same topic in your browser (when you are online), for example to watch its animation."
@@ -8586,7 +8586,7 @@
         "When an OBJ's material file or textures are missing, the import window says so and [b]Fix in OBJ Editor…[/b] opens it in the [url=#tu-objedit]OBJ Editor[/url].",
         "Every model is stored as glTF binary (meshes, materials and textures in one file) and the entry is a ZIP compressed with Deflate, on top of the map file's own LZ4 compression.",
         "Keep models light (a few thousand triangles, 1024–2048 px textures): players download the whole map file from the server.",
-        "The format for your own game or tools: [url=docs/RustBuild_3D_Models_Format.md]RustBuild_3D_Models_Format.md[/url] (how to read the map file and the entry, the coordinate spaces, Unity / Godot / three.js placement) and the reader [url=docs/RustBuildModels.cs]RustBuildModels.cs[/url] (C#, no protobuf library)."
+        "The format for your own game or tools: [url=https://github.com/bmgjet/Rust_Build/blob/main/docs/RustBuild_3D_Models_Format.md]RustBuild_3D_Models_Format.md[/url] (how to read the map file and the entry, the coordinate spaces, Unity / Godot / three.js placement) and the reader [url=https://github.com/bmgjet/Rust_Build/blob/main/docs/RustBuildModels.cs]RustBuildModels.cs[/url] (C#, no protobuf library)."
        ],
        "warn": [
         "Rust servers and players do not see imported models: they are for other programs that read the map. The map still loads in Rust as usual."
@@ -9915,7 +9915,7 @@
        "t": "Linux",
        "what": "One self-contained binary (the .NET runtime is built in).",
        "steps": [
-        "Download [code]RustBuild-linux-x86_64.tar.gz[/code] (button in [url=#download]Download[/url]).",
+        "Download [code]RustBuild-linux-x86_64.tar.gz[/code] from the [url=https://github.com/bmgjet/Rust_Build/releases]releases page[/url].",
         "[code]tar xzf RustBuild-linux-x86_64.tar.gz && ./RustBuild.x86_64[/code]",
         "The Steam (Proton) Rust install is found automatically; otherwise pick the folder with [code]Bundles/[/code].",
         "Procedural generation needs [code]libRustNative.so[/code] from a Linux Rust dedicated server (SteamCMD app 258550): set that folder in Preferences ▸ Folders, or copy the file next to the binary."
@@ -9933,7 +9933,7 @@
        "t": "Windows on ARM (64-bit)",
        "what": "A native build for Windows laptops and PCs with an ARM processor (Snapdragon X and similar). The normal 64-bit version also runs on them under emulation, but this one is faster.",
        "steps": [
-        "Download [code]RustBuildEditor-1.0.0-beta-winarm64.zip[/code] (button in [url=#download]Download[/url]).",
+        "Download [code]RustBuildEditor-1.0.0-beta-winarm64.zip[/code] from the [url=https://github.com/bmgjet/Rust_Build/releases]releases page[/url].",
         "Extract it to a folder you can write to and double-click [code]RustBuildEditor.exe[/code], the same as the 64-bit version.",
         "Point it at the Rust client folder (the one with [code]Bundles\\[/code]) on first run."
        ],
@@ -9949,7 +9949,7 @@
        "t": "Linux ARM64",
        "what": "One self-contained binary for 64-bit ARM Linux: Raspberry Pi 5-class boards, ARM laptops and ARM servers or desktops.",
        "steps": [
-        "Download [code]RustBuild-linux-arm64.tar.gz[/code] (button in [url=#download]Download[/url]).",
+        "Download [code]RustBuild-linux-arm64.tar.gz[/code] from the [url=https://github.com/bmgjet/Rust_Build/releases]releases page[/url].",
         "[code]tar xzf RustBuild-linux-arm64.tar.gz && ./RustBuild.arm64[/code]",
         "Copy your Rust client folder to the machine (Rust itself does not run on ARM) and pick the folder with [code]Bundles/[/code] on first run."
        ],
@@ -10112,7 +10112,7 @@
         ],
         [
          "Third-party software",
-         "Godot, .NET, AssetStudio, protobuf-net, K4os LZ4 and python-fsb5 data: see the [url=THIRD_PARTY_NOTICES.txt]third-party notices[/url] (also in the download zip and in [b]Help ▸ About RustBuild ▸ Third-party notices…[/b])"
+         "Godot, .NET, AssetStudio, protobuf-net, K4os LZ4 and python-fsb5 data: see the [url=https://github.com/bmgjet/Rust_Build/blob/main/THIRD_PARTY_NOTICES.txt]third-party notices[/url] (also in the download zip and in [b]Help ▸ About RustBuild ▸ Third-party notices…[/b])"
         ]
        ]
       }

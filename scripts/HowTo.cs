@@ -35,7 +35,7 @@ public partial class Main
     readonly List<HelpTopic> _helpTopics = new();
     readonly Dictionary<string, HelpTopic> _helpById = new(StringComparer.OrdinalIgnoreCase);
     readonly List<(string group, List<HelpTopic> secs)> _helpGroups = new();
-    string _helpVersion = "", _helpUrl = "https://bmgjet.com/rustbuild/";
+    string _helpVersion = "", _helpUrl = "https://github.com/bmgjet/Rust_Build/blob/main/docs/";
     bool _helpLoaded, _helpMissing;
 
     bool HelpEnsure()

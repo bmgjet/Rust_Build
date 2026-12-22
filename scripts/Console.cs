@@ -244,7 +244,6 @@ public partial class Main
     }
 
     // ---------------------------------------------------------------- Help ▸ How To
-    const string HowToUrl = "https://bmgjet.com/rustbuild/";
     void OpenHowTo() => HowToOpen(null);   // HowToUi.cs: built-in, works offline
 
 
