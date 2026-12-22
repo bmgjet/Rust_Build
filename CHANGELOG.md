@@ -8,6 +8,7 @@ The first open-source release.
 - <b>Help on GitHub</b>: the how-to, this change log and the downloads are now in the [GitHub repository](README.md). The how-to in the editor still works offline.
 - <b>Updates from GitHub</b>: Help ▸ Check for Updates… asks this repository.
 - <b>Starts on more PCs</b>: on Windows Rust Build now starts with Direct3D 12 instead of Vulkan. Some AMD Vulkan drivers crashed before the window was ready.
+- <b>Very large maps with Direct3D 12</b>: models no longer lose their materials when a map uses thousands of different ones (Windows).
 - <b>Windows open in the right layout</b>: the Tattoo Editor, Skin Editor, Skin Creator, Bundle Explorer, Co-op and Brush windows no longer open with their contents squashed until you resize them.
 - <b>Quieter start</b>: the "Ferrite client loaded" message is gone.
 - <b>Less memory on a Ferrite client</b>: about 2 GB less after a large map has loaded. Unused models and textures are now unloaded, and the video memory limit in Preferences also applies to Ferrite textures.
