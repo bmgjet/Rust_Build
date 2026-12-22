@@ -244,7 +244,7 @@ public partial class Main
         RtlPrepObstacles();
         var b = BusyBegin("Road tunnels: searching", true);
         List<RtlPlan> plans;
-        try { plans = await Task.Run(() => RtlAutoPlans(s, () => b.Cancelled, (f, t) => BusyReport(b, f, t))); if (b.Cancelled) _pmStop = "cancelled"; }
+        try { plans = await Task.Run(() => RtlAutoPlans(s, () => b.Cancelled, (f, t) => BusyReport(b, f, t))); if (b.Cancelled) { _pmStop = "cancelled"; return "road tunnels: cancelled"; } }
         finally { BusyEnd(b); }
         if (plans.Count == 0) { GD.Print("[gensteps] road tunnels: none — " + _rtlAutoLog); return "road tunnels: none found (" + _rtlAutoLog + ")"; }
         _generatorStepsTunnelRoads = s.Roads; s.Roads = false;   // roads to the nearest road once the roads exist (GeneratorStepsTunnelRoadsAsync)

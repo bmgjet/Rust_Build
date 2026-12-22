@@ -174,6 +174,7 @@ public partial class Main
         if (_genValues.Count == 0) LoadGenSettings();
         uint size = uint.TryParse(_genValues["map.size"], out var sz) ? System.Math.Clamp(sz, 1000u, 6000u) : 3000u;
         uint seed = uint.TryParse(_genValues["map.seed"], out var sd) && sd != 0 ? sd : (uint)System.Random.Shared.Next(1, int.MaxValue);
+        _generatorStepsKeepOuts = null;   // an earlier run's tunnels
         var cfg = BuildGenConfig(size, seed);
         var generatorStepsRest = GeneratorStepsSplitForTunnels(cfg);   // GeneratorSteps.cs: early road tunnels split the run
         _genRunning = true; _genProgressOn = true; RefreshGenPanel();

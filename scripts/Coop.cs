@@ -208,7 +208,7 @@ public partial class Main
         var err = _coopServer.Listen((ushort)port, "*");
         if (err != Error.Ok) { _coopServer = null; CoopStatus($"Could not listen on port {port} ({err}). Pick another port."); return false; }
         _coopHost = true; _coopPort = port; _coopPassword = password; _coopName = string.IsNullOrWhiteSpace(name) ? "Host" : name.Trim();
-        _coopPeerId = 0; _coopNextPeer = 0; _coopNetCounter = 0;
+        _coopPeerId = 0; CoopNetIdsAbove();
         _coopReady = true;
         _coopNames.Clear(); _coopNames[0] = _coopName;
         CoopItemsReset();
@@ -523,7 +523,6 @@ public partial class Main
             {
                 using var r = new BinaryReader(new MemoryStream(pl));
                 _coopPeerId = r.ReadInt32(); string hostName = r.ReadString();
-                _coopNetCounter = 0;
                 CoopSendSysInfo();   // CoopJoinMemory.cs: this PC's memory / graphics engine for the host's log
                 if (CoopResumeWelcome(r, hostName)) return;   // CoopLinkRobustness.cs: reconnected onto the same map, no download
                 CoopStatus($"Joined {hostName}'s session. Downloading the map…");
@@ -604,6 +603,19 @@ public partial class Main
     }
 
     // ---------------------------------------------------------------- ids + shadows
+    // Objects keep their ids between sessions (also removed ones that redo can bring back): the numbers never start over,
+    // and go on above any id an earlier host handed out.
+    void CoopNetIdsAbove()
+    {
+        foreach (var i in instances)
+        {
+            if (i.NetId is not { } id) continue;
+            int c = id.IndexOf(':');
+            if (c <= 0 || !int.TryParse(id.AsSpan(0, c), out int peer)) continue;
+            _coopNextPeer = System.Math.Max(_coopNextPeer, peer);
+            if (int.TryParse(id.AsSpan(c + 1).TrimStart('u'), out int n)) _coopNetCounter = System.Math.Max(_coopNetCounter, n);
+        }
+    }
     string NetIdOf(Inst ins) => ins.NetId ??= ins.MapIndex >= 0 ? "m" + ins.MapIndex : $"{_coopPeerId}:{++_coopNetCounter}";
     static bool CoopLive(Inst ins) => InstAlive(ins) && ins.Node.IsInsideTree() && !EntProxySet.Contains(ins);   // entity proxies travel as entity items
     bool CoopMapLoading => MapLoading;   // mid-reload: instances are torn down, never diff

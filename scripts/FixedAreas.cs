@@ -119,7 +119,7 @@ public partial class Main
         if (rep?.KeepOut == null || rep.KeepOut.Count == 0) return;
         _koLast = string.Join("\n", rep.KeepOut);
         foreach (var l in rep.KeepOut) GD.Print("[keepout] " + l);
-        if (status) GenStatus(_genLastStatus + $" {rep.KeepOut.Count} fixed custom prefab area(s) kept clear (Fixed Areas tab).");
+        if (status) GenStatus(_genLastStatus + $" {rep.KeepOut.Count} area(s) kept clear (fixed areas, road tunnels).");
         if (_koTabInfo != null && IsInstanceValid(_koTabInfo)) _koTabInfo.Text = KoInfoText();
     }
 
