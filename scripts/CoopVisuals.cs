@@ -208,8 +208,9 @@ public partial class Main
             v.Name.Visible = v.LodName;
             if (v.LodName) { var mc = v.Name.Modulate; if (Mathf.Abs(mc.A - v.NameAlpha) > 0.02f) v.Name.Modulate = new Color(mc, v.NameAlpha); }
             bool body = v.LodBody;
+            bool inHead = !_playMode && _cam.GlobalPosition.DistanceSquaredTo(v.Pos) < 4f;   // both cameras at one place: not looking out of the other one's head
             if (body && v.Built != v.Avatar && builds++ == 0) CoopBuildBody(id, v);   // at most one suit build per frame (each hitches)
-            if (v.Body != null && GodotObject.IsInstanceValid(v.Body) && v.Body.Visible != body) v.Body.Visible = body;
+            if (v.Body != null && GodotObject.IsInstanceValid(v.Body) && v.Body.Visible != (body && !inHead)) v.Body.Visible = body && !inHead;
             if (body)
             {
                 v.AnimAcc += dt;   // far bodies animate at a lower rate
