@@ -9756,7 +9756,7 @@
        "what": "Start the program with [code]--[/code] followed by the job options. Everything before [code]--[/code] is for the engine (for example [code]--headless[/code], no window); everything after it is for Rust Build.",
        "tips": [
         "Give full paths on the command line: relative ones count from the program's folder. Paths inside a job file count from the job file's folder.",
-        "Jobs that only generate a map run without loading the editor and are the quickest. Jobs that open maps load the editor in the background (still without a window with [code]--headless[/code]).",
+        "Generating a map with [code]\"finish\": false[/code] runs without loading the editor and is the quickest, but skips the last steps (bridges, road ends, floating rocks, final check). Other jobs load the editor in the background (still without a window with [code]--headless[/code]).",
         "[b]demo-mp4[/b] records video and needs a window: started with [code]--headless[/code] it opens a small window by itself. On a Linux server without a screen run it under a virtual display: [code]xvfb-run -a ./RustBuild.x86_64 -- --job demo.json[/code].",
         "When you try it by hand in a Windows Command Prompt, use [code]start /wait RustBuildEditor.exe --headless -- --job job.json[/code] so the prompt waits for the job to finish."
        ],
@@ -9802,7 +9802,7 @@
        "ctl": [
         [
          "procgen",
-         "a procedural map (.map) with every setting of [b]New Procedural Map[/b]: size, seed, [i]find a seed with land[/i], a saved preset, all generator tabs (biomes, monuments, roads, rails, rivers, Multi Island, edge fade …), step parameters and skipped steps, custom prefabs to place, a heightmap picture, cargo path, advert text and Double Check"
+         "a procedural map (.map) with every setting of [b]New Procedural Map[/b]: size, seed, [i]find a seed with land[/i], a saved preset, all generator tabs (biomes, monuments, roads, rails, rivers, Multi Island, edge fade …), step parameters and skipped steps, custom prefabs to place, a heightmap picture, cargo path, advert text and Double Check. The map gets the same last steps as in the window (bridges, road ends, floating rocks, final check); [code]\"finish\": false[/code] leaves them out: quicker, and no editor needed"
         ],
         [
          "map-render",

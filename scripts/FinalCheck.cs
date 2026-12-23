@@ -33,7 +33,9 @@ public partial class Main
     void FinalCheckMenu()
     {
         if (_world == null) return;
+        int mark = _undoTop;
         string r = RunFinalCheck("menu");
+        UndoFold(mark, "final check");
         Notify(r.Length > 0 ? r : "final check: nothing to fix");
     }
 

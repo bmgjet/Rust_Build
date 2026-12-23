@@ -31,7 +31,7 @@ Start the program with <code>--</code> followed by the job options. Everything b
 
 > **Tip:** Give full paths on the command line: relative ones count from the program's folder. Paths inside a job file count from the job file's folder.
 
-> **Tip:** Jobs that only generate a map run without loading the editor and are the quickest. Jobs that open maps load the editor in the background (still without a window with <code>--headless</code>).
+> **Tip:** Generating a map with <code>"finish": false</code> runs without loading the editor and is the quickest, but skips the last steps (bridges, road ends, floating rocks, final check). Other jobs load the editor in the background (still without a window with <code>--headless</code>).
 
 > **Tip:** <b>demo-mp4</b> records video and needs a window: started with <code>--headless</code> it opens a small window by itself. On a Linux server without a screen run it under a virtual display: <code>xvfb-run -a ./RustBuild.x86&#95;64 -- --job demo.json</code>.
 
@@ -45,7 +45,7 @@ One job file can hold several steps; a later step can use the file an earlier st
 
 | Control | What it does |
 | --- | --- |
-| procgen | a procedural map (.map) with every setting of <b>New Procedural Map</b>: size, seed, <i>find a seed with land</i>, a saved preset, all generator tabs (biomes, monuments, roads, rails, rivers, Multi Island, edge fade …), step parameters and skipped steps, custom prefabs to place, a heightmap picture, cargo path, advert text and Double Check |
+| procgen | a procedural map (.map) with every setting of <b>New Procedural Map</b>: size, seed, <i>find a seed with land</i>, a saved preset, all generator tabs (biomes, monuments, roads, rails, rivers, Multi Island, edge fade …), step parameters and skipped steps, custom prefabs to place, a heightmap picture, cargo path, advert text and Double Check. The map gets the same last steps as in the window (bridges, road ends, floating rocks, final check); <code>"finish": false</code> leaves them out: quicker, and no editor needed |
 | map-render | the top-down map picture (PNG or JPEG) of a .map with every option of <b>Render Map</b> |
 | sav-wipe | wipe or reset a server save with every option of <b>File ▸ Server Save ▸ Wipe / Reset…</b>: start from a preset (gun wipe, explosives wipe, loot wipe, soft wipe, full wipe) or a saved settings file, change any option by its name, protect monuments with the map, limit it to zones, or only preview it (<code>"dry&#95;run": true</code> gives the report) |
 | sav-regen | rebuild the world of a server save for an edited map — monument parts, trees, ores, loot and world vehicles from a first start of the new map — while every player base, sleeper, team and owned vehicle stays. Your Rust dedicated server makes the first start (the folder from <b>Preferences ▸ Folders</b> or <code>"server"</code>), or give a first-start save made elsewhere; options as in <b>File ▸ Server Save ▸ Regenerate World (Keep Players)…</b> |

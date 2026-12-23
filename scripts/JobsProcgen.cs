@@ -13,8 +13,9 @@ namespace RustBuild;
 
 // Job type "procgen": a procedural map with every setting of Tools ▸ Generation ▸ New Procedural Map (the generator window's
 // tabs, step parameters, disabled steps, custom prefab rules, heightmap image) → .map. The job's settings never touch the
-// generator window's saved settings. Without cargo path / custom prefabs / double check it runs headless (generator
-// only); those extras work on the opened map, so the job then boots the editor and saves the finished map.
+// generator window's saved settings. The passes after the generator (bridges, road ends, floating rocks, final check, cargo
+// path, custom prefabs, double check) work on the opened map: the job boots the editor and saves the finished map. With
+// "finish": false and none of the last three it runs without the editor (generator only).
 public partial class Main
 {
     static readonly string[] JobCpBiomes = { "arid", "temperate", "tundra", "arctic", "jungle" };
@@ -107,6 +108,7 @@ public partial class Main
             JBool("find_land_seed", "Find a seed with land", false, "Try random seeds (height map only, fast) until one reaches settings.map.minland % land; small maps are often open ocean otherwise.", "Map"),
             JStr("preset", "Start from preset", "", "Name of a saved generator preset (New Procedural Map ▸ Preset) to start from; empty = defaults.", "Map"),
             JBool("use_editor_settings", "Start from the generator window's settings", false, "Start from the settings last used in the generator window instead of the defaults.", "Map"),
+            JBool("finish", "Finish the map like the window", true, "After the generator open the map and run the same last steps as the New Procedural Map window: bridges, road ends, spawn beaches, floating rocks, final check. Off = the bare generator: quicker, no editor needed.", "Map"),
             settings,
             JFile("heightmap", "Heightmap image", new[] { ".png", ".jpg", ".jpeg" }, "Replaces the generated height map (same as settings hm.path); the Heightmap tab settings convert it.", "Heightmap"),
             new JF { Key = "custom_prefabs", Label = "Custom prefabs to place", Kind = JK.ObjArr, Sub = JobCpFields(), Group = "Custom Prefabs", Tip = "Rules of the Custom Prefabs window (Tools ▸ Generation). Placing them needs settings cp.enabled (turned on automatically when this list is not empty)." },
@@ -131,7 +133,7 @@ public partial class Main
         if (key == "cp.enabled" && st["custom_prefabs"] is JsonArray a && a.Count > 0) return true;
         return JobGenSettings().FirstOrDefault(f => f.Key == key)?.Def is JsonValue d && d.TryGetValue(out bool db) && db;
     }
-    static bool JobProcgenExtras(JsonObject st, JF[] fields) => JobGenBool(st, "cargo.on", fields) || JobGenBool(st, "cp.enabled", fields) || JobGenBool(st, "dc.enabled", fields);
+    static bool JobProcgenExtras(JsonObject st, JF[] fields) => JobBoolV(st, fields, "finish") || JobGenBool(st, "cargo.on", fields) || JobGenBool(st, "cp.enabled", fields) || JobGenBool(st, "dc.enabled", fields);
 
     static string JobGenText(JsonNode v)
     {
@@ -255,7 +257,7 @@ public partial class Main
             {
                 if (_world == null && !_cliBooted && !ctx.InEditor) throw new JobException(Cli.ExitFailed, "the editor is not running");
                 await JobOpenMap(ctx, outPath, 0.5f, 0.8f);
-                ctx.Report(0.8f, "cargo path / custom prefabs / double check");
+                ctx.Report(0.8f, "finishing the map");
                 ctx.PollSource = () => JobPollEditor(0.8f, 0.97f);
                 string ex = await GenRunExtras(true, true, true, "procedural extras");
                 ctx.PollSource = null;
@@ -264,6 +266,7 @@ public partial class Main
                 ctx.Report(0.97f, "saving");
                 if (!SaveTo(outPath)) throw new JobException(Cli.ExitFailed, "saving the map failed (see the log)");
                 MapFile = outPath;
+                res.Info["prefabs"] = PmExistingPrefabs().Count; res.Info["paths"] = _world.paths.Count;   // as saved
             }
         }
         finally { _genRunning = false; GenSetValues(keep); }

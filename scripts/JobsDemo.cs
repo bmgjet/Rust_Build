@@ -113,7 +113,7 @@ public partial class Main
         {
             long size = JobIntV(st, f, "map_size") is long s1 && s1 > 0 ? s1 : h.Size, seed = JobIntV(st, f, "map_seed") is long s2 && s2 > 0 ? s2 : h.Seed;
             if (size < 1000 || size > 6000) throw new JobException(Cli.ExitInput, $"the demo's map is {size} m; procedural maps are 1000–6000 m (set map_size, or give the .map)");
-            var gen = new JsonObject { ["type"] = "procgen", ["size"] = size, ["seed"] = seed == 0 ? 1 : seed };
+            var gen = new JsonObject { ["type"] = "procgen", ["size"] = size, ["seed"] = seed == 0 ? 1 : seed, ["finish"] = false };   // the bare generator: the map the server had
             if (st["procgen_settings"] is JsonObject ps) gen["settings"] = ps.DeepClone();
             ctx.Report(0f, $"generating the procedural map {size} m seed {seed}");
             var sub = new JobCtx { JobName = ctx.JobName, BaseDir = ctx.BaseDir, OutDir = ctx.TempDir, TempDir = ctx.TempDir, Index = ctx.Index, Count = ctx.Count, StepType = ctx.StepType, InEditor = ctx.InEditor, IntervalMs = ctx.IntervalMs };
