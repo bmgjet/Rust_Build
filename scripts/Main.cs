@@ -1968,7 +1968,7 @@ public partial class Main : Node3D
         _vehicleMapData = null; _vehicle.Clear(); _vehicleDirty = false; _vehicleMode = false; _vehicleMarkerRoot = null; // markers freed with world
         _ioMapData = null; _io.Clear(); _ioDirty = false; _ioMode = false; _wireSource = -1; _ioMarkerRoot = null; _ioLineRoot = null; _ioHandleRoot = null; _ioMarkers.Clear(); _ioMarkerRec.Clear(); _wireSlot = -1; IOEditReset(); // markers/lines freed with world
         _oceanViz = null; _oceanMapData = null; _oceanDirty = false; _apcVizes.Clear(); _apcMapData = null; _apcDirty = false; // blob-path vizes freed with world
-        _volumeNodes.Clear(); _layerHist.Clear(); _volumesVisible = false; _volSpecs.Clear(); _volBuilt = false; PlayTagsClear(); // volume tracking rebuilt per map
+        _volumeNodes.Clear(); _layerHist.Clear(); _volumesVisible = false; _volSpecs.Clear(); _volBuilt = false; PlayTagsClear(); FxMapReset(); // volume tracking rebuilt per map
         _customGroup = null; _customGroupFile = null; _customMode = false; // custom prefab library state is per-session, not per-map
         CinemaMapReset();   // Cinema.cs: camera paths belong to the map (re-read from its RustBuild data blob)
         BoatMapReset();   // BoatPlanner.cs: boats belong to the map

@@ -204,6 +204,7 @@ public partial class Main
         _cvTimer = new Godot.Timer { WaitTime = 0.1, Autostart = true, OneShot = false };
         _cvTimer.Timeout += () =>
         {
+            CaveEntranceRocksStale();
             if (!_cvPreviewDirty || Time.GetTicksMsec() / 1000.0 < _cvPreviewAt || _cvWin == null || !_cvWin.Visible) return;
             _cvPreviewDirty = false;
             CvDrawPreview();

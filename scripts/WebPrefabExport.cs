@@ -258,6 +258,7 @@ public partial class Main
         }
         int MatOf(Material m, Vector3? at = null)
         {
+            if (m == NoDrawMat) return -1;
             ulong k = m == null ? 0UL : m.GetInstanceId();
             // a material painted with the ground (terrain layer pass): its colour depends on where it stands (64 m cells)
             if (m is StandardMaterial3D tsm && at is Vector3 ap) for (var np = tsm.NextPass; np != null; np = np.NextPass)

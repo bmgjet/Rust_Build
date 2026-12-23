@@ -67,6 +67,10 @@ public partial class Main
     void CaveEntranceRocksToUi() { if (_cvRocksChk == null) return; _cvRocksChk.ButtonPressed = _cv.Rocks; _cvCover.Value = _cv.MinCover; }
     void CaveEntranceRocksFromUi() { if (_cvRocksChk == null) return; _cv.Rocks = _cvRocksChk.ButtonPressed; _cv.MinCover = (float)_cvCover.Value; }
 
+    // "No exposed spots" is about the map as it was then: gone after an undo or on another map
+    string _cvExpFor = "";
+    void CaveEntranceRocksStale() { if (_cvExpFor.Length > 0 && !_cvChecking && !_cvBuilding && _cvExpFor != $"{_undoTop}|{MapFile}") { _cvExpFor = ""; _cvExpStatus.Text = ""; } }
+
     async Task CaveEntranceRocksRunCheck(string prefix = "")
     {
         if (_cvChecking) return;
@@ -87,6 +91,7 @@ public partial class Main
         foreach (var c in _cvExpList.GetChildren()) c.QueueFree();
         var spots = _cvSpots;
         int pieces = instances.Count(i => InstAlive(i) && (InstPath(i) ?? "").StartsWith(CvRoot));
+        _cvExpFor = spots.Count == 0 ? $"{_undoTop}|{MapFile}" : "";
         if (spots.Count == 0)
         {
             _cvExpStatus.Text = prefix + (pieces == 0 ? "No cave pieces on the map." : $"No exposed spots: {pieces} cave pieces all have at least {_cv.MinCover:0.#} m of ground over them, and no terrain holes except the entrances.");

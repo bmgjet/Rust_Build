@@ -271,7 +271,7 @@ public partial class Main
             var sib = new MeshInstance3D { Name = mi.Name.ToString() + "_LOD" + i, Mesh = sm, Transform = mi.Transform, CastShadow = d.NoShadow[i] ? GeometryInstance3D.ShadowCastingSetting.Off : mi.CastShadow };
             var mats = d.StMats[i];
             for (int s = 0; s < sm.GetSurfaceCount(); s++)
-                sib.SetSurfaceOverrideMaterial(s, (mats is { Length: > 0 } ? BiomeMaterial(GetFerriteMaterial(mats[System.Math.Min(s, mats.Length - 1)])) : null) ?? mi.GetSurfaceOverrideMaterial(System.Math.Min(s, mi.Mesh?.GetSurfaceCount() - 1 ?? 0)) ?? debugMat);
+                sib.SetSurfaceOverrideMaterial(s, mats is { Length: > 0 } && s >= mats.Length ? NoDrawMat : (mats is { Length: > 0 } ? BiomeMaterial(GetFerriteMaterial(mats[System.Math.Min(s, mats.Length - 1)])) : null) ?? mi.GetSurfaceOverrideMaterial(System.Math.Min(s, mi.Mesh?.GetSurfaceCount() - 1 ?? 0)) ?? debugMat);
             FixMaterialOrder(sib);
             sib.SetMeta("lodr", r); sib.SetMeta("lods", true);
             if (cull) sib.SetMeta("lodc", true);

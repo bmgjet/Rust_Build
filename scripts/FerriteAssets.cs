@@ -1876,7 +1876,8 @@ partial class Main
         { mi.MaterialOverride = debugMat; return; }
         for (int i = 0; i < surf; i++)
         {
-            var mp = list[System.Math.Min(i, list.Count - 1)];
+            if (i >= list.Count) { mi.SetSurfaceOverrideMaterial(i, NoDrawMat); continue; }
+            var mp = list[i];
             StandardMaterial3D gm = null;
             if (FerriteTryRef(mp, out var guid, out _)) gm = GetFerriteMaterial(guid);
             mi.SetSurfaceOverrideMaterial(i, BiomeMaterial(gm) ?? debugMat);   // per-biome copy of _BIOMELAYER_ON / foliage-tinted materials (MaterialExtras.cs)

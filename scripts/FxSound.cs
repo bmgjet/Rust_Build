@@ -38,6 +38,14 @@ public partial class Main
 
     int FxSoundCount() { int n = 0; foreach (var s in _fxSounds) if (s.Players != null) foreach (var p in s.Players) if (GodotObject.IsInstanceValid(p) && p.Playing) n++; return n; }
 
+    // The map is closed: these lists kept its freed nodes, and on Ferrite the file blocks behind them (about 95 MB a map).
+    void FxMapReset()
+    {
+        foreach (var s in _fxSounds) FxSoundStop(s);
+        _fxSounds.Clear(); _fxSpecsF.Clear();
+        _simTagged.Clear(); _doorEntStamp = -1; _doorEntHosts.Clear();
+    }
+
     void FxSoundStopAll()
     {
         foreach (var s in _fxSounds) FxSoundStop(s);

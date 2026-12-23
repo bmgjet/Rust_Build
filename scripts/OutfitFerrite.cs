@@ -362,6 +362,7 @@ public partial class Main
         for (int s = 0; s < sc; s++)
         {
             m.Mats[s] = mi.GetSurfaceOverrideMaterial(s) ?? mi.MaterialOverride ?? debugMat;
+            if (m.Mats[s] == NoDrawMat) continue;
             if (haveList && rf.TryGet("m_Materials"u8, out lv) && lv.TryGetBlock(out list) && FerriteTryRef(list[Math.Min(s, list.Count - 1)], out var g, out _))
                 m.UMats[s] = GetFerriteMatRaw(g);
             m.Mats[s] = OfClothMat(m.Mats[s], m.UMats[s]);

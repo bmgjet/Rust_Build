@@ -876,7 +876,8 @@ public partial class Main
         bool fbTried = false, anyDefault = false;
         for (int i = 0; i < surf; i++)
         {
-            var mp = mr.m_Materials[System.Math.Min(i, mr.m_Materials.Length - 1)];
+            if (i >= mr.m_Materials.Length) { mi.SetSurfaceOverrideMaterial(i, NoDrawMat); continue; }
+            var mp = mr.m_Materials[i];
             var gm = GetMaterial(mp);
             if (gm == null || IsDefaultMatName(MatName(mp)))
             {
@@ -900,6 +901,11 @@ public partial class Main
         }
         if (anyDefault && _defaultSamples.Count < 24 && meshPathID != 0) _defaultSamples.Add(meshSF?.fileName + ":" + meshPathID);
     }
+
+    // A mesh part beyond the renderer's materials is not drawn by the game (the scrap helicopter's rotor blur, shadow proxies).
+    static StandardMaterial3D _noDrawMat;
+    static StandardMaterial3D NoDrawMat => _noDrawMat ??= new StandardMaterial3D { ResourceName = "nodraw", ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        Transparency = BaseMaterial3D.TransparencyEnum.AlphaScissor, AlphaScissorThreshold = 0.5f, AlbedoColor = new Color(0, 0, 0, 0) };
 
     int _matDefault, _matReal, _matFixed, _unresolvedMatLog;
     readonly List<string> _defaultSamples = new();

@@ -28,6 +28,10 @@ public partial class Main
         var vb = new VBoxContainer();
         vb.AddThemeConstantOverride("separation", 7);
         _mapCropWin.AddChild(vb);
+        // another map was opened, or this one resized, while the window is open
+        var watch = new Godot.Timer { WaitTime = 0.5, Autostart = true };
+        watch.Timeout += () => { if (_mapCropWin.Visible && _world != null && _heightRaw != null && _cropForSize != _heightSize) RefreshMapCropWindow(); };
+        _mapCropWin.AddChild(watch);
 
         _cropInfo = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(450, 0), Modulate = new Color(0.88f, 0.94f, 1f) };
         vb.AddChild(_cropInfo);

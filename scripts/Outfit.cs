@@ -567,6 +567,7 @@ public partial class Main
         for (int s = 0; s < sc; s++)
         {
             m.Mats[s] = mi.GetSurfaceOverrideMaterial(s) ?? mi.MaterialOverride ?? debugMat;
+            if (m.Mats[s] == NoDrawMat) continue;
             if (r.m_Materials != null && r.m_Materials.Length > 0 && r.m_Materials[Math.Min(s, r.m_Materials.Length - 1)].TryGet(out ASMMat um)) m.UMats[s] = um;
             m.Mats[s] = OfClothMat(m.Mats[s], m.UMats[s]);
         }

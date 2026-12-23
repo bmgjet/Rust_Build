@@ -35,6 +35,8 @@ The first open-source release.
 - <b>Rebuild Underground Rail Network</b>: after an undo it no longer leaves the old and the new tunnels on the map together.
 - <b>Road Tunnel Generator</b>: Find Tunnels uses all processor cores and its bar moves.
 - <b>Underwater Lab Generator</b>: the lab just built is not counted as an overlap any more.
+- <b>Ferrite client</b>: opening map after map no longer uses more and more memory (about 95 MB each time).
+- <b>Scrap transport helicopter</b>: no dark square over it any more.
 - <b>Co-op</b>: another player at the same place as your camera no longer blocks the view.
 - <b>Command line and Job Editor</b>: procedural maps get the same last steps as in the New Procedural Map window (bridges, road ends, floating rocks, final check); <code>"finish": false</code> gives the bare generator.
 - <b>Windows</b>: the answer to a button (for example why a cave was not built) comes as a notice, and the lines the guide tells you to read are back in their windows.
