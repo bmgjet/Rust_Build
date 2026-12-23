@@ -12,6 +12,7 @@ public partial class Main
     // child plane: placed at scale 1 it covered 40 km. Library placements start from the root scale like other map editors.
     static Vector3 PrefabRootScale(GameObject go)
     {
+        go = GoData(go);
         go?.EnsureLinks();
         var t = go?.m_Transform;
         if (t == null) return Vector3.One;

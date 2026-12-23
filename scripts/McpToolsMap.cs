@@ -126,7 +126,8 @@ public partial class Main
                 try { path = Path.GetFullPath(path); } catch { throw new McpArgException("not a valid path: " + path); }
                 if (!File.Exists(path)) throw new McpArgException("file not found: " + path);
                 ctx.Report(-1, "loading " + Path.GetFileName(path));
-                await ReloadMapAsync(path);
+                ctx.Poll = () => _pwPromptLayer?.Visible == true ? (-1f, "waiting: the editor window asks the user for this map's password") : (-1f, "loading " + Path.GetFileName(path));
+                try { await ReloadMapAsync(path); } finally { ctx.Poll = null; }
                 if (_world == null || !string.Equals(MapFile, path, StringComparison.OrdinalIgnoreCase)) return McpResult.Err("The map did not open (see get_log). If it has a password the user must type it in the editor.");
                 var o = McpMapInfo(true); o["opened"] = path;
                 return McpResult.Of(o);

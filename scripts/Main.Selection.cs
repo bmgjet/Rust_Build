@@ -132,7 +132,6 @@ public partial class Main
         _visPanel = new PanelContainer { Name = "VisFilter", Position = new Vector2(600, 64), CustomMinimumSize = new Vector2(360, 0), Visible = false };
         var vb = new VBoxContainer();
         _visPanel.AddChild(vb);
-        vb.AddChild(new Label { Text = "PREFAB VISIBILITY FILTER" });
         vb.AddChild(new Label { Text = "Hide prefabs whose path contains the text.\nView-only — hidden prefabs are still saved." });
         var hb = new HBoxContainer();
         _visFilterEdit = new LineEdit { PlaceholderText = "e.g. mountain / decor / tools", CustomMinimumSize = new Vector2(210, 0) };
@@ -201,7 +200,6 @@ public partial class Main
         _customTopoPanel = new PanelContainer { Name = "CustomTopo", Position = new Vector2(600, 64), CustomMinimumSize = new Vector2(360, 0), Visible = false };
         var vb = new VBoxContainer();
         _customTopoPanel.AddChild(vb);
-        vb.AddChild(new Label { Text = "CUSTOM TOPOLOGY LAYERS" });
         vb.AddChild(new Label { Text = "User-defined bitmask layers saved as\ncustom_topology_* blobs. Pick Paint ▸\nCustom Topology (G), choose a bit, paint." });
         _customTopoSel = new OptionButton { CustomMinimumSize = new Vector2(340, 0) };
         _customTopoSel.ItemSelected += (long ix) => { _activeCustomTopo = (int)ix; RefreshCustomTopoPanel(); };
@@ -723,7 +721,6 @@ public partial class Main
         _selToolsPanel = new PanelContainer { Name = "SelToolsPanel", Position = new Vector2(600, 64), CustomMinimumSize = new Vector2(360, 330), Visible = false };
         _selToolsWin = MakeFloating(_selToolsPanel, "Selection Tools", 360, 430);
         var vb = new VBoxContainer(); vb.AddThemeConstantOverride("separation", 6); _selToolsPanel.AddChild(vb);
-        vb.AddChild(new Label { Text = "SELECTION TOOLS" });
         vb.AddChild(new Label { Text = "path substrings, comma-separated (e.g. sewer, rock_quarry)" });
         var row1 = new HBoxContainer(); vb.AddChild(row1);
         _selPattern = new LineEdit { PlaceholderText = "path contains…", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -1229,7 +1226,6 @@ public partial class Main
         _dupPanel = new PanelContainer { Name = "DupPanel", Position = new Vector2(600, 64), Size = new Vector2(330, 190), Visible = false };
         _dupWin = MakeFloating(_dupPanel, "Duplicates", 330, 230);
         var box = new VBoxContainer(); box.AddThemeConstantOverride("separation", 6); _dupPanel.AddChild(box);
-        box.AddChild(new Label { Text = "DUPLICATE REMOVER" });
         var hint = new Label { Text = "Deletes prefabs that exactly overlap another\n(same path + position + rotation + scale),\nkeeping the first. Undoable." };
         hint.AddThemeFontSizeOverride("font_size", 12); box.AddChild(hint);
         _dupLabel = new Label { Text = "Scan to count exact duplicates." }; _dupLabel.AddThemeColorOverride("font_color", new Color(0.7f, 0.9f, 0.7f)); box.AddChild(_dupLabel);
@@ -1574,7 +1570,6 @@ public partial class Main
         _bulkPanel.Position = new Vector2(600, 64);
         _bulkPanel.Size = new Vector2(340, 240);
         var box = new VBoxContainer();
-        box.AddChild(new Label { Text = "TRANSFORM SELECTION  [Edit ▸ Transform ▸ Transform Selection…]" });
         box.AddChild(new Label { Text = "Δ Position (X / Y / Z)" });
         var hp = new HBoxContainer();
         _bulkDX = new LineEdit { Text = "0", CustomMinimumSize = new Vector2(90, 0) }; hp.AddChild(_bulkDX);
@@ -1617,7 +1612,6 @@ public partial class Main
         _groupPanel.Position = new Vector2(600, 64);
         _groupPanel.Size = new Vector2(360, 190);
         var box = new VBoxContainer();
-        box.AddChild(new Label { Text = "PREFAB GROUPS  [Edit ▸ Group ▸ Prefab Groups…]" });
         box.AddChild(new Label { Text = "Save the current selection to disk (Unity-space), or load a saved group.\nFolder: " + GroupDir });
         var hn = new HBoxContainer();
         hn.AddChild(new Label { Text = "Name" });

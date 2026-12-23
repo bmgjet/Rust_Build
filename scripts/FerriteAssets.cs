@@ -569,6 +569,17 @@ partial class Main
 
     readonly Dictionary<string, ASMGo> _ferriteSentinels = new(StringComparer.OrdinalIgnoreCase);
     bool _ferriteVirtualHooked;
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ASMGo, string> _ferriteSentinelPath = new();
+
+    /// <summary>The GameObject with its components: the shim of the prefab for a stand-in (FerriteShim.cs), else go itself.</summary>
+    static ASMGo GoData(ASMGo go) => go != null && _fMain != null && _ferriteSentinelPath.TryGetValue(go, out var p) ? _fMain.ResolveDataGo(p) ?? go : go;
+
+    /// <summary>Every root GameObject of a prefab path, with components, on either client.</summary>
+    IEnumerable<ASMGo> DataGos(string path)
+    {
+        if (FerriteReady && FerriteHasPrefab(path)) { if (ResolveDataGo(path) is { } g) yield return g; yield break; }
+        foreach (var g in bundles.ResolveAllGameObjects(path)) yield return g;
+    }
 
     /// <summary>True when the ferrite store has an asset at this path (placement chokepoints gate on it).</summary>
     public bool FerriteHasPrefab(string path) => FerriteReady && !string.IsNullOrEmpty(path) && _ferrite.TryFindPath(path, out _, out _);
@@ -580,7 +591,7 @@ partial class Main
         if (!_ferriteSentinels.TryGetValue(path, out var go))
         {
             go = new ASMGo(System.IO.Path.GetFileNameWithoutExtension(path), 0);   // BundleIO stand-in: no components, no file
-            _ferriteSentinels[path] = go;
+            _ferriteSentinels[path] = go; _ferriteSentinelPath.AddOrUpdate(go, path);
         }
         return go;
     }

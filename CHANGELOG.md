@@ -37,6 +37,12 @@ The first open-source release.
 - <b>Underwater Lab Generator</b>: the lab just built is not counted as an overlap any more.
 - <b>Ferrite client</b>: opening map after map no longer uses more and more memory (about 95 MB each time).
 - <b>Scrap transport helicopter</b>: no dark square over it any more.
+- <b>Demo Player</b>: a map without a size of its own is laid out at the size of the demo also when it is open already, and in demo video jobs. Players stood a few metres off.
+- <b>CopyPaste Editor</b> on a Ferrite client keeps ladder hatches when it saves a base.
+- <b>Ferrite client</b>: prefabs with their own size (wanted posters, large door barricades and others) are placed at that size, and the library filter finds entities, spawners and vehicles.
+- <b>Open Server Save</b>: a blank map can be up to 8000 m, and it is offered when the map of the save was not opened (password not entered). The save no longer opens on another map that was still open.
+- <b>Boats on a Ferrite client</b>: triangle floors no longer show a grey grid.
+- <b>Tool windows</b> no longer show their title twice.
 - <b>Co-op</b>: another player at the same place as your camera no longer blocks the view.
 - <b>Command line and Job Editor</b>: procedural maps get the same last steps as in the New Procedural Map window (bridges, road ends, floating rocks, final check); <code>"finish": false</code> gives the bare generator.
 - <b>Windows</b>: the answer to a button (for example why a cave was not built) comes as a notice, and the lines the guide tells you to read are back in their windows.

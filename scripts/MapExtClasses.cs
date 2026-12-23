@@ -6,7 +6,7 @@ namespace RustBuild;
 public partial class Main
 {
     static readonly System.Collections.Generic.HashSet<string> EntityClassNames = new((""
-        + "BaseEntity ANDSwitch AdventCalendar AirfieldAirdropTerminal AirfieldCallChinookTerminal Anchor AnimalFence AnimalFenceGate AnimatedBuildingBlock "
+        + "BaseEntity LadderHatch ANDSwitch AdventCalendar AirfieldAirdropTerminal AirfieldCallChinookTerminal Anchor AnimalFence AnimalFenceGate AnimatedBuildingBlock "
         + "ApartmentBuilding ApartmentDoor ApartmentElevatorLift ApartmentLock ApartmentMailbox ApartmentRoom ApartmentTerminal ApartmentUpkeepTerminal "
         + "ApartmentVendor AppIOEntity ArrowWeapon AssociatedSculptureStorage AttackEntity AttackHeliDriverSeat AttackHeliGunnerSeat AttackHelicopter "
         + "AttackHelicopterRockets AttackHelicopterTurret AudioAlarm AudioVisualisationEntity AudioVisualisationEntityLight AutoTurret Ballista BallistaGun "

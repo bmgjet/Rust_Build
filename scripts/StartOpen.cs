@@ -111,6 +111,7 @@ public partial class Main
         }
         else if (mode == 0 && blankSize > 0 && !await StartScreenBlank(blankSize, 20f, "Creating a blank map for the demo…")) { _demLoadCts?.Cancel(); return; }
         await DemoOpenWithMap(demPath, mode, mapPath);   // DemoPlayer.cs: reads the rest, opens the Demo Player
+        if (_dem == null && string.IsNullOrEmpty(MapFile)) ShowStartMenu();   // map password not entered, or the load was cancelled
         StartOpenMsg($"dem opened on {(string.IsNullOrEmpty(MapFile) ? "-" : Path.GetFileName(MapFile))}: demo={(_dem != null)}");
     }
 
@@ -142,13 +143,18 @@ public partial class Main
         return best;
     }
 
-    // Size of the map a save's entities span (98 % of the top-level entities inside), rounded up to 500 m, 1000–6000.
+    // Size of the map a save's entities span, from what grows on the land (trees, bushes, ore, logs: never outside the map), else
+    // 98 % of the top-level entities. Held items do not count (saved at 0,0,0; one save had 460,000 of them). Rounded up to 500 m, 1000–8000 (custom maps).
     static int StartOpenSavSize(SavFile f)
     {
-        var r = f.Entities.Where(e => e.ParentUid == 0 && e.Category != SaveCategory.System).Select(e => Math.Max(Math.Abs(e.Pos.X), Math.Abs(e.Pos.Z))).OrderBy(v => v).ToList();
+        var land = f.Entities.Where(e => e.ParentUid == 0 && e.Category is SaveCategory.Tree or SaveCategory.Bush or SaveCategory.Ore or SaveCategory.Log)
+            .Select(e => Math.Max(Math.Abs(e.Pos.X), Math.Abs(e.Pos.Z))).ToList();
+        if (land.Count >= 500) return Round(land.Max());
+        var r = f.Entities.Where(e => e.ParentUid == 0 && e.Category != SaveCategory.System && e.Category != SaveCategory.HeldItem).Select(e => Math.Max(Math.Abs(e.Pos.X), Math.Abs(e.Pos.Z))).OrderBy(v => v).ToList();
         if (r.Count == 0) return 3000;
         float m = r[Math.Clamp((int)(r.Count * 0.98f), 0, r.Count - 1)];
-        return Math.Clamp((int)Math.Ceiling((m * 2f + 50f) / 500f) * 500, 1000, 6000);
+        return Round(m);
+        static int Round(float m) => Math.Clamp((int)Math.Ceiling((m * 2f + 50f) / 500f) * 500, 1000, MapSizeMax);
     }
 
     public string StartOpenSavPicked(string path)
@@ -171,7 +177,7 @@ public partial class Main
         return "sav: no map, measuring";
     }
 
-    async Task StartOpenSavNoMap(string path, string stem)
+    async Task StartOpenSavNoMap(string path, string stem, string why = null)
     {
         int size = 3000; string err = null; int force = _startOpenDbgBlank;
         var b = BusyBegin("Reading the server save", cancellable: false);
@@ -182,7 +188,8 @@ public partial class Main
         StartOpenMsg($"sav: entities span about {size} m");
         if (force > 0) size = force;
         if (err != null) { ShowStartMenu("This file could not be read as a Rust server save:\n" + err); StartOpenMsg("sav unreadable: " + err); return; }
-        StartOpenNoMap("Open Server Save", $"No map called {stem}.map (or {stem}_….map) was found next to the save, in the Rust maps folder or in your recent maps.\n\nChoose the map file, or open the save on a blank {size} m map (the size its entities span).",
+        why ??= $"No map called {stem}.map (or {stem}_….map) was found next to the save, in the Rust maps folder or in your recent maps.";
+        StartOpenNoMap("Open Server Save", $"{why}\n\nChoose the map file, or open the save on a blank {size} m map (the size its entities span).",
             size, m => _ = StartOpenSavGo(path, m, 0, 0, 0), () => _ = StartOpenSavGo(path, null, 0, 0, size));
     }
 
@@ -191,10 +198,17 @@ public partial class Main
         await AskUnsavedAsync("Open a server save");   // UnsavedChanges.cs
         HideStartMenu();
         bool ok;
-        if (mapPath != null) { await ReloadMapAsync(mapPath); ok = await StartOpenWaitLoaded(); }
+        if (mapPath != null) { await ReloadMapAsync(mapPath); ok = await StartOpenWaitLoaded() && DemMapIsOpen(mapPath); }   // not the map that was open before
         else if (genSize > 0) ok = await StartOpenGenerate(genSize, genSeed);
         else ok = await StartScreenBlank(blankSize, 20f, "Creating a blank map for the server save…") && await StartOpenWaitLoaded();
-        if (!ok) { StartOpenMsg("sav: the map did not open"); return; }
+        if (!ok)
+        {
+            StartOpenMsg("sav: the map did not open");
+            if (string.IsNullOrEmpty(MapFile)) ShowStartMenu();
+            // password not entered, or unreadable: the save can still be opened on another map or a blank one
+            if (mapPath != null && !LoadCancelled) await StartOpenSavNoMap(savPath, null, $"The map {Path.GetFileName(mapPath)} was not opened.");
+            return;
+        }
         SavOpenFileUi(savPath);   // CancelButtons.cs: progress + Cancel, then the Server Save panel
         StartOpenMsg($"sav opening {Path.GetFileName(savPath)} on {Path.GetFileName(MapFile)}");
     }

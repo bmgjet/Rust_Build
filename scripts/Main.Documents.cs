@@ -1387,7 +1387,6 @@ public partial class Main
         _regionWin = MakeFloating(_regionPanel, "Capture Region", 360, 190);
         var box = new VBoxContainer();
         _regionPanel.AddChild(box);
-        box.AddChild(new Label { Text = "CAPTURE REGION → PREFAB BRUSH" });
         box.AddChild(new Label { Text = "Click a point on the map; every placed prefab AND the terrain (height, texture, biome, alpha, topology) within the radius is saved as a reusable group you can stamp elsewhere." });
         var row = new HBoxContainer();
         row.AddChild(new Label { Text = "Radius (m)" });
@@ -1531,7 +1530,6 @@ public partial class Main
         _uiLayer.AddChild(_newMapPanel);
         var box = new VBoxContainer();
         _newMapPanel.AddChild(box);
-        box.AddChild(new Label { Text = "CREATE NEW MAP" });
         box.AddChild(new Label { Text = "Map size" });
         box.AddChild(MakeMapSizePicker(4096, out _nmSizeGet));
         box.AddChild(new Label { Text = "Base height (m)" });

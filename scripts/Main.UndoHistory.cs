@@ -92,7 +92,6 @@ public partial class Main
         _undoPanel = new PanelContainer { Name = "UndoHistory", Position = new Vector2(600, 64), CustomMinimumSize = new Vector2(320, 0), Visible = false };
         var vb = new VBoxContainer();
         _undoPanel.AddChild(vb);
-        vb.AddChild(new Label { Text = "UNDO HISTORY" });
         _undoList = new ItemList { CustomMinimumSize = new Vector2(300, 320), SelectMode = ItemList.SelectModeEnum.Single, AllowRmbSelect = false, AllowSearch = false };
         _undoList.ItemSelected += (long ix) => UndoSafetyRevertToDepth((int)ix, () => RevertToDepth((int)ix));
         vb.AddChild(_undoList);

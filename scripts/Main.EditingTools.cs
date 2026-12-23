@@ -169,7 +169,6 @@ public partial class Main
         _statsPanel.Position = new Vector2(600, 64);
         _statsPanel.Size = new Vector2(400, 360);
         var box = new VBoxContainer();
-        box.AddChild(new Label { Text = "MAP STATISTICS  [Tools ▸ Map ▸ Map Statistics…]" });
         _statsLabel = new RichTextLabel { BbcodeEnabled = false, ScrollActive = true, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         box.AddChild(_statsLabel);
         var h = new HBoxContainer();
@@ -334,7 +333,6 @@ public partial class Main
         _replacePanel.Position = new Vector2(600, 64);
         _replacePanel.Size = new Vector2(340, 250);
         var box = new VBoxContainer();
-        box.AddChild(new Label { Text = "REPLACE PREFABS  [Tools ▸ Prefabs ▸ Replace Prefabs…]" });
         _replaceTargetLabel = new Label { Text = "Replacement: <none>", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(320, 0) };
         box.AddChild(_replaceTargetLabel);
         var pick = new Button { Text = "Choose Replacement…", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, TooltipText = "Pick the replacement prefab here instead of arming one in the Prefab Library" };

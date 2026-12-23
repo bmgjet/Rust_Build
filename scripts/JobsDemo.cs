@@ -24,7 +24,7 @@ public partial class Main
         {
             JFile("demo", "Demo (.dem)", new[] { ".dem" }, "The Rust demo file.", "Demo", required: true),
             JFile("map", "Map", new[] { ".map" }, "auto = the demo's map from the Rust client's maps folder (else the procedural map of a procedural demo); procedural = generate it from the demo's size and seed (or map_size / map_seed); none = no terrain; or a .map file / {\"step\": id}.", "Map", false, "auto", "procedural", "none"),
-            JInt("map_size", "Procedural map size override (m)", 0, 0, 6000, "0 = the demo's map size. Used with map procedural.", "Map"),
+            JInt("map_size", "Map size override (m)", 0, 0, 65536, "0 = the demo's map size. For map procedural (1000–6000 m), or to lay a .map out at this size.", "Map"),
             JInt("map_seed", "Procedural map seed override", 0, 0, 2147483647, "0 = the demo's seed. Used with map procedural.", "Map"),
             new JF { Key = "procgen_settings", Label = "Procedural map settings", Kind = JK.Map, Sub = JobGenSettings(), MapAllow = k => k.StartsWith("step."), Group = "Map", Tip = "Generator settings for map procedural (keys as in the procgen job's settings)." },
             JTime("start", "Start time", "Seconds or m:ss.f from the start of the demo; default = where the recording player first appears.", "Range"),
@@ -123,7 +123,13 @@ public partial class Main
             ctx.Check();
         }
         else if (mapSpec == null) mapPath = JobFile(ctx, st["map"], "map", new[] { ".map" });
-        if (mapPath != null) await JobOpenMap(ctx, mapPath, 0.3f, 0.5f);
+        if (mapPath != null)
+        {
+            int want = JobIntV(st, f, "map_size") is long mz && mz >= 512 ? (int)mz : 0;
+            _mapSizeHint = want > 0 ? want : (int)Math.Min(h.Size, 65536u);   // a map without a size of its own opens at the demo's
+            try { await JobOpenMap(ctx, mapPath, 0.3f, 0.5f); } finally { _mapSizeHint = 0; }
+            if (want > 0 && mapSpec != "procedural" && want != _heightSize) ApplyTerrainExtent(want, _world.size);
+        }
         else if (mapSpec == "none" && _world != null && !string.IsNullOrEmpty(MapFile)) await ResetToBlankWorldAsync();
         ctx.Check();
         // ---- demo

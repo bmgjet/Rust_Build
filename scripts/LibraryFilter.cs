@@ -182,7 +182,7 @@ public partial class Main
 
     // ---- class read: idle frames (≤5 ms each), only while a class-based box is ticked; cached per client build ----
     string LtCachePath => UserFile("library_types.txt");
-    string LtSig => $"v1|{bundles?.FileCount}|{bundles?.AssetCount}|{pool?.Count}";
+    string LtSig => $"v2|{(FerriteReady ? "ferrite" : "unity")}|{bundles?.FileCount}|{bundles?.AssetCount}|{pool?.Count}";
 
     void LtStartScan()
     {
@@ -204,7 +204,7 @@ public partial class Main
             string p = _allPaths[_ltScanIx++];
             if (_libClsTypes.ContainsKey(p)) continue;
             int b = LtRead;
-            try { var cls = RootScriptClasses(bundles.ResolveGameObject(p), out bool rb); b = LibClassTypes(cls, rb); } catch { }
+            try { var cls = RootScriptClasses(ResolveDataGo(p), out bool rb); b = LibClassTypes(cls, rb); } catch { }
             _libClsTypes[p] = b; done++;
         }
         if (_ltScanIx >= _allPaths.Count)

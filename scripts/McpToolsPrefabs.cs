@@ -110,7 +110,7 @@ public partial class Main
             try
             {
                 string noExt = path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase) ? path[..^7] : path;
-                foreach (var go in bundles.ResolveAllGameObjects(path))
+                foreach (var go in DataGos(path))
                     if ((string.Equals(go.m_Name, path, StringComparison.OrdinalIgnoreCase) || string.Equals(go.m_Name, noExt, StringComparison.OrdinalIgnoreCase))
                         && RootScriptClasses(go, out _).Any(EntityClassNames.Contains)) { r = true; break; }
             }

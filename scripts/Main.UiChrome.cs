@@ -1017,7 +1017,6 @@ public partial class Main
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 6);
         _entitiesPanel.AddChild(box);
-        box.AddChild(new Label { Text = "ENTITIES   [Tools ▸ Entities ▸ Entities Overview]" });
         var row = new HBoxContainer();
         row.AddChild(new Label { Text = "Type" });
         _entitiesCat = new OptionButton();

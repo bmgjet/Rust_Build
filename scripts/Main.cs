@@ -1869,6 +1869,15 @@ public partial class Main : Node3D
     {
         if (LoadMissingFile(path)) return;   // LoadMem.cs: nothing torn down for a file that is gone
         if (!await MapPasswordGateAsync(path)) return;   // MapPassword.cs: protected maps ask for the password before anything is torn down
+        // one load at a time: two at once (a tool or a script opens a map while another still loads) corrupt the shared caches
+        while (_reloadRunning) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        _reloadRunning = true;
+        try { await ReloadMapCoreAsync(path); } finally { _reloadRunning = false; }
+    }
+    bool _reloadRunning;
+
+    async Task ReloadMapCoreAsync(string path)
+    {
         GD.Print($"[reload] {path}");
         var sw = System.Diagnostics.Stopwatch.StartNew();
         HideStartMenu();

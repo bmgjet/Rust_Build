@@ -30,7 +30,7 @@ public partial class Main
         if (FerriteReady)   // the cooked root has no component list here: the placeholder is the mesh with the grey dev material
         {
             foreach (var n in root.FindChildren("*", "MeshInstance3D", true, false))
-                if (n is MeshInstance3D mi && mi.Mesh != null && !holder.IsAncestorOf(mi) && mi.Mesh.GetSurfaceCount() > 0 && ((mi.GetSurfaceOverrideMaterial(0) ?? mi.Mesh.SurfaceGetMaterial(0))?.ResourceName ?? "").StartsWith("dev.world")) mi.Mesh = null;
+                if (n is MeshInstance3D mi && mi.Mesh != null && !holder.IsAncestorOf(mi) && mi.Mesh.GetSurfaceCount() > 0 && ((mi.GetSurfaceOverrideMaterial(0) ?? mi.Mesh.SurfaceGetMaterial(0))?.ResourceName ?? "") is var dm && (dm.StartsWith("dev.world") || dm.StartsWith("devGrey"))) mi.Mesh = null;
             return;
         }
         if (rootGo == null) return;

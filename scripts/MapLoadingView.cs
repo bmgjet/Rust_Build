@@ -368,13 +368,13 @@ public partial class Main
                 if (mons.Any(m => m.u.DistanceSquaredTo(u) < 900f)) continue;
                 mons.Add((u, null));
             }
-        var src = LoadPicSrcFrom(w, 1024);
+        var src = LoadPicSrcFrom(w, 1024, _mapSizeHint);
         if (src == null) return;
         _ldViewPending = (mons, w.prefabs?.Count ?? 0);
         s.PicTask = Task.Run(() => LoadPicBuild(src));
     }
     // The picture's inputs from a read map (any thread; topology / biome copied: the load reverses their rows in place).
-    static LoadPicSrc LoadPicSrcFrom(WorldData w, int px)
+    static LoadPicSrc LoadPicSrcFrom(WorldData w, int px, int sizeHint = 0)
     {
         if (w?.maps == null) return null;
         var src = new LoadPicSrc { Px = px };
@@ -386,7 +386,7 @@ public partial class Main
         if (src.H == null) return null;
         int hres = (int)Math.Round(Math.Sqrt(src.H.Length / 2.0));
         if (hres * hres * 2 != src.H.Length) hres = (int)Math.Round(Math.Sqrt(src.H.Length));
-        src.Size = LoadPicMapSize(w, hres);
+        src.Size = LoadPicMapSize(w, hres, sizeHint);
         if (w.paths != null)
             foreach (var p in w.paths)
             {
@@ -496,13 +496,14 @@ public partial class Main
     }
 
     // Same rule as BuildTerrain: the size field when sane, else the smallest power of two holding every prefab.
-    static int LoadPicMapSize(WorldData w, int res)
+    static int LoadPicMapSize(WorldData w, int res, int hint)
     {
         float maxAbs = 0;
         if (w.prefabs != null)
             foreach (var p in w.prefabs)
                 if (p?.position != null) maxAbs = Math.Max(maxAbs, Math.Max(Math.Abs(p.position.x), Math.Abs(p.position.z)));
         if (w.size >= 512 && w.size <= MapSizeUnlockedMax && w.size != 0xFFFFFFFF && MapSizeFits(w, w.size)) return (int)w.size;
+        if (hint >= 512 && MapSizeFits(w, hint)) return hint;   // MapSizeHint.cs
         int size = res - 1;
         while (size < maxAbs * 2f) size *= 2;
         return size;

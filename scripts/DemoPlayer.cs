@@ -135,6 +135,7 @@ public partial class Main
                 _genValues["map.size"] = h.Size.ToString(); _genValues["map.seed"] = h.Seed.ToString();
                 await RunProcGen();
             }
+            if (mode != 2 && (mode == 0 || DemMapIsOpen(mapPath))) MapSizeHintApply((int)System.Math.Min(h.Size, 65536u));   // was open already
         }
         finally { _demOpening = false; }
         if (mode != 0 && LoadCancelled) { _demLoadCts?.Cancel(); GD.Print("[demo] not opened: the map load was cancelled"); return; }   // MapLoadingView.cs

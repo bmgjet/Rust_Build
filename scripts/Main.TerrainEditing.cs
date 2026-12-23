@@ -47,7 +47,6 @@ public partial class Main
         _gotoPanel.Position = new Vector2(vs.X * 0.5f - 170, 180);
         _gotoPanel.Size = new Vector2(340, 130);
         var box = new VBoxContainer();
-        box.AddChild(new Label { Text = "GO TO COORDINATE  [Tools ▸ Map ▸ Go To Coordinate…]" });
         var hx = new HBoxContainer();
         hx.AddChild(new Label { Text = "X" });
         _gotoX = new SpinBox { MinValue = -100000, MaxValue = 100000, Step = 1, CustomMinimumSize = new Vector2(140, 0) };
@@ -233,7 +232,6 @@ public partial class Main
         _autotexPanel.Position = new Vector2(600, 64);
         _autotexPanel.CustomMinimumSize = new Vector2(360, 0);
         var box = new VBoxContainer();
-        box.AddChild(new Label { Text = "AUTO-TEXTURE TERRAIN  [Tools ▸ Terrain ▸ Auto-Texture Terrain…]" });
         box.AddChild(new Label { Text = "Paint splat layers from height + slope.\nSnow on peaks, rock on cliffs, sand at shore,\ngrass/forest on gentle lowland." });
         var h1 = new HBoxContainer(); h1.AddChild(new Label { Text = "Snow line (m)" });
         _atSnowLine = new SpinBox { MinValue = 0, MaxValue = 800, Step = 5, Value = 110, CustomMinimumSize = new Vector2(150, 0) }; h1.AddChild(_atSnowLine); box.AddChild(h1);

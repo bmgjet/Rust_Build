@@ -825,7 +825,6 @@ public partial class Main
         var vsz = GetViewport().GetVisibleRect().Size;
         _tunPanel = new PanelContainer { Name = "TunnelPanel", Position = new Vector2(Mathf.Max(260f, vsz.X - 740f), 64), Size = new Vector2(330, 420) };
         var box = new VBoxContainer();
-        box.AddChild(new Label { Text = "TRAIN TUNNEL EDITOR  [Tools ▸ Train Tunnels]" });
         box.AddChild(new Label { Text = "Draw: drag across grid cells to lay track.\nErase: drag over cells.\nSelect: click a cell (station, shaft, delete).\nEntrance: click the terrain, then Build Links\nto join stations to the nearest entrances.\nRed cells are dead ends (need 2+ connections).", Modulate = new Color(0.8f, 0.85f, 0.9f) });
         var tools = new HBoxContainer();
         string[] names = { "Draw", "Erase", "Select", "Entrance" };

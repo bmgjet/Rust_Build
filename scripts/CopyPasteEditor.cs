@@ -396,7 +396,7 @@ public partial class Main
         if (!r)
             try
             {
-                foreach (var go in bundles.ResolveAllGameObjects(path))
+                foreach (var go in DataGos(path))
                 {
                     var cls = RootScriptClasses(go, out _);
                     if (cls.Any(c => EntityClassNames.Contains(c) || CbePlaceableComponents.Contains(c))) { r = true; break; }
