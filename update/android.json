@@ -9,6 +9,7 @@
     "sha256":  "3caf045866a013a34dd047c1d24a5f06450e0ea7f2f9840ac573f79d2f57b7e7",
     "date":  "2026-12-23",
     "notes":  [
+                  "Updating from 0.x: a lot of the rendering has changed. If anything doesn't look right, use Help ▸ Clear All Data and Settings… once. It deletes the settings and cached files and restarts Rust Build like a first start; your saved maps, presets and custom prefabs stay.",
                   "Open source: Rust Build can now be built from source by anyone. build.bat downloads everything it needs.",
                   "Help on GitHub: the how-to, this change log and the downloads are now in the GitHub repository. The how-to in the editor still works offline.",
                   "Updates from GitHub: Help ▸ Check for Updates… asks this repository.",

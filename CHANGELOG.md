@@ -4,6 +4,7 @@
 
 The first open-source release.
 
+- <b>Updating from 0.x</b>: a lot of the rendering has changed. If anything doesn't look right, use <b>Help ▸ Clear All Data and Settings…</b> once. It deletes the settings and cached files and restarts Rust Build like a first start; your saved maps, presets and custom prefabs stay.
 - <b>Open source</b>: Rust Build can now be built from source by anyone. <code>build.bat</code> downloads everything it needs.
 - <b>Help on GitHub</b>: the how-to, this change log and the downloads are now in the [GitHub repository](README.md). The how-to in the editor still works offline.
 - <b>Updates from GitHub</b>: Help ▸ Check for Updates… asks this repository.

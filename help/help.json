@@ -1339,7 +1339,7 @@
       {
        "id": "new-latest",
        "t": "New in version 1.0.0 beta",
-       "body": "[indent]• [b]Open source[/b]: Rust Build can now be built from source by anyone. [code]build.bat[/code] downloads everything it needs.[/indent]\n[indent]• [b]Help on GitHub[/b]: the how-to, the change log and the downloads are now on GitHub. This how-to still works offline.[/indent]\n\nAll versions: [url=https://github.com/bmgjet/Rust_Build/blob/main/CHANGELOG.md]change log[/url].",
+       "body": "[indent]• [b]Updating from 0.x[/b]: a lot of the rendering has changed. If anything doesn't look right, use [b]Help ▸ Clear All Data and Settings…[/b] once (see [url=#help-clear]Clear All Data and Settings[/url]). Your saved maps, presets and custom prefabs stay.[/indent]\n[indent]• [b]Open source[/b]: Rust Build can now be built from source by anyone. [code]build.bat[/code] downloads everything it needs.[/indent]\n[indent]• [b]Help on GitHub[/b]: the how-to, the change log and the downloads are now on GitHub. This how-to still works offline.[/indent]\n\nAll versions: [url=https://github.com/bmgjet/Rust_Build/blob/main/CHANGELOG.md]change log[/url].",
        "nav": 0
       }
      ]

@@ -10,6 +10,7 @@ The changes in version 1.0.0 beta.
 
 ## New in version 1.0.0 beta
 
+- <b>Updating from 0.x</b>: a lot of the rendering has changed. If anything doesn't look right, use <b>Help ▸ Clear All Data and Settings…</b> once (see <a href="menu-help.md#help-clear">Clear All Data and Settings</a>). Your saved maps, presets and custom prefabs stay.
 - <b>Open source</b>: Rust Build can now be built from source by anyone. <code>build.bat</code> downloads everything it needs.
 - <b>Help on GitHub</b>: the how-to, the change log and the downloads are now on GitHub. This how-to still works offline.
 
