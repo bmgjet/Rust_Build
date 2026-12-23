@@ -104,6 +104,7 @@ namespace RustWorldGen
                     var initialPaths = RegisterPaths(paths, result);
                     progress?.Invoke("Registering existing prefabs", 0.02f);
                     RegisterPrefabs(prefabs, result); skipBlocking = false;
+                    UnmarkRemoved(cfg.Removed, prefabs);
                     try { MessageCache.RunPendingStarts(); } catch (Exception ex) { Debug.LogWarning("[steps] Start(): " + ex.Message); }
                     ws.ProceduralObjects.Clear();   // existing prefabs' AddTo*Map objects were applied when they were placed
                     int baseIndex = World.Serialization.world.prefabs.Count;
@@ -252,6 +253,39 @@ namespace RustWorldGen
                 if (TerrainMeta.Path.Monuments.Count > monBefore) IslandMap.NoteMonument(lp);
                 r.RegisteredMonuments += TerrainMeta.Path.Monuments.Count - monBefore;
             }
+        }
+
+        // Marks a placed object leaves in the topology (TerrainTopologyAdd); the rest of a rock's topology follows the terrain.
+        const int PlacedMarks = TerrainTopology.DECOR | TerrainTopology.BUILDING | TerrainTopology.CLUTTER;
+
+        static void UnmarkRemoved(IReadOnlyList<ExistingPrefab> removed, IReadOnlyList<ExistingPrefab> left)
+        {
+            var topo = TerrainMeta.TopologyMap;
+            if (removed == null || removed.Count == 0 || topo == null) return;
+            var cache = new Dictionary<string, TerrainTopologyAdd[]>(StringComparer.OrdinalIgnoreCase);
+            void Each(IReadOnlyList<ExistingPrefab> l, bool add)
+            {
+                foreach (var ep in l)
+                {
+                    string lp = ep?.Path?.Replace('\\', '/').ToLowerInvariant();
+                    if (lp == null || !lp.StartsWith("assets/bundled/prefabs/autospawn/decor/", StringComparison.Ordinal)) continue;
+                    if (!cache.TryGetValue(lp, out var mods))
+                    {
+                        var p = Prefab.Load(StringPool.Get(lp));
+                        cache[lp] = mods = p != null && p.Object ? PrefabAttribute.server.FindAll<TerrainModifier>(p.ID).OfType<TerrainTopologyAdd>().Where(m => ((int)m.TopologyType & PlacedMarks) != 0).ToArray() : Array.Empty<TerrainTopologyAdd>();
+                    }
+                    Vector3 pos = new Vector3(ep.Position.X, ep.Position.Y, ep.Position.Z), scl = new Vector3(ep.Scale.X, ep.Scale.Y, ep.Scale.Z);
+                    Quaternion rot = Quaternion.Euler(ep.Euler.X, ep.Euler.Y, ep.Euler.Z);
+                    foreach (var m in mods)
+                    {
+                        Vector3 at = pos + rot * Vector3.Scale(m.worldPosition, scl); int mask = (int)m.TopologyType & PlacedMarks;
+                        if (add) topo.AddTopology(at, mask, scl.y * m.Radius, scl.y * m.Fade); else topo.RemoveTopology(at, mask, scl.y * m.Radius, scl.y * m.Fade);
+                    }
+                }
+            }
+            Each(removed, false);
+            if (left != null) Each(left, true);   // the decor that stays keeps its marks
+            Debug.Log($"[steps] topology marks of {removed.Count} removed prefab(s) taken back");
         }
 
         static bool SamePath(PathData a, PathData b)

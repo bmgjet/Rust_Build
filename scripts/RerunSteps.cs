@@ -84,7 +84,7 @@ public partial class Main
             if (f != null && doneFolders.Add(f)) { cleared.AddRange(RerunStepsFolderInsts(f)); replaced.Add(pipe[i].Description); }
             run.Add(i);
         }
-        if (cleared.Count > 0) { _selection.Clear(); _selection.AddRange(cleared); DeleteSelected(); _selection.Clear(); }
+        if (cleared.Count > 0) { _selection.Clear(); _selection.AddRange(cleared); _pmRemoved.Clear(); PmNoteRemoved(cleared); DeleteSelected(); _selection.Clear(); }
         var parts = new List<string>();
         if (skipped.Count > 0) parts.Add("already on the map, not run again: " + string.Join(", ", skipped));
         if (cleared.Count > 0) parts.Add($"{cleared.Count} earlier rock / cliff / decor prefab(s) removed and placed again ({string.Join(", ", replaced)})");

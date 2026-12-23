@@ -108,6 +108,20 @@ public partial class Main
     }
 
     // ---- run ----
+    // An instance as the generator sees it (Unity space).
+    WGen.ExistingPrefab PmExistingOf(Inst ins, string path)
+    {
+        var xf = ins.Node.GlobalTransform; var b = xf.Basis;
+        var e = GodotQuatToUnityEuler(b.Orthonormalized().GetRotationQuaternion());
+        string cat = ins.MapIndex >= 0 && ins.MapIndex < _world.prefabs.Count ? _world.prefabs[ins.MapIndex].category : ins.Orig?.category;
+        return new WGen.ExistingPrefab { Path = path, Category = string.IsNullOrEmpty(cat) ? "Decor" : cat, Position = new NVec3(xf.Origin.X, xf.Origin.Y, -xf.Origin.Z), Euler = new NVec3(e.X, e.Y, e.Z), Scale = new NVec3(b.X.Length(), b.Y.Length(), b.Z.Length()) };
+    }
+
+    // Generated rocks / decor taken off the map before their steps run again: what they marked in the topology (decor …) is
+    // taken back in the run (StepRunner.UnmarkRemoved). Left there, the steps avoided those places: fewer rocks each time.
+    readonly List<WGen.ExistingPrefab> _pmRemoved = new();
+    void PmNoteRemoved(IEnumerable<Inst> l) { foreach (var i in l) if (InstAlive(i) && InstPath(i) is { Length: > 0 } p) _pmRemoved.Add(PmExistingOf(i, p)); }
+
     List<WGen.ExistingPrefab> PmExistingPrefabs()
     {
         var res = new List<WGen.ExistingPrefab>();
@@ -118,10 +132,7 @@ public partial class Main
             if (!InstAlive(ins)) continue;
             string path = InstPath(ins);
             if (string.IsNullOrEmpty(path)) continue;
-            var xf = ins.Node.GlobalTransform; var b = xf.Basis;
-            var e = GodotQuatToUnityEuler(b.Orthonormalized().GetRotationQuaternion());
-            string cat = ins.MapIndex >= 0 && ins.MapIndex < _world.prefabs.Count ? _world.prefabs[ins.MapIndex].category : ins.Orig?.category;
-            res.Add(new WGen.ExistingPrefab { Path = path, Category = string.IsNullOrEmpty(cat) ? "Decor" : cat, Position = new NVec3(xf.Origin.X, xf.Origin.Y, -xf.Origin.Z), Euler = new NVec3(e.X, e.Y, e.Z), Scale = new NVec3(b.X.Length(), b.Y.Length(), b.Z.Length()) });
+            res.Add(PmExistingOf(ins, path));
         }
         // prefabs kept verbatim without an instance (unresolvable ones survive the save the same way)
         for (int i = 0; i < _world.prefabs.Count; i++)
@@ -155,6 +166,7 @@ public partial class Main
         var cfg = BuildGenConfig((uint)System.Math.Round((double)_heightSize), seed == 0 ? 1u : seed);
         var job = new PftJob { Items = { new PftItem { Path = "procedural steps" } }, HeightRef = _heightRaw, UndoTop = _undoTop, UndoCount = _undoStack.Count };
         job.Lib = PftToLibrary(out job.Water, out job.WaterRes);
+        cfg.Removed.AddRange(_pmRemoved); _pmRemoved.Clear();
         var existing = PmExistingPrefabs();
         var paths = new List<PathData>(_world.paths);
         string clientRoot = ClientRoot, cacheDir = GenCacheDir;

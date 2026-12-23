@@ -52,6 +52,8 @@ namespace RustWorldGen
         public System.Threading.CancellationToken Cancel;
         /// <summary>procmon24: areas procedural prefabs and paths keep out of (fixed-position custom prefabs).</summary>
         public List<KeepOutArea> KeepOuts = new();
+        /// <summary>StepRunner: earlier generated prefabs no longer on the map; their topology marks are taken back first.</summary>
+        public List<ExistingPrefab> Removed = new();
 
         /// <summary>The parameters step <paramref name="index"/> runs with (pipeline values + overrides).</summary>
         public Dictionary<string, object> StepParameters(PipelineEntry e, int index) =>

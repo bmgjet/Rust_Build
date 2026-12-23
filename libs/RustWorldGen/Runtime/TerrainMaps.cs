@@ -528,6 +528,8 @@ public class TerrainTopologyMap : TerrainMap<int>
         AddTopology(TerrainMeta.NormalizeX(worldPos.x), TerrainMeta.NormalizeZ(worldPos.z), mask, radius, fade);
     public void AddTopology(float normX, float normZ, int mask, float radius, float fade = 0f) =>
         ApplyFilter(normX, normZ, radius, fade, (x, z, lerp) => { if ((double)lerp > 0.5) dst[z * res + x] |= mask; });
+    public void RemoveTopology(Vector3 worldPos, int mask, float radius, float fade = 0f) =>
+        ApplyFilter(TerrainMeta.NormalizeX(worldPos.x), TerrainMeta.NormalizeZ(worldPos.z), radius, fade, (x, z, lerp) => { if ((double)lerp > 0.5) dst[z * res + x] &= ~mask; });
 }
 
 public class TerrainAlphaMap : TerrainMap<byte>

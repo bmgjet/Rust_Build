@@ -83,13 +83,13 @@ public partial class Main
             if (_genValues.Count == 0) LoadGenSettings();
             int mark = _undoTop;
             var rocks = DcRockInstances();
-            if (rocks.Count > 0) { _selection.Clear(); _selection.AddRange(rocks); DeleteSelected(); }
+            if (rocks.Count > 0) { _selection.Clear(); _selection.AddRange(rocks); _pmRemoved.Clear(); PmNoteRemoved(rocks); DeleteSelected(); }
             int afterDelete = _undoTop;
             var steps = DcRockSteps().Select(s => s.index).ToList();
             _pmNoExtras = true;
             string msg;
             try { msg = await RunProcManagerAsync(steps, seed); }
-            finally { _pmNoExtras = false; }
+            finally { _pmNoExtras = false; _pmRemoved.Clear(); }
             if (_undoTop <= afterDelete)
             {
                 // the steps did not apply (cancelled / failed): put the rocks back, leave no undo step behind
