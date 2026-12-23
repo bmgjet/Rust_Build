@@ -196,7 +196,7 @@ public partial class Main
         foreach (var ins in instances.ToList())
             if (InstAlive(ins) && TunFolderOf(InstPath(ins)) is string f && UndergroundRailRebuildFolders.Contains(f)) TunRemove(ins, rem);
         var remOp = new CompositeOp("remove train tunnels", rem);
-        int top0 = _undoTop, cnt0 = _undoStack.Count;
+        var before = _undoTop > 0 ? _undoStack[_undoTop - 1] : null;   // the counts are no sign of a new step: it replaces redo steps, or drops the oldest one
         string msg;
         Say($"Building the train tunnels (seed {seed})…");
         try
@@ -212,7 +212,8 @@ public partial class Main
             _undergroundRailRebuildBusy = false;
         }
         var (e1, p1, _) = UndergroundRailRebuildCounts();
-        if (_undoTop == top0 + 1 && _undoStack.Count == cnt0 + 1 && p1 > 0)
+        bool stepped = _undoTop > 0 && _undoStack[_undoTop - 1] != before;
+        if (stepped && p1 > 0)
         {
             var add = _undoStack[_undoTop - 1]; _undoStack.RemoveAt(_undoTop - 1); _undoTop--;
             Push(new CompositeOp("rebuild underground rail network", new List<IUndoable> { remOp, add }));
@@ -227,7 +228,7 @@ public partial class Main
         }
         else
         {
-            if (_undoTop == top0 + 1 && _undoStack.Count == cnt0 + 1) Undo();   // something applied but no tunnels: take it back
+            if (stepped) Undo();   // something applied but no tunnels: take it back
             remOp.DoUndo();
             TunScan();
             Say($"No new tunnels were built, the old ones are kept ({msg})");

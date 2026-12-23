@@ -7,15 +7,15 @@ using System.Reflection;
 namespace RustBuild;
 
 // Compact windows (ui41): every floating window (MakeFloating) is tidied once it is built.
-//   • Status lines (the window's status / message label): only a one-line summary stays in the window (first line, cut at a
-//     sentence or word near 110 characters, "(see console)" when something was left out). The full text goes to the console
-//     (Help ▸ Console) when the window had not printed it already, and is the label's tooltip; clicking the line opens the console.
+//   • Status lines (the window's status / message label) go to the console (Help ▸ Console), so a window never changes size. The
+//     answer to a button pressed in the window also comes as a notice. The lines the guide tells the user to read
+//     (CompactWindowsKeepFields) stay, always the same number of lines high; the whole text is the label's tooltip.
 //   • Long help paragraphs (wrapped labels over 150 characters when the window opens, or when a mode switch rewrites them): the first
 //     sentence stays, the whole text becomes the tooltip (ⓘ marks it).
 // Content windows (console, statistics, help, logs, previews) are left alone.
 public partial class Main
 {
-    sealed class CompactLabel { public Label L; public bool Help; public string Tag, Shown, Full, Tip0; }
+    sealed class CompactLabel { public Label L; public PanelContainer Win; public bool Help, Keep, Answer; public string Tag, Shown, Full, Tip0; }
     readonly List<CompactLabel> _compactWindowsLbls = new();
     bool _compactWindowsTickOn, _compactWindowsOff;   // _compactWindowsOff: verifier shows the original texts (before / after sizes)
     static FieldInfo[] _compactWindowsStatusFields;
@@ -26,6 +26,42 @@ public partial class Main
         "Map Data", "Prefab ID History", "Compare Bundles", "Job Editor",
     };
     static readonly HashSet<string> CompactWindowsSkipFields = new() { "_status", "_upStatus", "_jeStatus" };
+
+    static readonly Dictionary<string, int> CompactWindowsKeepFields = new()   // field, lines
+    {
+        ["_pwStatus"] = 1, ["_cropStatus"] = 1, ["_coopAdvStatusLbl"] = 2, ["_cvStats"] = 3, ["_cvExpStatus"] = 3, ["_dgStats"] = 3,
+        ["_iceStats"] = 2, ["_uwStats"] = 2, ["_uwWarn"] = 2, ["_undergroundRailRebuildStatus"] = 2, ["_nzStatus"] = 3,
+    };
+
+    // The last button pressed in a window: what its status line says next is the answer to it.
+    PanelContainer _compactWindowsBtnWin; double _compactWindowsBtnAt = -9; bool _compactWindowsDown;
+    void CompactWindowsButtons(double now)
+    {
+        bool down = Input.IsMouseButtonPressed(MouseButton.Left);
+        if (down && !_compactWindowsDown)
+        {
+            _compactWindowsBtnWin = null;
+            if (GetViewport().GuiGetHoveredControl() is Button b && b is not (CheckBox or CheckButton or OptionButton))
+                foreach (var (p, _) in _compactWindowsWins) if (IsInstanceValid(p) && p.IsAncestorOf(b)) { _compactWindowsBtnWin = p; break; }
+            // the hidden lines start empty, so the same answer as last time counts as an answer again
+            if (_compactWindowsBtnWin != null)
+                foreach (var e in _compactWindowsLbls) if (e.Answer && !e.Keep && e.Win == _compactWindowsBtnWin && IsInstanceValid(e.L)) e.L.Text = e.Full = "";
+        }
+        if (down || BusyActive) _compactWindowsBtnAt = now;
+        _compactWindowsDown = down;
+    }
+
+    void CompactWindowsAnswer(CompactLabel e, string t, double now)
+    {
+        if (e.Win == null || e.Win != _compactWindowsBtnWin || now - _compactWindowsBtnAt > 3.0) return;
+        t = t.Trim();
+        if (t.Length == 0 || t.EndsWith('…') || t.EndsWith("...")) return;   // progress
+        string head = t[..Math.Min(25, t.Length)];
+        if (_toasts.Any(q => now - q.Born < 4.0 && (q.Text ?? "").Contains(head, StringComparison.OrdinalIgnoreCase))) return;   // the window told it already
+        bool bad = System.Text.RegularExpressions.Regex.IsMatch(t, @"^(not|no|nothing|none|failed|could|can't|cannot|error)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        string s = t.Replace("\r", "").Replace('\n', ' ');
+        Notify(s.Length <= 260 ? s : CompactWindowsCut(s, 240) + " (see console)", bad ? LogWarn : LogNotice, null, true);
+    }
 
     static FieldInfo[] CompactWindowsStatusFields() => _compactWindowsStatusFields ??= typeof(Main)
         .GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
@@ -49,7 +85,7 @@ public partial class Main
     {
         var mine = new HashSet<Label>();
         foreach (var f in CompactWindowsStatusFields())
-            if (f.GetValue(this) is Label l && IsInstanceValid(l) && !l.HasMeta("ui41") && panel.IsAncestorOf(l)) { l.SetMeta("ui41", 1); CompactWindowsTrack(l, false, title); mine.Add(l); }
+            if (f.GetValue(this) is Label l && IsInstanceValid(l) && !l.HasMeta("ui41") && panel.IsAncestorOf(l)) { l.SetMeta("ui41", 1); CompactWindowsTrack(l, false, title, panel, CompactWindowsKeepFields.GetValueOrDefault(f.Name), !System.Text.RegularExpressions.Regex.IsMatch(f.Name, "Stats$|Warn$")); mine.Add(l); }
         foreach (var l in panel.FindChildren("*", "Label", true, false).OfType<Label>())
         {
             if (l.HasMeta("ui41")) continue;
@@ -61,7 +97,18 @@ public partial class Main
         }
     }
 
-    void CompactWindowsTrack(Label l, bool help, string tag) => _compactWindowsLbls.Add(new CompactLabel { L = l, Help = help, Tag = tag, Shown = null, Tip0 = l.TooltipText ?? "" });
+    void CompactWindowsTrack(Label l, bool help, string tag, PanelContainer win = null, int lines = 0, bool answer = false)
+    {
+        if (lines > 0)   // a fixed height
+        {
+            l.MaxLinesVisible = lines; l.TextOverrunBehavior = TextServer.OverrunBehavior.TrimWordEllipsis;
+            if (lines == 1) { l.AutowrapMode = TextServer.AutowrapMode.Off; l.ClipText = true; }
+            float h = lines * l.GetLineHeight() + (lines - 1) * l.GetThemeConstant("line_spacing");
+            l.CustomMinimumSize = new Vector2(l.CustomMinimumSize.X, h);
+            if (l.MouseFilter == Control.MouseFilterEnum.Ignore) l.MouseFilter = Control.MouseFilterEnum.Pass;   // tooltip
+        }
+        _compactWindowsLbls.Add(new CompactLabel { L = l, Win = win, Help = help, Keep = lines > 0, Answer = answer, Tag = tag, Shown = null, Tip0 = l.TooltipText ?? "" });
+    }
 
     void CompactWindowsTick()
     {
@@ -73,6 +120,7 @@ public partial class Main
             foreach (var (p, t) in _compactWindowsWins) if (p.IsVisibleInTree()) CompactWindowsScan(p, t);
         }
         CompactWindowsHold();
+        CompactWindowsButtons(now);
         for (int i = _compactWindowsLbls.Count - 1; i >= 0; i--)
         {
             var e = _compactWindowsLbls[i];
@@ -82,28 +130,21 @@ public partial class Main
             if (!e.Help)
             {
                 // window status / debug text: the console only, so the window never changes size
-                if (e.L.Visible) e.L.Visible = false;
+                if (!e.Keep && e.L.Visible) e.L.Visible = false;
                 if (t == e.Full) continue;
                 e.Full = t;
+                if (e.Keep) e.L.TooltipText = t.Trim().Length > 0 ? t : e.Tip0;
+                if (e.Answer) CompactWindowsAnswer(e, t, now);
                 if (t.Trim().Length > 0 && !CompactWindowsLogged(t)) GD.Print($"[{e.Tag}] {t}");
                 continue;
             }
             if (t == e.Shown) continue;
             e.Full = t;
-            string s = e.Help ? CompactWindowsHelpShort(t) : CompactWindowsStatusShort(t);
-            if (s == t) { e.Shown = t; if (!e.Help) { e.L.TooltipText = e.Tip0; e.L.MouseDefaultCursorShape = Control.CursorShape.Arrow; } continue; }
-            if (!e.Help && !CompactWindowsLogged(t)) GD.Print($"[{e.Tag}] {t}");
+            string s = CompactWindowsHelpShort(t);
+            if (s == t) { e.Shown = t; continue; }
             e.L.Text = e.Shown = s;
-            e.L.TooltipText = e.Help ? t : t + "\n\n(click: open the console)";
+            e.L.TooltipText = t;
             if (e.L.MouseFilter == Control.MouseFilterEnum.Ignore) e.L.MouseFilter = Control.MouseFilterEnum.Pass;
-            if (!e.Help && !e.L.HasMeta("ui41click"))
-            {
-                e.L.SetMeta("ui41click", true);
-                e.L.MouseFilter = Control.MouseFilterEnum.Stop;
-                var lbl = e.L;
-                lbl.GuiInput += ev => { if (ev is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left && lbl.Text.EndsWith("(see console)")) { if (_conWin == null || !_conWin.Visible) ToggleConsole(); else _conWin.MoveToFront(); } };
-            }
-            if (!e.Help) e.L.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
         }
     }
 

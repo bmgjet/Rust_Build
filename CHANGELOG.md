@@ -32,6 +32,10 @@ The first open-source release.
 - <b>New Procedural Map</b>: Cancel with <b>Road tunnels (early)</b> on brings the open map back. Generating the same size and seed again no longer replaces the older map file.
 - <b>CopyPaste</b> import and export keep the skins of blocks and deployables.
 - <b>Road tunnels, caves and prefab snapping</b> work on a Ferrite client (Road tunnels could hang the program).
+- <b>Rebuild Underground Rail Network</b>: after an undo it no longer leaves the old and the new tunnels on the map together.
+- <b>Road Tunnel Generator</b>: Find Tunnels uses all processor cores and its bar moves.
+- <b>Underwater Lab Generator</b>: the lab just built is not counted as an overlap any more.
+- <b>Windows</b>: the answer to a button (for example why a cave was not built) comes as a notice, and the lines the guide tells you to read are back in their windows.
 - <b>Double Check Rocks</b> and rerunning the rock steps place the same number of rocks every time.
 - <b>Ferrite client</b>: monuments keep their cranes, chimneys and large buildings at a distance, and static elevators have their cars.
 - <b>New procedural map</b>: Coastal Cliffs no longer hangs on long steep coasts, and Esc cancels it.

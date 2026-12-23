@@ -19,7 +19,7 @@ public partial class Main
     Button _cvFixAll, _cvDeeper;
     bool _cvChecking;
 
-    void CaveEntranceRocksUi(VBoxContainer vb)
+    void CaveEntranceRocksUi(Container vb)
     {
         _cvRocksChk = new CheckBox { Text = "Rocks around the entrances", FocusMode = Control.FocusModeEnum.None, TooltipText = "Ring each sinkhole with the rock formations the game's own cave monuments use there, so the edge of the terrain hole can't show gaps" };
         vb.AddChild(_cvRocksChk);

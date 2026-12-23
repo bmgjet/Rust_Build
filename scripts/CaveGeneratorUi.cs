@@ -69,6 +69,13 @@ public partial class Main
             c.TooltipText = tip; c.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             grid.AddChild(l); grid.AddChild(c);
         }
+        void Row2(string label, SpinBox c, string tip, string label2, SpinBox c2, string tip2)   // two settings on one row
+        {
+            var h = new HBoxContainer(); h.AddThemeConstantOverride("separation", 8);
+            c.CustomMinimumSize = c2.CustomMinimumSize = new Vector2(80, 0); c.SizeFlagsHorizontal = c2.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            h.AddChild(c); h.AddChild(new Label { Text = label2, TooltipText = tip2, MouseFilter = Control.MouseFilterEnum.Pass }); h.AddChild(c2);
+            Row(label, h, tip); h.TooltipText = ""; c.TooltipText = tip; c2.TooltipText = tip2;
+        }
         SpinBox Spin(double min, double max, double step, string suffix = "") => new SpinBox { MinValue = min, MaxValue = max, Step = step, Suffix = suffix, CustomMinimumSize = new Vector2(150, 0), SelectAllOnFocus = true };
 
         var sizeRow = new HBoxContainer();
@@ -78,16 +85,16 @@ public partial class Main
         _cvSize = new Label { Modulate = new Color(1, 1, 1, 0.7f) }; sizeRow.AddChild(_cvSize);
         Row("Size (cells)", sizeRow, "Width (west–east) × length (south–north) of the cave area in 15 m cells.");
         _cvDensity = Spin(5, 100, 1, "%"); Row("Fill", _cvDensity, "How much of the area the tunnels cover.");
-        _cvBranch = Spin(0, 100, 1, "%"); Row("Branching", _cvBranch, "Low: long winding tunnels. High: many short side branches.");
-        _cvLoops = Spin(0, 100, 1, "%"); Row("Loops", _cvLoops, "Chance that two tunnels next to each other are joined, so there is more than one way round. Dead ends are always joined into loops (no cave piece closes a tunnel).");
+        _cvBranch = Spin(0, 100, 1, "%"); _cvLoops = Spin(0, 100, 1, "%");
+        Row2("Branching", _cvBranch, "Low: long winding tunnels. High: many short side branches.", "Loops", _cvLoops, "Chance that two tunnels next to each other are joined, so there is more than one way round. Dead ends are always joined into loops (no cave piece closes a tunnel).");
         var pocketRow = new HBoxContainer();
         _cvPockets = Spin(0, 40, 1); _cvPockets.CustomMinimumSize = new Vector2(80, 0); pocketRow.AddChild(_cvPockets);
         _cvPocketSizeOpt = new OptionButton { FocusMode = Control.FocusModeEnum.None };
         foreach (var n in CvPocketSizes) _cvPocketSizeOpt.AddItem(n);
         pocketRow.AddChild(_cvPocketSizeOpt);
         Row("Building pockets", pocketRow, "Number and size of the caves' building pockets (open rooms where players can build, like in the game's caves). Small 2×2, medium 3×3, large 4×4 foundations. Each takes a 2 × 2 cell block.");
-        _cvSlopes = Spin(0, 100, 1, "%"); Row("Slopes", _cvSlopes, "Share of straight tunnels that climb or drop 3 m, so the cave has several floor heights.");
-        _cvLevels = Spin(0, 8, 1); Row("Height range", _cvLevels, "How many 3 m steps the floor may climb or drop from the centre (0 = all on one level).");
+        _cvSlopes = Spin(0, 100, 1, "%"); _cvLevels = Spin(0, 8, 1);
+        Row2("Slopes", _cvSlopes, "Share of straight tunnels that climb or drop 3 m, so the cave has several floor heights.", "Height range", _cvLevels, "How many 3 m steps the floor may climb or drop from the centre (0 = all on one level).");
         var entrRow = new HBoxContainer();
         _cvEntr = Spin(0, 12, 1); _cvEntr.CustomMinimumSize = new Vector2(80, 0); entrRow.AddChild(_cvEntr);
         _cvEntrStyleOpt = new OptionButton { FocusMode = Control.FocusModeEnum.None };
@@ -113,11 +120,12 @@ public partial class Main
         vb.AddChild(grid);
         _cvHoleChk = new CheckBox { Text = "Open the terrain at the entrances", FocusMode = Control.FocusModeEnum.None, TooltipText = "Cut a hole in the terrain (alpha) over each sinkhole, like the game's cave monuments" };
         vb.AddChild(_cvHoleChk);
-        CaveEntranceRocksUi(vb);
+        var rocksRow = new HBoxContainer(); rocksRow.AddThemeConstantOverride("separation", 12); vb.AddChild(rocksRow);
+        CaveEntranceRocksUi(rocksRow);
         _cvGroupChk = new CheckBox { Text = "Group the pieces (a click selects the whole cave)", FocusMode = Control.FocusModeEnum.None };
         vb.AddChild(_cvGroupChk);
         _cvPreviewChk = new CheckBox { Text = "Show preview outline", ButtonPressed = true, FocusMode = Control.FocusModeEnum.None, TooltipText = "Draw the cave through the terrain before building (tunnels orange, slopes yellow, building pockets green, entrances cyan)" };
-        vb.AddChild(_cvPreviewChk);
+        rocksRow.AddChild(_cvPreviewChk);
         _cvStats = new Label { Modulate = new Color(1, 1, 1, 0.8f), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(400, 0) };
         vb.AddChild(_cvStats);
         var build = new Button { Text = "Build Cave", FocusMode = Control.FocusModeEnum.None, TooltipText = "Place the pieces on the map as one undo step" };

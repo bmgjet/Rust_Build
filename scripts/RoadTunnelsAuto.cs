@@ -103,20 +103,31 @@ public partial class Main
             var dir = (pb - pa).Normalized();
             float psi0 = Mathf.RadToDeg(Mathf.Atan2(dir.X, dir.Y));
             var mid = (pa + pb) * 0.5f;
-            int tries = 0;
-            foreach (float dpsi in new[] { 0f, 10f, -10f, 20f, -20f, 30f, -30f })
+            int tries = 0, done = 0, limit = 8 + 4 * s.PerPair;
+            foreach (var n in new[] { "str", "slope_a", "slope_b", "bend", "exit" }) RtlGet(n);   // read once, before the threads
+            float[] turns = { 0f, 10f, -10f, 20f, -20f, 30f, -30f }, offs = { 0f, 60f, -60f, 120f, -120f, 200f, -200f, 300f, -300f };
+            foreach (float dpsi in turns)
             {
+                if (cancelled() || cands.Count >= limit) break;
                 float psi = psi0 + dpsi; var f3 = RtlDir(psi); var f = new Vector2(f3.X, f3.Z); var r = new Vector2(f.Y, -f.X);
-                foreach (float off in new[] { 0f, 60f, -60f, 120f, -120f, 200f, -200f, 300f, -300f })
+                // side by side on all cores; put together in order below, so the result is the same every time
+                var part = new (List<RtlPlan> found, int tries)[offs.Length];
+                System.Threading.Tasks.Parallel.For(0, offs.Length, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = System.Math.Max(1, System.Environment.ProcessorCount - 1) }, oi =>
                 {
-                    if (cancelled()) break;
+                    var found = new List<RtlPlan>(); int tried = 0; float off = offs[oi];
+                    Search(); part[oi] = (found, tried);
+                    int d = System.Threading.Interlocked.Increment(ref done);
+                    progress?.Invoke((ei + d / (float)(turns.Length * offs.Length)) / edges.Count, $"pair {ei + 1} / {edges.Count}: direction {(d - 1) / offs.Length + 1} / {turns.Length}, {cands.Count} valid so far");
+                    void Search()
+                    {
+                    if (cancelled()) return;
                     var o = mid + r * off;
-                    if (RtlGround(o.X, o.Y) > 0.5f || cands.Count >= 8 + 4 * s.PerPair) continue;
+                    if (RtlGround(o.X, o.Y) > 0.5f) return;
                     // first land going back from the strait centre (island a side) and forward (island b side)
                     float ta = float.NaN, tb = float.NaN;
                     for (float t = 0; t > -s.MaxLen * 0.5f; t -= 6f) { var q = o + f * t; if (RtlGround(q.X, q.Y) > 0.5f) { ta = t; break; } }
                     for (float t = 0; t < s.MaxLen * 0.5f; t += 6f) { var q = o + f * t; if (RtlGround(q.X, q.Y) > 0.5f) { tb = t; break; } }
-                    if (float.IsNaN(ta) || float.IsNaN(tb)) continue;
+                    if (float.IsNaN(ta) || float.IsNaN(tb)) return;
                     for (int ka = 0; ka < 20 && !cancelled(); ka++)
                     {
                         var A = o + f * (ta - 10f - 25f * ka);
@@ -128,13 +139,15 @@ public partial class Main
                             if (n < 2 || (n + 2) * RtlCell > s.MaxLen) continue;
                             var B = A + f * ((n + 2) * RtlCell);
                             if (!RtlPortalSpot(B, -f, out _)) continue;
-                            tries++;
+                            tried++;
                             var pl = RtlSolve(new Vector3(A.X, floorA, A.Y), psi, RtlTokens(0, 0, n, 0, 0), s);
-                            if (pl.Ok) { pl.Cost += pl.Raise * 0.4f; cands.Add(pl); break; }
+                            if (pl.Ok) { pl.Cost += pl.Raise * 0.4f; found.Add(pl); break; }
                         }
                     }
-                }
-                progress?.Invoke((ei + (dpsi == 0 ? 0.1f : 0.5f)) / edges.Count, $"pair {ei + 1} / {edges.Count}: {tries} routes tried, {cands.Count} valid");
+                    }
+                });
+                foreach (var (found, tried) in part)
+                    if (found != null && cands.Count < limit) { cands.AddRange(found); tries += tried; }
             }
             int got = 0;
             foreach (var c in cands.OrderBy(c => c.Cost))

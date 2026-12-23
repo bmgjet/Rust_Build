@@ -316,12 +316,14 @@ public partial class Main
         return l;
     }
 
-    async Task<List<UwLab>> UwPlanAsync(UwSettings s, bool auto, Action<string> info)
+    async Task<List<UwLab>> UwPlanAsync(UwSettings s, bool auto, Action<string> info, bool preview = false)
     {
         if (!UwPrepare()) { info?.Invoke("underwater lab pieces not found in the game files"); return new List<UwLab>(); }
         var spots = UwSpotsFor(s, auto, out var why);
         var labs = await Task.Run(() => UwGrowAll(s, spots));
-        foreach (var lab in labs) UwValidate(s, lab, null);
+        // the preview shows what Regenerate would build in place of the lab just made
+        var skip = preview && _uwLastOp != null && _undoTop > 0 && _undoStack[_undoTop - 1] == _uwLastOp ? new HashSet<Inst>(_uwLastBuilt) : null;
+        foreach (var lab in labs) UwValidate(s, lab, skip);
         info?.Invoke(why);
         return labs;
     }
@@ -388,7 +390,7 @@ public partial class Main
         var sw = System.Diagnostics.Stopwatch.StartNew();
         var s = _uw.Clone();
         string why = "";
-        var labs = await UwPlanAsync(s, _uwModeOpt.Selected == 1, w => why = w);
+        var labs = await UwPlanAsync(s, _uwModeOpt.Selected == 1, w => why = w, preview: true);
         if (gen != _uwPreviewGen) return "superseded";
         _uwPreviewLabs = labs;
         int mods = labs.Sum(l => l.Modules), pcs = labs.Sum(l => l.Segs.Count(x => !x.Start)), ent = labs.Sum(l => l.Segs.Count(x => x.Entrance)), fl = labs.Count == 0 ? 0 : labs.Max(l => l.Segs.Where(x => x.Link?.Folder == 1 || x.Start).Select(x => x.Floor).DefaultIfEmpty().Max());
