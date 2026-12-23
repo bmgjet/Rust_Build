@@ -188,13 +188,26 @@ public partial class Main
         s.MapNote = _world == null ? "No map is open: positions are shown without terrain."
             : !sizeOk ? $"Map size differs: the demo was recorded on a {h.Size} m map, {mapName} is {size} m — positions will not line up with the terrain."
             : h.Procedural ? $"Procedural map {h.Size} m, seed {h.Seed}." : $"Recorded on {h.MapFileName}; playing over {mapName}.";
+        // same size but another map: the demo's trees, rocks and ore do not stand on this ground (a blank map is flat on purpose)
+        bool otherMap = false;
+        if (s.MapMatches && _heightRaw != null && _world.prefabs is { Count: > 0 })
+        {
+            var off = d.Ents.Where(e => e.Kind == DemKind.Resource && e.Xf.Count > 0 && e.Xf.Par[0] == 0).Take(2000)
+                .Select(e => Math.Abs(e.Xf.P[0].Y - SampleTerrain(e.Xf.P[0].X, -e.Xf.P[0].Z))).OrderBy(v => v).ToList();
+            if (off.Count >= 50 && off[off.Count / 2] > 3f)
+            {
+                otherMap = true; s.MapMatches = false;
+                s.MapNote = $"{mapName} is not the map of this demo: its trees and rocks are not at the height of this ground."
+                    + (h.Procedural ? $" It was recorded on the procedural map {h.Size} m, seed {h.Seed}." : $" It was recorded on {h.MapFileName}.");
+            }
+        }
         s.TerrainLos = s.MapMatches;
         var lp = d.LocalPlayer ?? d.Players.FirstOrDefault(p => !p.Npc);
         s.Watch = lp?.Ix ?? -1;
         s.Ms = 0; s.LastMs = -1;
         foreach (var w in d.Warnings) GD.Print("[demo] warning: " + w);
         GD.Print("[demo] " + d.Summary());
-        if (!sizeOk) Notify(s.MapNote, LogWarn);
+        if (!sizeOk || otherMap) Notify(s.MapNote, LogWarn);
         if (d.Warnings.Count > 0) Notify($"Demo read with {d.Warnings.Count} warning(s): {d.Warnings[0]}", LogWarn);
         DemShowWindow();   // DemoUi.cs
         DemSetCam(lp != null ? DemCamFollow : DemCamFree);

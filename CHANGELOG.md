@@ -42,6 +42,7 @@ The first open-source release.
 - <b>Ferrite client</b>: prefabs with their own size (wanted posters, large door barricades and others) are placed at that size, and the library filter finds entities, spawners and vehicles.
 - <b>Open Server Save</b>: a blank map can be up to 8000 m, and it is offered when the map of the save was not opened (password not entered). The save no longer opens on another map that was still open.
 - <b>Boats on a Ferrite client</b>: triangle floors no longer show a grey grid.
+- <b>Demo Player</b> says so when the open map is not the one the demo was recorded on, also when both have the same size.
 - <b>Tool windows</b> no longer show their title twice.
 - <b>Co-op</b>: another player at the same place as your camera no longer blocks the view.
 - <b>Command line and Job Editor</b>: procedural maps get the same last steps as in the New Procedural Map window (bridges, road ends, floating rocks, final check); <code>"finish": false</code> gives the bare generator.
