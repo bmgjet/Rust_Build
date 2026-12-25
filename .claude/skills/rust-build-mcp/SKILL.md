@@ -78,6 +78,12 @@ what moved under buildings and roads.
 - `entrance_bunker_*` is a low dome with a ladder shaft at local x -1.6..2, z -5..-2. Level the ground to its y for 13 m around, make holes only in the
   alpha cells the shaft touches, and cover what is left of the holes beside the dome with flat `terrain_blend_cube` pieces.
 - Two cubes with a face in the same plane flicker: make one of them 1 cm bigger.
+- Before you put colliders on a model that has none, measure it: `raycast` with `only_ids` hits drawn models without colliders. The stairs in
+  `cargo_ship_hull_interior` (and `_b`, which has no collider at all) rise 3 m over 3 m, from 5.4 to 8.4 m beside the centre line, at x -30.7 / 8.3 and
+  (`_b`, own origin) -20.7 / 12.3. A ramp must follow the step edges down to the floor. Close the doorways in the end walls with `ship_door_static`.
+- Terrain holes on a big map are coarse (8 km: 3.9 m per cell) and are read bilinearly with a limit of 0.5, so a manhole or bunker hatch near a cell
+  edge can be covered by ground after placing a monument. Check every ladder shaft (`prefab_components` query `TriggerLadder`, from_root) whose foot is
+  under the ground: the bilinear alpha over the whole opening should be below 0.4, and the cells beside it should have a floor under them.
 - Leave door openings of at least 1.2 x 2.2 m and floors with 2.7 m of room if people should walk in. Test with `raycast`.
 - Place names on the in-game map: place `assets/bundled/prefabs/modding/volumes_and_triggers/monument_marker.prefab` with
   `map_category` = the name.

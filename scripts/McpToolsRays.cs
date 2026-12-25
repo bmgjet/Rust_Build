@@ -32,7 +32,8 @@ public partial class Main
             McpS.Obj(new[] { "rays" }, ("rays", McpS.Arr(McpS.Obj(new[] { "x", "y", "z", "dx", "dy", "dz" }, ("x", McpS.Num("origin x (m)")), ("y", McpS.Num("origin y (m)")),
                     ("z", McpS.Num("origin z (m)")), ("dx", McpS.Num("direction x")), ("dy", McpS.Num("direction y")), ("dz", McpS.Num("direction z")),
                     ("max", McpS.Num("Longest distance (m, default 1000)."))), "Rays to cast.", 1, 5000)),
-                ("ignore_ids", McpS.Arr(McpS.Str(null), "Prefab ids to ignore.", null, 5000)), ("terrain", McpS.Bool("Hit the terrain too (default true).", true)),
+                ("ignore_ids", McpS.Arr(McpS.Str(null), "Prefab ids to ignore.", null, 5000)),
+                ("only_ids", McpS.Arr(McpS.Str(null), "Hit only these prefabs, also the ones without a collider (to measure a model that is only drawn); add terrain false to leave the ground out.", null, 200)), ("terrain", McpS.Bool("Hit the terrain too (default true).", true)),
                 ("compact", McpS.Bool("Only distances and back flags: {t: [..], back: [0/1..]} (default false).", false))), "map", a =>
             {
                 var rays = a.Arr("rays");
@@ -42,6 +43,12 @@ public partial class Main
                 {
                     var byId = McpInstById(); ign = new HashSet<Inst>();
                     foreach (var n in a.Arr("ignore_ids")) { string id = (string)n; if (byId.TryGetValue(id, out var ins)) ign.Add(ins); else errs.Add((JsonNode)$"{id}: no such prefab"); }
+                }
+                List<Inst> only = null;
+                if (a.Has("only_ids"))
+                {
+                    var byId = McpInstById(); only = new List<Inst>();
+                    foreach (var n in a.Arr("only_ids")) { string id = (string)n; if (byId.TryGetValue(id, out var ins)) only.Add(ins); else errs.Add((JsonNode)$"{id}: no such prefab"); }
                 }
                 bool terrain = a.Bool("terrain", true), compact = a.Bool("compact", false);
                 var ts = new JsonArray(); var bs = new JsonArray(); var outp = new JsonArray();
@@ -54,7 +61,8 @@ public partial class Main
                     if (d.LengthSquared() < 1e-12f) throw new McpArgException($"ray {k}: direction is zero");
                     d = d.Normalized();
                     float max = Mathf.Clamp(r.F("max", 1000f), 0f, 10000f);
-                    bool got = McpRayAt(o, d, max, ign, terrain, out float t, out var nrm, out var hit, out bool back);
+                    float t; Vector3 nrm; Inst hit; bool back;
+                    bool got = only != null ? McpRayOnly(o, d, max, only, terrain, out t, out nrm, out hit, out back) : McpRayAt(o, d, max, ign, terrain, out t, out nrm, out hit, out back);
                     k++;
                     if (compact) { ts.Add(got ? (JsonNode)Math.Round(t, 3) : null); bs.Add((JsonNode)(got && back ? 1 : 0)); continue; }
                     var j = new JsonObject { ["t"] = got ? Math.Round(t, 3) : null };
@@ -72,6 +80,20 @@ public partial class Main
                 if (errs.Count > 0) res["errors"] = errs;
                 return McpResult.Of(res);
             });
+    }
+
+    // As McpRayAt, but only against the given prefabs, whether they have colliders or not.
+    bool McpRayOnly(Vector3 o, Vector3 d, float maxT, List<Inst> only, bool terrain, out float t, out Vector3 normal, out Inst hit, out bool back)
+    {
+        t = maxT; normal = Vector3.Up; hit = null; back = false;
+        bool any = false;
+        if (terrain && RayTerrain(o, d, out var th) && o.DistanceTo(th) <= t) { t = o.DistanceTo(th); normal = TerrainNormal(th); any = true; }
+        foreach (var ins in only)
+        {
+            if (!InstAlive(ins) || !McpRayMesh(ins, o, d, t, out float tr, out var nn, out bool bk)) continue;
+            if (tr < t) { t = tr; normal = nn; hit = ins; back = bk; any = true; }
+        }
+        return any;
     }
 
     // The nearest solid along o + d·t, 0 <= t <= maxT (Godot space, d unit).

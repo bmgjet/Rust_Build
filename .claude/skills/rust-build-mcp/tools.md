@@ -67,7 +67,7 @@ Arguments and examples: `help` {tool}, or `get_guide` {topic: "commands"}. **Bol
 | `prefab_sockets` | Join points of modular prefabs (rail pieces, sewer tunnels, underwater lab modules, train tunnel cells and stairs), as View ▸ Show Sockets draws them: name, type, male / female, position and forward direction | id, path |
 | `prefab_hide_lock` | Hide prefabs (invisible, can't be clicked) or lock them (visible, can't be selected, moved or deleted), like Edit ▸ Hide / Lock | ids, all, hidden, locked |
 | `surface_height` | Height of the first solid surface straight down at each point: the top of a prefab (foundation, floor, rock, cliff, deployable…) or the terrain, whichever is higher (up to 500 points) | **points**, from_y, ignore_ids |
-| `raycast` | Cast rays in any direction and return the first solid each one hits (up to 5000 rays per call) | **rays**, ignore_ids, terrain, compact |
+| `raycast` | Cast rays in any direction and return the first solid each one hits (up to 5000 rays per call) | **rays**, ignore_ids, only_ids, terrain, compact |
 
 ## Monuments and custom prefabs
 
