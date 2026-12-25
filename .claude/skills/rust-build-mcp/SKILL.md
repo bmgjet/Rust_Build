@@ -37,6 +37,8 @@ Scripts can speak to it directly, which is the best way to send big grids and to
 - `prefab_query` returns at most 1000: use `offset` / `next_offset`, or ask per area.
 - `surface_height` takes at most 500 points per call, `prefab_place` 2000 items.
 - `screenshot` with an explicit camera height is absolute: read the ground first, or the camera is under the terrain.
+  For many pictures pass `fov` and `draw_distance` "editor": they are drawn off screen in well under a second once the area is loaded. Take each
+  picture twice, or wait until `editor_status` counts all prefabs: a map that is still loading shows empty places.
 
 ## 4. Order of work
 
@@ -69,6 +71,10 @@ what moved under buildings and roads.
   `assets/scenes/release/hapisislandterrain/waterfall/waterfall.prefab` falls 37 m and is 20 m wide, flowing towards its own +x from its origin at the lip.
 - Players can build inside a prefab when a thin `invisible_collider` (a 1 m cube: scale = size in metres) lies on the floor. In a cargo ship that is the
   three rooms in the deck block, 18 x 18 m behind the side doors, floor at y 12; at scale 1 they are 3 m high, so stretch the ship's height by 1.2.
+- The cargo ship hull has four open doorways, at local x 2.25 and 18.75 on both sides (z +-11.95, y 9): close them with `door.hinged.cargo_ship_side`
+  (yaw 90 / -90, dark side out). Behind them belongs `cargo_ship_hull_interior`, placed at the hull's own origin, with its floor at y 6. The raised cargo
+  decks are at local y 15, x -25..-10, 2..17 and 29..44, z -9..9: put containers there lengthwise, crosswise they stick out over the side.
+- Ladder props can't be climbed by themselves: put a `ladder_trigger` (a 1 m cube: scale = size) over them.
 - `entrance_bunker_*` is a low dome with a ladder shaft at local x -1.6..2, z -5..-2. Level the ground to its y for 13 m around, make holes only in the
   alpha cells the shaft touches, and cover what is left of the holes beside the dome with flat `terrain_blend_cube` pieces.
 - Two cubes with a face in the same plane flicker: make one of them 1 cm bigger.
@@ -153,7 +159,10 @@ strip has spread. Editor versions before 1.0.0 beta's fix widened it on every re
 4. River beds stay below the water; roads and rails do not jump at crossings.
 5. `prefab_query` "autospawn/monument": count each type per island against what the user asked for.
 6. `render_map` of the whole map, and `screenshot` of each town and big monument from two sides.
-7. Say what you did not test. These checks do not replace loading the map on a Rust server.
+7. Look at every landmark from close by; numbers miss things. Typical finds: wheels or legs in the air on one side, a house sunk into a slope, cubes that
+   touch nothing, steps with air below. Measure the gap under all four corners of a prop with `raycast`, not only under its lowest point. Things on
+   wheels are turned onto the slope, buildings get a solid base; thin poles under a floating thing look wrong.
+8. Say what you did not test. These checks do not replace loading the map on a Rust server.
 
 ## 9. Manners
 
