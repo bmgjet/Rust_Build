@@ -61,6 +61,10 @@ what moved under buildings and roads.
 - Rust's wooden cabins (`wooden_cabin_a` to `f`) are open frames without a floor. Level the ground to 5 cm above the cabin's origin under
   the whole footprint, or add one `cabin_floor_a` scaled 2 x 1 x 3 at the same place, plus steps where the door is over 0.25 m up. Check
   with rays straight down inside every room.
+- Boats: `vehicle_add` with `rowboat.prefab` or `tugboat.prefab` at y 0. The `_static` rowboats and `tugboat_a` are scenery and do not
+  move with the waves. A tugboat needs about 25 x 9 m of water, 3 m deep.
+- `cargo_ship_crew_building` is an empty shell: use solid blocks, or close every door. `white_cube` glows bright white: take
+  `concrete_cube` unless that is wanted.
 - Leave door openings of at least 1.2 x 2.2 m and floors with 2.7 m of room if people should walk in. Test with `raycast`.
 - Place names on the in-game map: place `assets/bundled/prefabs/modding/volumes_and_triggers/monument_marker.prefab` with
   `map_category` = the name.
