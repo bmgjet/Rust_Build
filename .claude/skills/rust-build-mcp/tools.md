@@ -58,6 +58,7 @@ Arguments and examples: `help` {tool}, or `get_guide` {topic: "commands"}. **Bol
 | `prefab_transform` | Move, rotate or scale placed prefabs by id (one undo step) | **items** |
 | `prefab_duplicate` | Copy placed prefabs, one undo step; returns the new ids | ids, group, count, dx, dy, dz, rotate_by, mirror |
 | `prefab_snap` | Put prefabs' origins on the ground (terrain or sea bed), on the water surface (sea, lakes, rivers, prefab pools), like the Inspector's snap buttons, or on the surface below them (to surface: the first prefab top or terrain under the origin, as surface_height; the prefab itself and the other members of its group are ignored, and the ray starts 1 m above the origin unless from_y is given); one undo step | ids, to, from_y, height_offset |
+| `text_place` | Write a sign with Rust's letter prefabs: dark board, chosen facing and letter height, copy on the back | **text**, **x**, **y**, **z**, **facing**, letter_height, both_sides, board, board_depth |
 | `prefab_set_category` | Set the category text placed prefabs carry in the map file (one undo step) | **items** |
 | `prefab_name` | Give placed prefabs a name that is saved with the map (the RustBuild data, not the game's prefab list) and shows in prefab_query and prefab_export, for example the door a layout converter should lock ("boss_door") | **items** |
 | `prefab_delete` | Delete prefabs (one undo step): by ids, or every prefab in an area / matching query words / category (at least one filter) | ids, query, category, shape, x, z, radius, x0, z0, x1, z1 |

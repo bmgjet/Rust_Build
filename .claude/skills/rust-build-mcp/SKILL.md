@@ -58,10 +58,34 @@ what moved under buildings and roads.
 - Build a landmark once, save it with `custom_prefab_save`, place it with `custom_prefab_place`.
 - Fit the ground to the building, not the other way round: flat over the footprint plus 2-4 m, then a soft slope. Give each house
   its own small pad on a hillside; one big pad makes cliffs. Sink foundations 0.2-0.5 m.
+- Rust's wooden cabins (`wooden_cabin_a` to `f`) are open frames without a floor. Level the ground to 5 cm above the cabin's origin under
+  the whole footprint, or add one `cabin_floor_a` scaled 2 x 1 x 3 at the same place, plus steps where the door is over 0.25 m up. Check
+  with rays straight down inside every room.
 - Leave door openings of at least 1.2 x 2.2 m and floors with 2.7 m of room if people should walk in. Test with `raycast`.
 - Place names on the in-game map: place `assets/bundled/prefabs/modding/volumes_and_triggers/monument_marker.prefab` with
   `map_category` = the name.
+- Signs: `text_place`. The letters are white and one-sided, so give them a dark board, face them to the reader, and use
+  `both_sides` for signs that stand free. The small letters can look
+  ragged in screenshots; judge size and direction there, not sharpness.
 - Paint **Building** topology under them and erase Forest and Field there, so grass and trees do not spawn inside.
+
+### Keep the prefab count down
+
+Every prefab costs load time and memory. Count them with `editor_status`, and the most used ones with `prefab_query`.
+
+- Look for a Rust prefab before you build a thing from cubes: `prefab_search`. One tugboat, F-15, wind turbine, truck, trailer,
+  dump truck, cargo ship part, crane or wooden cabin replaces 10-90 cubes and looks better. It does not have to match exactly.
+- Place the candidates in a row over the sea, take pictures with labels, read their size with `with_bounds`, choose, then delete the row.
+- Join cubes of one material that touch into one longer cube. Drop cubes nobody can see. Glass is see-through: what is behind it counts as seen.
+- Small generated rocks lie in clusters. Keep one rock per 10-12 m, scale it up to at most 1.8 times, delete the others. Leave the
+  ones near roads, rails and buildings.
+- Boats need water under the whole hull: compare the ground with the draught at several points, not only in the middle.
+
+### Rocks and cliffs are open at the back
+
+`rock_formation_*` and `cliff_*` meshes have no back and no bottom. Where one sticks out, players see into it. `raycast`
+marks such hits with `back`: true: shoot at the rock from eye height all around it. Skip places where rays on all sides hit backs, because the
+viewer is inside a rock there. Turning or sinking the rock seldom helps on a slope; deleting it does. Then test its neighbours again.
 
 ## 6. Monuments, rails and roads like a procedural map
 
@@ -76,6 +100,14 @@ Use Rust's own generator on the open map: `procgen_steps` lists the steps, `proc
   along every road, also in the middle of finished towns.
 - Rails: curves of 25 m radius at the very least, 150 m where there is room; grades under 9 %. Look at the angle between
   neighbouring nodes; the ring rail can come out with a sharp corner.
+- Every track end that joins another must have the same height as the track it joins, not only the same place. Compare the node heights
+  after each terrain step: 2 m apart looks fine from above and no train can switch there.
+- Longer lines of your own: find the way with a search over the height grid (cost for slope, cuts, roads, water, buildings), limit
+  the height profile to 8 %, fix it at junctions and bridge decks, shape the bed from the profile, then ramp the crossing roads.
+- Then shoot rays along the track at 1.2 and 3.4 m height: what they hit is in the way of trains.
+- The Train Yard needs its track on the rail network, or no wagon reaches the unloader. `prefab_sockets` {id} lists its rail ends; the
+  through track past the unloading tower has two (`rail end 1` and `rail end 6` on `trainyard_1`). Join both to the main line, start the
+  curves along the socket's `forward`, then `rail_snap` start and end: it says "rail connection (0.01 m)". The rail step can leave them out.
 - `rail_snap` joins the nearest track end. At a tunnel exit start close to the outer end or it takes the inner one.
 - A tunnel exit to the surface needs ground at the height of its portal. Check that before you keep it; move it to another tunnel
   cell when the portal ends on a cliff.
@@ -103,6 +135,7 @@ strip has spread. Editor versions before 1.0.0 beta's fix widened it on every re
 ## 8. Checks before you call it done
 
 1. `validate` {checks: ["layout", "double_check", "ch47", "save"]}; use `fix: true` for floating and buried prefabs, then run it again.
+   After any change of the ground, compare old and new heights under everything that stands there and move it along.
 2. Walk every road and rail with `surface_height` (every 5 m): a prefab hit more than 0.35 m above the ground is in the way.
    Bridge decks, tunnels and wires overhead are fine.
 3. Every monument has a road or trail (oil rigs, labs, caves and lighthouses do not need one).
