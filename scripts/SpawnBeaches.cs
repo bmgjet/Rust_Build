@@ -35,7 +35,7 @@ public partial class Main
     SpawnBeachStats SpawnBeachesCheck(bool force = false)
     {
         if (_topo == null || _topoRes < 2 || _heightSize <= 0) return null;
-        string sig = $"{_undoTop}:{_undoStack.Count}:{_topoRes}:{instances.Count}:{_heightSize}:{MapFile}";
+        string sig = $"{_editRev}:{_undoTop}:{_undoStack.Count}:{_topoRes}:{instances.Count}:{_heightSize}:{MapFile}";
         if (!force && sig == _spawnBeachesSig && _spawnBeachesStat != null) return _spawnBeachesStat;
         BsComputeMask();
         int tr = _topoRes; float size = _heightSize, half = size * 0.5f, cell = size / tr;

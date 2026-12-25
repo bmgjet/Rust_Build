@@ -13,7 +13,7 @@ The first open-source release.
 - <b>Windows open in the right layout</b>: the Tattoo Editor, Skin Editor, Skin Creator, Bundle Explorer, Co-op and Brush windows no longer open with their contents squashed until you resize them.
 - <b>Quieter start</b>: the "Ferrite client loaded" message is gone.
 - <b>Less memory on a Ferrite client</b>: about 2 GB less after a large map has loaded. Unused models and textures are now unloaded, and the video memory limit in Preferences also applies to Ferrite textures.
-- <b>Native environment</b>: grass and plants reuse their memory while the camera moves, and switching native water or native environment off frees what they used.
+- <b>Native environment</b>: grass and plants reuse their memory while the camera moves, and switching native water or native environment off frees what they used. Its small rocks and plants follow every terrain change again: with a full undo history they stayed at the old height and floated or sank.
 - <b>Play mode</b>: leaving play mode gives its collision memory back.
 - <b>Smaller download</b>: the Windows and Linux programs leave out the parts of .NET that Rust Build does not use (the Windows program is about 38 MB smaller).
 - <b>Faster start and map loading</b>: the game files and ground textures are read while the splash screen shows, and the ground textures are kept when you open another map.

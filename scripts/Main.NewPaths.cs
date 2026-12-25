@@ -244,6 +244,7 @@ public partial class Main
     // Rebuild decimated float grid _terrH (world Y) from full-res _heightRaw (int16). Cheap: samples^2 reads.
     void RecomputeDecimated()
     {
+        _editRev++;
         int samples = _terrSamples, res = _heightRes;
         for (int i = 0; i < samples; i++)
         {
