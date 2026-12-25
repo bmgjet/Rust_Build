@@ -17,13 +17,16 @@ namespace RustWorldGen
         static int _res;
 
         public static bool Active => _cells != null;
+        /// <summary>Paths a run leaves alone (WorldGenConfig.OnlyPaths): no fade over them either.</summary>
+        internal static readonly List<PathList> Kept = new();
 
         /// <summary>The carriageways of these paths (their points as they are now), each cell keeping the nearest one.</summary>
         public static void Build(IEnumerable<PathList> paths)
         {
             var hm = TerrainMeta.HeightMap; if (hm == null) { Clear(); return; }
             _res = hm.res; _cells = new Dictionary<int, Cell>(); _ids = new Dictionary<PathList, int>();
-            foreach (var pl in paths)
+            var all = new List<PathList>(paths); all.AddRange(Kept);
+            foreach (var pl in all)
             {
                 if (pl?.Path == null || _ids.ContainsKey(pl)) continue;
                 int id = _ids.Count; _ids[pl] = id;

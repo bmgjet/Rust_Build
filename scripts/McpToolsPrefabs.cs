@@ -436,7 +436,7 @@ public partial class Main
             "Refuses a second copy of the same monument unless allow_duplicate is true (Rust maps should not repeat unique monuments). " +
             "Example: {\"name\": \"Launch Site\", \"x\": -600, \"z\": 400, \"yaw\": 90}.",
             McpS.Obj(new[] { "x", "z" }, ("path", McpS.Str("Monument prefab path.")), ("name", McpS.Str("Monument map name (if no path).")), ("x", McpS.Num("x (m)")), ("z", McpS.Num("z (m)")),
-                ("yaw", McpS.Num("Yaw (deg clockwise from north, default 0).", null, null, 0)), ("y", McpS.Num("Height; default: the ground at x, z.")),
+                ("yaw", McpS.Num("Yaw (deg clockwise from north, default 0).", null, null, 0)), ("y", McpS.Num("Height; default: the ground at x, z (oil rigs, fishing villages, lighthouses, harbors: sea level).")),
                 ("terrain", McpS.Bool("Apply the terrain stamp (default true).", true)), ("allow_duplicate", McpS.Bool("Allow a second copy (default false).", false))), "edit map", a =>
             {
                 string path = a.Opt("path")?.Trim().ToLowerInvariant();
@@ -456,7 +456,7 @@ public partial class Main
                     var dup = instances.FirstOrDefault(i => InstAlive(i) && string.Equals(InstPath(i), path, StringComparison.OrdinalIgnoreCase));
                     if (dup != null) { var dp = dup.Node.GlobalPosition; throw new McpArgException($"This monument is already on the map (id {NetIdOf(dup)} at {dp.X:F0}, {-dp.Z:F0}). Pass allow_duplicate: true to place another."); }
                 }
-                float y = a.Has("y") ? a.F("y") : McpGroundY(x, z);
+                float y = a.Has("y") ? a.F("y") : path.Contains("/monument/offshore/") || path.Contains("/monument/fishing_village/") || path.Contains("/monument/lighthouse/") ? 0f : path.Contains("/monument/harbor/") ? 1f : McpGroundY(x, z);   // the generator stands these at sea level
                 var gpos = McpG(x, y, z);
                 var node = PlacePrefab(go, path, gpos, 0f);
                 if (node == null || CountMeshes(node) == 0) { node?.QueueFree(); throw new McpArgException(path + " has no model to place"); }

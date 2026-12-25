@@ -63,7 +63,7 @@ public class GenerateCliffTopology : ProceduralComponent
 				Process(i, z, KeepExisting);
 			}
 		});
-		ImageProcessing.Dilate2D(map, res, res, 4194306, 1, delegate(int x, int y)
+		ImageProcessing.Dilate2D(map, res, res, RustWorldGen.WorldGenContext.SpreadMask(4194306, 2), 1, delegate(int x, int y)
 		{
 			if ((map[x * res + y] & 2) == 0)
 			{

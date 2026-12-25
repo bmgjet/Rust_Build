@@ -292,6 +292,7 @@ public partial class Main
                 return McpResult.Of(o);
             });
         tGen.Confirm = a => !McpMapOpen ? null : $"Generate a new {a.Int("size")} m procedural map. The open map is closed and unsaved changes are lost.";
+        McpToolsSteps();   // McpToolsSteps.cs: generator steps on the open map
     }
 
     JsonObject McpMapInfo(bool details)

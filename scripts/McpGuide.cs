@@ -13,7 +13,7 @@ namespace RustBuild;
 // review_map, island_from_scratch). The command reference is generated from the live tool definitions.
 public partial class Main
 {
-    static readonly string[] McpGuideTopics = { "overview", "coordinates", "terrain", "layers", "monuments", "paths", "prefabs", "buildings", "entities", "checks", "limits", "examples", "commands" };
+    static readonly string[] McpGuideTopics = { "overview", "coordinates", "terrain", "layers", "monuments", "generator", "paths", "prefabs", "buildings", "entities", "checks", "limits", "examples", "commands" };
 
     string McpInstructions() =>
         "Rust Build is a map editor for the game Rust. You can build a whole map with these tools. " +
@@ -40,6 +40,7 @@ A Rust map is: a square terrain (height + 4 painted layers), placed prefabs (mon
 1. `editor_status` — is a map open? read-only? busy?
 2. Start a map:
    - quickest complete map: `procgen_generate` {size, seed, settings} (Rust's own generator; returns a job → `job_wait`), then customise it; or
+   - on a landscape you already have: shape and paint it, then let the generator add monuments, rails and roads step by step with `procgen_run_steps` (guide topic generator); or
    - from scratch: `map_new` {size, base_height: -25} (open ocean) and shape the land yourself.
 3. Shape the terrain (from scratch): `heightmap_set` with a coarse grid for the big shapes (islands, mountains, bays), then `terrain_modify` (raise / set / smooth / noise) for details. Keep the outer ~200 m of the map under water (-20 m or deeper). Check with `terrain_sample` and `render_map` {layer: ""height""}.
 4. Water: `ocean_and_beach_topology` (Ocean / Offshore / Oceanside / Beach topology + sand on beaches; players spawn on Beach).
@@ -95,6 +96,7 @@ Most used:
 - Cliff / Cliffside, Summit, Hilltop, Mountain — terrain features.
 - Tier0 / Tier1 / Tier2 — resource and loot tier zones (Tier0 = starter, Tier2 = best / most dangerous).
 - Mainland, Swamp, Decor, Clutter, Building, Alt — used by spawn and decoration rules.
+Buildings you place yourself: paint Building under them (grass and trees stay away) and take Forest and Field off there. Roadside / Railside are bands of about 6 texels beside the path; check their share of the land with `layer_sample` when loot spawns in odd places.
 Paint Forest on large temperate / tundra areas you want wooded; leave Field for open ground.
 
 ## alpha — terrain holes
@@ -111,12 +113,35 @@ Tools: `monument_list` {available: true, query}, `monument_place`, `prefab_query
 - Recommended set for a 3000 m map: 1-2 harbors, Outpost + Bandit Camp, Launch Site, Airfield or Military Tunnels, Power Plant / Train Yard / Water Treatment (1-2 of them), Satellite Dish / Dome, 1-2 oil rigs, 2-3 lighthouses or fishing villages, 4-8 small monuments (gas station, supermarket, warehouse, mining outposts), 2-3 quarries.
 - After placing, connect them with roads (`path_create`), then `validate` {checks: [""layout"", ""double_check""]}.",
 
+        ["generator"] = @"# Rust's generator on a map you already have
+`procgen_generate` makes a NEW map. `procgen_run_steps` runs chosen steps of the same generator on the OPEN map, so a hand-made landscape can get monuments, rails, tunnels, roads, power lines, cliffs and rocks like a procedural map.
+
+Tools: `procgen_steps` (list with index, what it places, what is already there), `procgen_run_steps`, `bridges_build`, `underground_rail`, `procgen_settings` (keys for settings).
+
+## Order (indices from procgen_steps; they can change with the game, so look them up by description)
+1. Save under a new name. `procgen_steps` {}.
+2. Water monuments (harbors, fishing villages), then big land monuments, then smaller ones. One call per group, `render_map` after each; `undo` and try another seed when a place is bad.
+3. Tunnel entrances, ring rail, tunnels, rail layout, branches and sidings. Run the tunnel step together with the rail layout step if you want tunnel exits up to the surface rails. For tunnels alone: `underground_rail`.
+4. Rail terrain. Then tiny monuments, swamps, ruins, ice lakes.
+5. Road layout and trails, roadside monuments, road terrain (`paths` = only the new roads), `bridges_build`.
+6. Road and rail topology, road and rail texture (`paths` again), road objects, power lines.
+7. Caves, underwater labs, cliffs, rocks, decor, offshore things, clutter topology last.
+8. Paint your own Forest / Field / Tier / Building topology before the decor and rock steps (they read it), and check it again afterwards.
+
+## Things to know
+- Hand-placed prefabs are kept clear (keep_built). Add keep_out areas for free ground you want to keep, e.g. a whole island.
+- settings count for that run only. Useful: mon.nodouble (one of each), mon.every (every monument at least once), mon.unique (groups counted as one: '' allows both harbors), mon.more.fishing + .count + .islands, mon.more.stables + .count + .islands, island.multi + island.max + island.rails, rail.grade.on + rail.maxgrade.
+- The road / rail Terrain steps reshape the ground along EVERY path of that kind. Without `paths` they also move ground under towns built next to older roads.
+- A monument that did not fit is listed in the job's result. Place it with `monument_place`, then connect it with `path_create`.
+- Monuments without a road are not reported: compare `prefab_query` ""autospawn/monument"" with the road nodes of `path_list` {nodes: true}.",
+
         ["paths"] = @"# Roads, rivers, rails, power lines
 Tools: `path_create`, `path_edit`, `path_apply`, `path_delete`, `path_list`, `rail_snap`.
 - Nodes: list of {x, z} (y optional, default ground) 20-60 m apart; the path is a smooth spline. The name prefix decides the type in the game (""Road 0"", ""River 1"", ""Rail 0"", ""Powerline 0"").
 - Roads (width 10 main, 8 side; trails width 4): connect monuments; a ring road around an island plus side roads is classic. Keep slopes under ~15°, avoid water (or cross rivers at right angles), end roads at monument entrances. apply flattens and paints the road and sets Road / Roadside topology.
 - Rivers (width 10-40): start inland on higher ground (20-80 m), end in the sea below 0 m. apply runs the generator's river steps: carves the bed downhill, widens downstream, paints and sets River / Riverside. Give them gentle meanders, 15-40 nodes.
 - Rails (width 4): very gentle curves (radius ≥ 150 m) and grades (< 3°); connect train stations / rail monuments; `rail_snap` the start and end onto track ends.
+- Rivers under roads and rails: `bridges_build` after the terrain is fitted.
 - Power lines: straight segments between nodes along roads; no terrain footprint.
 - The ocean (cargo ship) route is made by the editor's cargo check / generator; APC routes come with procedural maps.",
 

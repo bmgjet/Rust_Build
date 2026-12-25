@@ -99,6 +99,7 @@ public partial class Main
     void GenApplyP(WGen.WorldGenConfig cfg)   // Hook (BuildGenConfig): the tunnels' keep-out areas while a run uses them
     {
         if (_generatorStepsKeepOuts != null) cfg.KeepOuts.AddRange(_generatorStepsKeepOuts);
+        McpStepsConfig(cfg);   // McpToolsSteps.cs
         BridgePropsKeepOuts(cfg);   // BridgeProps.cs: Rerun keeps rocks / decor off the bridges
     }
 

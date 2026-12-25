@@ -26,7 +26,7 @@ Rust Build opens a small local connection that an AI assistant on your computer 
 | Layers | ground textures, biomes, topology and holes, by area or by rules such as <i>only above 120 m</i> or <i>only on slopes under 20°</i>; auto-texture; ocean and beach topology so players can spawn |
 | Monuments and prefabs | search the whole prefab library, place monuments with their terrain, place, move, rotate, scale and delete prefabs in batches, custom prefabs |
 | Paths | roads, trails, rivers (carved downhill like the generator does), rails with exact snapping, power lines |
-| Procedural maps | Rust's own generator with every setting, including multiple islands and custom prefabs |
+| Procedural maps | Rust's own generator with every setting, including multiple islands and custom prefabs; single generator steps on the open map (monuments, rails, train tunnels, roads, cliffs, rocks), bridges over rivers |
 | Entities | NPC spawners, vehicles, loot and vending profiles, IO wiring |
 | Checks and pictures | Double Check, CH47 landing, cargo ship route, APC route, save and reload check; the top-down map image and 3D screenshots so the assistant can see what it built |
 | Files | open and save maps, undo and redo, the editor log |

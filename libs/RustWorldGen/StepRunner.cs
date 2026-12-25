@@ -72,6 +72,7 @@ namespace RustWorldGen
                     MessageCache.Clear();
                     WorldGenContext.Source = src;
                     WorldGenContext.Config = cfg;
+                    WorldGenContext.ExistingMap = true;
                     WorldGenContext.PathHierarchies = new List<int>();
                     StringPool.Clear();
                     PrefabAttribute.server = new PrefabAttribute.Library(clientside: false, serverside: true);
@@ -130,12 +131,14 @@ namespace RustWorldGen
                         if (!pc.ShouldRun()) { sr.Status = "skipped:realm"; continue; }
                         int before = World.Serialization.world.prefabs.Count;
                         var sw = Stopwatch.StartNew();
+                        var kept = KeepOthers(e.Type, cfg.OnlyPaths);
                         try { GennyMods.BeforeStep(e.Type); WgTrace.Begin(i); var unscale = TuneTerrain.Scale(pc); try { pc.Process((uint)(World.Seed + i)); } finally { unscale?.Invoke(); } WgTrace.End(); sr.Status = "ran"; }
                         catch (Exception ex) when (ex is not OperationCanceledException)
                         {
                             sr.Status = "failed"; sr.Error = ex.ToString();
                             Debug.LogError($"[steps] #{i} {e.Type} ({e.Description}) failed: {ex}");
                         }
+                        finally { kept?.Invoke(); }
                         MessageCache.RunPendingStarts();
                         sr.Seconds = sw.Elapsed.TotalSeconds;
                         sr.PrefabsAdded = World.Serialization.world.prefabs.Count - before;
@@ -176,6 +179,7 @@ namespace RustWorldGen
                 }
                 finally
                 {
+                    WorldGenContext.ExistingMap = false;
                     report.TotalSeconds = total.Elapsed.TotalSeconds;
                     report.Islands = IslandMap.Last;
                     report.KeepOut = KeepOut.Summary(); KeepOut.End();
@@ -211,10 +215,47 @@ namespace RustWorldGen
                 else if (n.StartsWith("Rail", StringComparison.OrdinalIgnoreCase)) { p.Rails.Add(pl); if (!skipBlocking) pl.AdjustPlacementMap(20f); }
                 else if (n.StartsWith("Powerline", StringComparison.OrdinalIgnoreCase)) p.Powerlines.Add(pl);
                 else continue;
+                if (WorldGenContext.Config?.JoinExistingPaths == true) JoinNodes(pl);
                 initial[pl] = (i, World.PathListToPathData(pl));
                 r.RegisteredPaths++;
             }
             return initial;
+        }
+
+        // OnlyPaths: a road / rail step sees only the named paths of its kind; the others are put back in their old order afterwards.
+        static Action KeepOthers(string type, HashSet<string> only)
+        {
+            if (only == null) return null;
+            var p = TerrainMeta.Path;
+            var list = type is "GenerateRoadTerrain" or "GenerateRoadTexture" or "PlaceRoadObjects" ? p.Roads : type is "GenerateRailTerrain" or "GenerateRailTexture" ? p.Rails : null;
+            if (list == null) return null;
+            var all = list.ToList();
+            list.RemoveAll(q => !only.Contains(q.Name));
+            PathGuard.Kept.AddRange(all.Where(q => !only.Contains(q.Name)));
+            return () => { list.Clear(); list.AddRange(all); PathGuard.Kept.Clear(); };
+        }
+
+        // The layout steps join a new path to the path-finder nodes an earlier path was laid with. Paths from a map file (or drawn by
+        // hand) have none: give them the cells they run through.
+        static void JoinNodes(PathList pl)
+        {
+            var pts = pl.Path?.Points;
+            if (pts == null || pts.Length < 2 || pl.ProcgenStartNode != null) return;
+            int res = (int)(World.Size / 7.5f);
+            PathFinder.Node first = null, last = null;
+            for (int i = 0; i + 1 < pts.Length; i++)
+            {
+                int n = Math.Max(1, Mathf.CeilToInt((pts[i + 1] - pts[i]).magnitude / 4f));
+                for (int k = 0; k <= n; k++)
+                {
+                    var c = PathFinder.GetPoint(Vector3.Lerp(pts[i], pts[i + 1], (float)k / n), res);
+                    if (last != null && last.point == c) continue;
+                    var node = new PathFinder.Node(c, 0, 0);
+                    if (last == null) first = node; else last.next = node;
+                    last = node;
+                }
+            }
+            pl.ProcgenStartNode = first; pl.ProcgenEndNode = last;
         }
 
         static bool placementLoaded, skipBlocking;

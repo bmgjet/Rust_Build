@@ -1,0 +1,118 @@
+---
+name: rust-build-mcp
+description: Build, edit and check Rust (the game) maps through the Rust Build editor's MCP server. Use for any request to make or change a .map file, terrain, monuments, roads, rails, train tunnels, forests, topology or custom prefabs in Rust Build, or to connect an assistant to the editor.
+---
+
+# Building Rust maps through Rust Build's MCP server
+
+Rust Build is a map editor. While it runs it can offer its commands over MCP. Every command changes the map that is open in
+the editor and is one undo step. This file says how to work well with it; the exact arguments are in the tools themselves
+(`help` {tool}, or [tools.md](tools.md) for a list of all of them by purpose).
+
+## 1. Connect
+
+1. The user switches it on in **Edit > Preferences > AI Assistant** and copies the setup text. It holds the address
+   (default `http://127.0.0.1:28160/mcp`) and a token.
+2. Claude Code: `claude mcp add --transport http rust-build http://127.0.0.1:28160/mcp --header "Authorization: Bearer <token>"`.
+3. The token is a password. Never write it into a script, a repository or a message; read it from an environment variable.
+
+Scripts can speak to it directly, which is the best way to send big grids and to work with thousands of prefabs: POST JSON-RPC
+(`initialize`, then `tools/call`) with the `Authorization` header. The text of a result is JSON for most tools.
+
+## 2. First calls in every session
+
+1. `editor_status`: which map is open, is it busy, are there unsaved changes.
+2. `get_guide` {topic: "overview"}, then the topic you need: coordinates, terrain, layers, monuments, generator, paths, prefabs,
+   buildings, entities, checks, limits, examples.
+3. `map_save` under a **new** file name before you change a map the user made. Never save over their file unasked.
+
+## 3. Facts that cause most mistakes
+
+- Metres, origin in the map centre. x = east, z = north, y = up, sea level = 0. Yaw is clockwise from north.
+- Grids (`heightmap_set`, `terrain_sample`, `paint` masks, `layer_sample`) have row 0 in the **north**. Rows inside the .map file
+  start in the south.
+- Topology is a set of flags (many per spot). Splat and biome are weights that share 100 %. Alpha is holes.
+- Prefab ids last only until the map is opened again. Afterwards find prefabs by path and position.
+- Commands longer than about 20 s return `job_id`: call `job_wait` until it is done. While a job runs other edits are refused.
+- `prefab_query` returns at most 1000: use `offset` / `next_offset`, or ask per area.
+- `surface_height` takes at most 500 points per call, `prefab_place` 2000 items.
+- `screenshot` with an explicit camera height is absolute: read the ground first, or the camera is under the terrain.
+
+## 4. Order of work
+
+Later steps read what earlier ones left. Doing them out of order costs the most time.
+
+1. Land shape, then sea and beaches (`ocean_and_beach_topology`), then rivers and lakes.
+2. Textures and biomes. Use `paint` with a `mask` for natural patches; plain circles look artificial.
+3. Your own towns and landmarks, as custom prefabs (section 5).
+4. Forest, Field, Building, Tier and Mainland topology (section 7).
+5. Monuments, rails, tunnels, roads, power lines, rocks with the generator steps (section 6).
+6. Bridges, then road and rail textures and topology.
+7. Checks (section 8), pictures, save.
+
+Save before each big group. Compare heights before and after a terrain step: sample a grid, run the step, sample again, and look at
+what moved under buildings and roads.
+
+## 5. Hand-made buildings and place names
+
+- Build a landmark once, save it with `custom_prefab_save`, place it with `custom_prefab_place`.
+- Fit the ground to the building, not the other way round: flat over the footprint plus 2-4 m, then a soft slope. Give each house
+  its own small pad on a hillside; one big pad makes cliffs. Sink foundations 0.2-0.5 m.
+- Leave door openings of at least 1.2 x 2.2 m and floors with 2.7 m of room if people should walk in. Test with `raycast`.
+- Place names on the in-game map: place `assets/bundled/prefabs/modding/volumes_and_triggers/monument_marker.prefab` with
+  `map_category` = the name.
+- Paint **Building** topology under them and erase Forest and Field there, so grass and trees do not spawn inside.
+
+## 6. Monuments, rails and roads like a procedural map
+
+Use Rust's own generator on the open map: `procgen_steps` lists the steps, `procgen_run_steps` runs some. Read
+`get_guide` {topic: "generator"} first; [generator.md](generator.md) has the step table and settings that worked.
+
+- Run one group at a time, look at `render_map`, and `undo` + another `seed` when something sits badly.
+- Hand-placed prefabs are kept clear by themselves. Use `keep_out` for areas or islands a group must stay out of.
+- `mon.nodouble` avoids repeats, `mon.every` asks for each monument once. Read the job's result: what did not fit is listed there.
+  Place those with `monument_place` and connect them with a road.
+- **Always pass `paths` to the road and rail Terrain and Texture steps** when older roads exist. Without it the ground is reshaped
+  along every road, also in the middle of finished towns.
+- Rails: curves of 25 m radius at the very least, 150 m where there is room; grades under 9 %. Look at the angle between
+  neighbouring nodes; the ring rail can come out with a sharp corner.
+- `rail_snap` joins the nearest track end. At a tunnel exit start close to the outer end or it takes the inner one.
+- A tunnel exit to the surface needs ground at the height of its portal. Check that before you keep it; move it to another tunnel
+  cell when the portal ends on a cliff.
+- A road crossing a rail must meet it at the same height: ramp the road 30-40 m on both sides, never the rail.
+- Rivers get shallow where roads and rails were fitted over them. Run `bridges_build`, then check the bed depth again.
+
+## 7. Topology for spawns
+
+| Topology | What it does | Where |
+| --- | --- | --- |
+| Beach | players spawn here | flat coast |
+| Forest, Forestside | trees, bushes | large areas with soft irregular edges; never on roads, rails or buildings |
+| Field | grassland spawns | open land |
+| Building | keeps grass and trees away | under everything you built |
+| Monument | keeps nature and player bases out | set by the monument's own terrain stamp |
+| Road + Roadside | junk piles, barrels, road loot | set by the road topology step |
+| Rail + Railside | rail loot | set by the rail topology step |
+| Tier0, Tier1, Tier2 | loot and ore quality | every bit of land needs one |
+| Mainland | general spawns | all main land |
+| Cliff, Cliffside, Clutter, Decor | rocks and decoration | cliff and clutter topology steps |
+
+Measure shares of the land after the last step. Roadside is around 5-12 %, Railside a few percent. A much larger share means a side
+strip has spread. Editor versions before 1.0.0 beta's fix widened it on every rerun of the topology step.
+
+## 8. Checks before you call it done
+
+1. `validate` {checks: ["layout", "double_check", "ch47", "save"]}; use `fix: true` for floating and buried prefabs, then run it again.
+2. Walk every road and rail with `surface_height` (every 5 m): a prefab hit more than 0.35 m above the ground is in the way.
+   Bridge decks, tunnels and wires overhead are fine.
+3. Every monument has a road or trail (oil rigs, labs, caves and lighthouses do not need one).
+4. River beds stay below the water; roads and rails do not jump at crossings.
+5. `prefab_query` "autospawn/monument": count each type per island against what the user asked for.
+6. `render_map` of the whole map, and `screenshot` of each town and big monument from two sides.
+7. Say what you did not test. These checks do not replace loading the map on a Rust server.
+
+## 9. Manners
+
+- Look at a thing before you delete or overwrite it, and ask when it is the user's work.
+- Tell the user the file name you saved to.
+- When a tool is missing, say which one and why. The editor is open source, and new tools are in `scripts/McpTools*.cs`.

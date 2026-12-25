@@ -20,7 +20,7 @@ namespace RustBuild;
 public partial class Main
 {
     Label _pmStatus; Button _pmRun; ProgressBar _pmProgress; CheckBox _pmCustom, _pmCargo, _pmCheck;
-    List<WGen.Island> _pmLastIslands = new();
+    List<WGen.Island> _pmLastIslands = new(); WGen.WorldGenReport _pmLastReport;
 
     void PmSyncGenToggles() => PmSyncExtras();
 
@@ -148,7 +148,7 @@ public partial class Main
     string _pmStop = "";   // why the last run changed nothing: "cancelled" / "failed: …"
     public async Task<string> RunProcManagerAsync(List<int> steps, uint seed)
     {
-        _pmStop = "";
+        _pmStop = ""; _pmLastReport = null;
         if (_pmBusy || _genRunning || _pftBusy) { PmMsg("busy — wait for the running generation / stamp"); return _pmLast; }
         if (_heightRaw == null || _world == null) { PmMsg("no map loaded"); return _pmLast; }
         if ((steps == null || steps.Count == 0) && PmAnyExtra()) { PmMsg(await PmRunExtras("", _undoTop)); return _pmLast; }
@@ -196,6 +196,7 @@ public partial class Main
         finally { BusyEnd(busy); _pmBusy = false; RefreshGenPanel(); if (_pmProgress != null && IsInstanceValid(_pmProgress)) _pmProgress.Value = 0; }
         GD.Print($"[procmanager] steps ran in {sw.Elapsed.TotalSeconds:F1} s"); LogGeneratorMemory("steps generated");
         if (r == null) return _pmLast;
+        _pmLastReport = r.Report;
         _pmLastIslands = r.Report?.Islands ?? new List<WGen.Island>();
         KoReport(r.Report, false);   // FixedAreas.cs
         if (_heightRaw != job.HeightRef || _undoTop != job.UndoTop || _undoStack.Count != job.UndoCount || _world.paths.Count != paths.Count)
