@@ -370,6 +370,7 @@ public partial class Main
 
         McpToolsMapCategory();   // McpToolsMapCategory.cs: prefab_set_category
         McpToolsText();   // McpToolsText.cs: text_place
+        McpToolsInside();   // McpToolsInside.cs: prefab_components
 
         var tDel = McpRegSync("prefab_delete", "prefabs", "Delete prefabs",
             "Delete prefabs (one undo step): by ids, or every prefab in an area / matching query words / category (at least one filter). " +

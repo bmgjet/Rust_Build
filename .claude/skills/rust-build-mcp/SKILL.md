@@ -65,6 +65,13 @@ what moved under buildings and roads.
   move with the waves. A tugboat needs about 25 x 9 m of water, 3 m deep.
 - `cargo_ship_crew_building` is an empty shell: use solid blocks, or close every door. `white_cube` glows bright white: take
   `concrete_cube` unless that is wanted.
+- Fx, volumes and sounds have no model, so nothing on the map can measure them: `prefab_components` {path, query, fields} reads their size.
+  `assets/scenes/release/hapisislandterrain/waterfall/waterfall.prefab` falls 37 m and is 20 m wide, flowing towards its own +x from its origin at the lip.
+- Players can build inside a prefab when a thin `invisible_collider` (a 1 m cube: scale = size in metres) lies on the floor. In a cargo ship that is the
+  three rooms in the deck block, 18 x 18 m behind the side doors, floor at y 12; at scale 1 they are 3 m high, so stretch the ship's height by 1.2.
+- `entrance_bunker_*` is a low dome with a ladder shaft at local x -1.6..2, z -5..-2. Level the ground to its y for 13 m around, make holes only in the
+  alpha cells the shaft touches, and cover what is left of the holes beside the dome with flat `terrain_blend_cube` pieces.
+- Two cubes with a face in the same plane flicker: make one of them 1 cm bigger.
 - Leave door openings of at least 1.2 x 2.2 m and floors with 2.7 m of room if people should walk in. Test with `raycast`.
 - Place names on the in-game map: place `assets/bundled/prefabs/modding/volumes_and_triggers/monument_marker.prefab` with
   `map_category` = the name.
