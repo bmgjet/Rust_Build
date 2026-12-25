@@ -36,6 +36,35 @@ public partial class Main
         return r;
     }
 
+    // Screenshots show placed prefabs at the game's view distances (View > Game View Distances rules, HideTriggers.cs), whatever
+    // the graphics settings are: on low presets most prefabs stop drawing after 150 m, which looks like missing buildings.
+    // The far plane is raised to the game's draw distance but never lowered, so far overviews still work. Not saved, and
+    // the user's own distances are back after the picture.
+    int _shotGameDist;
+
+    static bool McpShotGameDistances(McpArgs a) => a.Str("draw_distance", "game") switch
+    {
+        "game" => true, "editor" => false, _ => throw new McpArgException("draw_distance must be game or editor"),
+    };
+
+    async Task<T> McpWithGameDistances<T>(bool on, Func<Task<T>> capture)
+    {
+        if (!on || _gameDist || _cam == null) return await capture();   // already the game's
+        float far = _cam.Far;
+        try
+        {
+            if (++_shotGameDist == 1) GfxApplyDetail();
+            _cam.Far = Math.Max(far, GameDrawDist);
+            return await capture();
+        }
+        finally
+        {
+            _shotGameDist--;
+            if (GodotObject.IsInstanceValid(_cam)) _cam.Far = far;
+            if (_shotGameDist == 0) GfxApplyDetail();
+        }
+    }
+
     async Task<McpResult> McpScreenshotOffscreen(McpArgs a)
     {
         if (_cam == null) throw new McpArgException("no camera");
@@ -53,7 +82,7 @@ public partial class Main
         float fov = a.Has("fov") ? Mathf.Clamp(a.F("fov"), 10f, 120f) : _cam.Fov;
         bool hideUi = !a.Bool("include_ui", false);
         if (!hideUi) notes.Add((JsonNode)"the editor's windows are not part of an off-screen render (gizmos are)");
-        var img = await McpCaptureOffscreen(iw, ih, fov, hideUi);
+        var img = await McpWithGameDistances(McpShotGameDistances(a), () => McpCaptureOffscreen(iw, ih, fov, hideUi));
         if (img == null) return McpResult.Err("capture failed");
         var bytes = McpEncode(img, iw, a.Str("format", "jpeg"), out string mime);
         var p = _cam.GlobalPosition;

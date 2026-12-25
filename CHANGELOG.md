@@ -20,7 +20,7 @@ The first open-source release.
 - <b>Start screen</b>: all tiles and buttons fit on the screen. The tiles use more columns, and shorter descriptions on low windows, before the page scrolls.
 - <b>Monument labels</b> no longer cover the menu bar.
 - <b>New Procedural Map on a Ferrite client</b> makes the same map as on the normal client: monuments now shape the ground and stand in the same places. Prefab Terrain, its ghost and placing monuments with their terrain work there too.
-- <b>AI assistant</b>: map file categories, so an assistant can name monument markers (<code>map_category</code>, <code>prefab_set_category</code>); paint with a strength grid (<code>mask</code>); finer <code>terrain_sample</code> grids; paging in <code>prefab_query</code>.
+- <b>AI assistant</b>: map file categories, so an assistant can name monument markers (<code>map_category</code>, <code>prefab_set_category</code>); paint with a strength grid (<code>mask</code>); finer <code>terrain_sample</code> grids; <code>layer_sample</code> reads painted layers; paging in <code>prefab_query</code>. Screenshots show prefabs as far as the game does, also on low graphics settings.
 - <b>Custom prefabs</b> keep the names of the monument markers in them when they are placed.
 - <b>Item icons</b> show on a Ferrite client (spawn loadout, dig loot, CopyPaste loot, skins, outfit).
 - <b>Unsaved changes</b>: quitting, or opening, reloading or creating a map, now asks Save / Don't save / Cancel when the open map has changes that are not saved.

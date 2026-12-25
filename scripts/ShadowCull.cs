@@ -31,7 +31,7 @@ public partial class Main
     System.Threading.Tasks.Task<List<(ArrayMesh am, List<(Godot.Collections.Array arr, Godot.Collections.Dictionary lods, Mesh.ArrayFormat fmt, Material mat, string name)> surf)>> _scpTask;
     int _scpDone, _scpWithLod; long _scpTrisBefore, _scpTrisFar;
 
-    bool ScWanted => _perf.FarShadowCull && _sun != null && _sun.ShadowEnabled && _sun.Visible && !_gameDist;
+    bool ScWanted => _perf.FarShadowCull && _sun != null && _sun.ShadowEnabled && _sun.Visible && !_gameDist && _shotGameDist == 0;
 
     // Every mesh casts again and the groups are dropped (before a settings pass, when switched off, on a new map).
     void ScReset()

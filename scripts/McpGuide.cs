@@ -77,7 +77,7 @@ Tools: `terrain_sample`, `terrain_info` (everything stored at one point), `heigh
 - The ocean surface is fixed at 0. Lakes need terrain below their water and River/Lake topology; the editor shows water where ocean topology is set.",
 
         ["layers"] = @"# Painted layers (what they mean in the game)
-Paint with `paint` {layer, value, area, rules}. Rules (min/max height, min/max slope in degrees) limit painting to matching ground. `mask` (a grid of 0-1 strengths over the area) paints patches and gradients in one call.
+Paint with `paint` {layer, value, area, rules}. Rules (min/max height, min/max slope in degrees) limit painting to matching ground. `layer_sample` reads a layer back as a grid. `mask` (a grid of 0-1 strengths over the area) paints patches and gradients in one call.
 
 ## splat — ground texture (8 blended layers)
 Dirt, Snow, Sand, Rock, Grass, Forest, Stones, Gravel. Looks, footstep sounds, and part of the server's spawn filters (e.g. grass / forest ground for vegetation, rock / stones for ore nodes). `auto_texture` fills it from height + slope: Sand at the coast, Grass / Forest on flat land, Rock / Stones on slopes, Snow above the snow line.

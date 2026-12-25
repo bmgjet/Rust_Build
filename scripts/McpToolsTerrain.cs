@@ -158,6 +158,7 @@ public partial class Main
             });
 
         McpTerrainInfoTool();   // TerrainSampler.cs
+        McpToolsLayerSample();   // McpToolsLayerSample.cs
 
         McpRegSync("terrain_modify", "terrain", "Modify terrain",
             "Change ground height in a circle, rectangle or the whole map, with a soft edge (falloff, m). Operations: " +
