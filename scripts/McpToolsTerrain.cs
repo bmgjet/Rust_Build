@@ -101,6 +101,22 @@ public partial class Main
         return true;
     }
 
+    // paint mask: rows (north to south) of 0-1 strengths stretched over the area's bounding box, inside the map
+    void McpMaskOf(McpArgs a, McpArea ar)
+    {
+        if (!a.Has("mask")) return;
+        var rowsA = a.Arr("mask"); int rows = rowsA.Count, cols = rows > 0 ? (rowsA[0] as JsonArray)?.Count ?? 0 : 0;
+        if (rows < 2 || cols < 2 || rows > 513 || cols > 513) throw new McpArgException("mask must have 2-513 rows of 2-513 numbers");
+        var m = new float[rows, cols];
+        for (int r = 0; r < rows; r++)
+        {
+            if (rowsA[r] is not JsonArray ra || ra.Count != cols) throw new McpArgException($"mask row {r} must be a list of {cols} numbers, like the first row");
+            for (int c = 0; c < cols; c++) { try { m[r, c] = Math.Clamp(ra[c].GetValue<float>(), 0f, 1f); } catch { throw new McpArgException($"mask[{r}][{c}] is not a number"); } }
+        }
+        float h = McpHalf;
+        ar.MX0 = Math.Max(ar.X0, -h); ar.MX1 = Math.Min(ar.X1, h); ar.MZ0 = Math.Max(ar.Z0, -h); ar.MZ1 = Math.Min(ar.Z1, h); ar.Mask = m;
+    }
+
     static readonly JsonObject McpRulesSchema = McpS.Obj(
         ("min_height", McpS.Num("Only where the ground is at least this high (m; sea level 0).")), ("max_height", McpS.Num("Only where the ground is at most this high (m).")),
         ("min_slope", McpS.Num("Only where the slope is at least this steep (degrees, 0 flat … 90 vertical).")), ("max_slope", McpS.Num("Only where the slope is at most this steep (degrees).")))
@@ -110,9 +126,9 @@ public partial class Main
     {
         McpRegSync("terrain_sample", "terrain", "Sample terrain heights",
             "Read ground heights (m, sea level 0). Either points: [{x, z}, …] (up to 500, also returns the slope in degrees and grid cell), or a grid over an area: " +
-            "samples × samples heights, rows from north to south, columns from west to east (default: the whole map at 17 × 17). Use it to look at the shape of the land before editing. " +
+            "samples × samples heights (metres, decimals places), rows from north to south, columns from west to east (default: the whole map at 17 × 17; 513 samples give about 260,000 numbers, meant for scripts). Use it to look at the shape of the land before editing. " +
             "Example: {\"shape\": \"map\", \"samples\": 33} or {\"points\": [{\"x\": 0, \"z\": 0}]}.",
-            McpS.Obj(("points", McpS.Arr(McpS.Obj(("x", McpS.Num("x")), ("z", McpS.Num("z"))), "Points to sample.", 1, 500)), ("samples", McpS.Int("Grid samples per side (2-129, default 17).", 2, 129, 17)),
+            McpS.Obj(("points", McpS.Arr(McpS.Obj(("x", McpS.Num("x")), ("z", McpS.Num("z"))), "Points to sample.", 1, 500)), ("samples", McpS.Int("Grid samples per side (2-513, default 17).", 2, 513, 17)), ("decimals", McpS.Int("Grid heights: decimal places (0-3, default 1).", 0, 3, 1)),
                 ("shape", McpS.Str("Area for the grid: map (default), rect or circle (its bounding square).", "map", "map", "rect", "circle")), ("x", McpS.Num("circle x")), ("z", McpS.Num("circle z")), ("radius", McpS.Num("circle radius")),
                 ("x0", McpS.Num("rect west x")), ("z0", McpS.Num("rect south z")), ("x1", McpS.Num("rect east x")), ("z1", McpS.Num("rect north z"))), "map", a =>
             {
@@ -127,7 +143,7 @@ public partial class Main
                     return McpResult.Of(new JsonObject { ["points"] = outp });
                 }
                 var ar = McpAreaOf(a, true);
-                int n = Math.Clamp(a.Int("samples", 17), 2, 129);
+                int n = Math.Clamp(a.Int("samples", 17), 2, 513), dec = Math.Clamp(a.Int("decimals", 1), 0, 3);
                 float h = McpHalf;
                 float x0 = Math.Max(ar.X0, -h), x1 = Math.Min(ar.X1, h), z0 = Math.Max(ar.Z0, -h), z1 = Math.Min(ar.Z1, h);
                 var rows = new JsonArray(); float mn = float.MaxValue, mx = float.MinValue;
@@ -135,7 +151,7 @@ public partial class Main
                 {
                     float z = z1 - (z1 - z0) * r / (n - 1);
                     var row = new JsonArray();
-                    for (int c = 0; c < n; c++) { float x = x0 + (x1 - x0) * c / (n - 1); float y = McpGroundY(x, z); mn = Math.Min(mn, y); mx = Math.Max(mx, y); row.Add((JsonNode)Math.Round(y, 1)); }
+                    for (int c = 0; c < n; c++) { float x = x0 + (x1 - x0) * c / (n - 1); float y = McpGroundY(x, z); mn = Math.Min(mn, y); mx = Math.Max(mx, y); row.Add((JsonNode)Math.Round(y, dec)); }
                     rows.Add(row);
                 }
                 return McpResult.Of(new JsonObject { ["x0"] = x0, ["x1"] = x1, ["z_north"] = z1, ["z_south"] = z0, ["step_m"] = R2((x1 - x0) / (n - 1)), ["min"] = R2(mn), ["max"] = R2(mx), ["rows_north_to_south"] = rows });
@@ -295,6 +311,8 @@ public partial class Main
             "• biome (climate: vegetation, temperature, tree types): Arid, Temperate, Tundra, Arctic, Jungle.\n" +
             "• topology (gameplay flags, on/off per texel; mode paint or erase): " + string.Join(", ", TopologyLayerNames) + ".\n" +
             "• alpha (terrain holes for caves / bunkers): mode paint = cut a hole, erase = restore.\n" +
+            "mask (optional) is a grid of 0-1 strengths over the area, first row = north edge, blended smoothly between the values: use it for natural patches and gradients in one call " +
+            "(topology / alpha: painted where it is 0.5 or more).\n" +
             "Examples: beaches {\"layer\": \"splat\", \"value\": \"Sand\", \"shape\": \"map\", \"rules\": {\"min_height\": -5, \"max_height\": 3}}; " +
             "snowy peaks {\"layer\": \"biome\", \"value\": \"Arctic\", \"shape\": \"map\", \"rules\": {\"min_height\": 120}}; " +
             "a forest {\"layer\": \"topology\", \"value\": \"Forest\", \"shape\": \"circle\", \"x\": 300, \"z\": 200, \"radius\": 250}.",
@@ -302,10 +320,11 @@ public partial class Main
                 ("mode", McpS.Str("paint (default) or erase (topology / alpha).", "paint", "paint", "erase")), ("opacity", McpS.Num("splat / biome strength 0-1 (default 1 = fully this value).", 0, 1, 1)),
                 ("shape", McpS.Str("circle, rect or map.", "circle", "circle", "rect", "map")), ("x", McpS.Num("circle x")), ("z", McpS.Num("circle z")), ("radius", McpS.Num("circle radius (m)")),
                 ("x0", McpS.Num("rect west x")), ("z0", McpS.Num("rect south z")), ("x1", McpS.Num("rect east x")), ("z1", McpS.Num("rect north z")),
-                ("falloff", McpS.Num("Soft edge width (m). Topology / alpha use the inner half of it.", 0, 5000)), ("rules", McpRulesSchema)), "edit map", a =>
+                ("falloff", McpS.Num("Soft edge width (m). Topology / alpha use the inner half of it.", 0, 5000)), ("rules", McpRulesSchema),
+                ("mask", McpS.Arr(McpS.Arr(McpS.Num(null), null), "Rows (north → south) of strengths 0-1 (west → east), stretched over the area.", 2, 513))), "edit map", a =>
             {
                 string layer = a.Str("layer"), val = a.Str("value");
-                var ar = McpAreaOf(a);
+                var ar = McpAreaOf(a); McpMaskOf(a, ar);
                 var rules = McpRulesOf(a);
                 bool erase = a.Str("mode", "paint") == "erase";
                 float opa = Math.Clamp(a.F("opacity", 1), 0f, 1f);

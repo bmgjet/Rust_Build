@@ -40,7 +40,17 @@ public partial class Main
     sealed class McpArea
     {
         public string Shape; public float X, Z, R, X0, Z0, X1, Z1, Fall;
-        public float W(float ux, float uz)
+        public float[,] Mask; public float MX0, MZ0, MX1, MZ1;   // paint mask over the area (McpMaskOf, McpToolsTerrain.cs)
+        public float W(float ux, float uz) => Mask == null ? EdgeW(ux, uz) : EdgeW(ux, uz) is var e && e > 0f ? e * MaskW(ux, uz) : 0f;
+        // bilinear; row 0 = north edge, column 0 = west edge
+        float MaskW(float ux, float uz)
+        {
+            int rows = Mask.GetLength(0), cols = Mask.GetLength(1);
+            float fr = Math.Clamp((MZ1 - uz) / MathF.Max(1e-3f, MZ1 - MZ0), 0f, 1f) * (rows - 1), fc = Math.Clamp((ux - MX0) / MathF.Max(1e-3f, MX1 - MX0), 0f, 1f) * (cols - 1);
+            int r = Math.Min((int)fr, rows - 2), c = Math.Min((int)fc, cols - 2); float tr = fr - r, tc = fc - c;
+            return (Mask[r, c] * (1 - tc) + Mask[r, c + 1] * tc) * (1 - tr) + (Mask[r + 1, c] * (1 - tc) + Mask[r + 1, c + 1] * tc) * tr;
+        }
+        float EdgeW(float ux, float uz)
         {
             float d;   // distance inside the edge (metres)
             if (Shape == "circle") d = R - MathF.Sqrt((ux - X) * (ux - X) + (uz - Z) * (uz - Z));

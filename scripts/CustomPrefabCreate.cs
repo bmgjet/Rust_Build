@@ -438,6 +438,9 @@ public partial class Main
                 if (node == null) { skipped++; continue; }
                 world.AddChild(node);
                 var ins = new Inst { Node = node, Id = e.id, MapIndex = -1, IsNew = true, NewPath = p, Modified = true };
+                if (!string.IsNullOrEmpty(e.category) && e.category != "Decor" && e.category != BlockGenCat && !IsBlockInst(ins))
+                    ins.Orig = new PrefabData { category = e.category, id = e.id };   // category carrier (monument_marker names); SaveTo builds the transform
+                if (IsMonumentMarker(p)) SyncMarkerViz(ins);
                 instances.Add(ins); _newPlacements.Add(p); placedList.Add(ins); NoteCustomMemberGrade(ins, e);
             }
         if (placedList.Count > 0) ops.Add(new ScatterOp(this, placedList, world));
