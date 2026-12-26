@@ -9300,6 +9300,10 @@
          "search the whole prefab library, place monuments with their terrain, place, move, rotate, scale and delete prefabs in batches, custom prefabs"
         ],
         [
+         "Towns and landmarks",
+         "buildings from Rust props and cubes with rooms, doors and furniture, streets, signs, and place names on the in-game map (see [url=#ai-example]What it can build[/url])"
+        ],
+        [
          "Paths",
          "roads, trails, rivers (carved downhill like the generator does), rails with exact snapping, power lines"
         ],
@@ -9322,12 +9326,48 @@
        ],
        "media": [
         {
-         "p": "img/ai_map.webp",
-         "cap": "A 2000 m island built only through assistant commands: terrain, beaches, biomes, monuments, a road, a river and rails"
+         "p": "img/ai_nz_map.webp",
+         "cap": "An 8000 m map built through assistant commands: New Zealand, Australia and the Chatham Islands with their towns, roads, rivers and rails"
+        }
+       ]
+      },
+      {
+       "id": "ai-example",
+       "t": "What it can build: towns and cities",
+       "what": "The pictures here are from one map: New Zealand, Australia and the Chatham Islands on 8000 m. An AI assistant built it with the commands on this page, while its owner said what to build, walked through it in the game and reported what was wrong. It has about 79,700 prefabs, 88 monuments and caves, 504 roads, rails, rivers and power lines, 73 place names, and towns with buildings you can walk into. This is how to get such a result:",
+       "steps": [
+        "Give it the land first: a height map picture of the real coast, or a rough description. Ask for the map picture and correct the shape before anything is built on it.",
+        "Go region by region: [i]the towns of the central North Island now, the South Island later[/i]. Save under a new name after each one, so you can always go back.",
+        "Name the landmarks you want to recognise (a tower, a stadium, a bridge, a volcano). The assistant builds each one from Rust's own props and building cubes, fits the ground to it, and puts roads, signs and place names around it.",
+        "Let Rust's own generator add the rest on the open map: monuments, rails, train tunnels, power lines, cliffs, rocks and forest. It keeps clear of what is already built.",
+        "Tell it your rules once and have it write them down: how many prefabs, how ruined it should look, what must be on every island.",
+        "Load the map in the game and walk through it. Send back what is wrong with its position (press F1 and type [code]client.printpos[/code]). Rivers, doors, hollow rocks and flickering walls can look fine in an editor and wrong in the game.",
+        "For each fault ask two things: [i]find every other place like this[/i] and [i]add it to the checks you run at the end[/i]."
+       ],
+       "tips": [
+        "You can keep editing by hand. Save your version under its own name and tell the assistant to continue from that file.",
+        "The new-map commands make maps up to 6000 m. This one is 8000 m, which Rust servers don't accept by themselves: for a normal server ask for 6000 m or less."
+       ],
+       "media": [
+        {
+         "p": "img/ai_nz_auckland.webp",
+         "cap": "Auckland: towers, the port with its cranes and containers, a cruise ship, the harbour bridge"
         },
         {
-         "p": "img/ai_screenshot.webp",
-         "cap": "A screenshot the assistant took to check the gas station it placed"
+         "p": "img/ai_nz_sydney.webp",
+         "cap": "Sydney: the opera house, the harbour bridge and ferries"
+        },
+        {
+         "p": "img/ai_nz_napier.webp",
+         "cap": "Napier: a town centre with its own style, houses on the hill behind it"
+        },
+        {
+         "p": "img/ai_nz_ruapehu.webp",
+         "cap": "Mount Ruapehu: a volcano shaped from the terrain, with smoke and a lava stream"
+        },
+        {
+         "p": "img/ai_nz_hall.webp",
+         "cap": "Inside a museum: floor, lights, benches and furniture"
         }
        ]
       },
@@ -9448,7 +9488,9 @@
         "[i]Generate a 3500 m procedural map with three islands, then add a rail line between the train stations and show me the map image.[/i]",
         "[i]Check the open map and fix the problems you find, then save it as a new file.[/i]",
         "[i]Paint Arid biome on the southern third of the map and Forest topology on the flat green areas.[/i]",
-        "[i]Move every oil barrel within 200 m of the Outpost 5 m further from the road.[/i]"
+        "[i]Move every oil barrel within 200 m of the Outpost 5 m further from the road.[/i]",
+        "[i]Build my home town on the flat land by the bay: the church, the main street with shops I can walk into, houses on the hill, a harbour, signs with the names. Show me each part before you go on.[/i]",
+        "[i]At 733, 13, 2910 I can't walk into the building. Fix it, then check every other building that has a door.[/i]"
        ],
        "tips": [
         "The assistant also offers ready-made tasks (prompts): [i]build_full_map[/i], [i]review_map[/i] and [i]procedural_then_customise[/i].",

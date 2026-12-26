@@ -7,6 +7,7 @@
 Rust Build can be driven by an AI assistant (any client that speaks the <b>Model Context Protocol</b>, MCP). You describe the map you want; the assistant shapes the terrain, paints it, places monuments, lays roads, rivers and rails, checks the result, looks at pictures of it and saves it — using the same tools you use, with every step in <b>Edit ▸ Undo</b>. It is off until you switch it on.
 
 - [What it is](#ai-what)
+- [What it can build: towns and cities](#ai-example)
 - [Switch it on](#ai-enable)
 - [Connect an assistant](#ai-other)
 - [Assistant on another computer](#ai-remote)
@@ -25,19 +26,54 @@ Rust Build opens a small local connection that an AI assistant on your computer 
 | Terrain | new maps of any size from 1000 to 6000 m, height grids for islands and mountains, raise / lower / flatten / smooth / noise in circles and rectangles, heightmap pictures |
 | Layers | ground textures, biomes, topology and holes, by area or by rules such as <i>only above 120 m</i> or <i>only on slopes under 20°</i>; auto-texture; ocean and beach topology so players can spawn |
 | Monuments and prefabs | search the whole prefab library, place monuments with their terrain, place, move, rotate, scale and delete prefabs in batches, custom prefabs |
+| Towns and landmarks | buildings from Rust props and cubes with rooms, doors and furniture, streets, signs, and place names on the in-game map (see <a href="ai-assistant.md#ai-example">What it can build</a>) |
 | Paths | roads, trails, rivers (carved downhill like the generator does), rails with exact snapping, power lines |
 | Procedural maps | Rust's own generator with every setting, including multiple islands and custom prefabs; single generator steps on the open map (monuments, rails, train tunnels, roads, cliffs, rocks), bridges over rivers |
 | Entities | NPC spawners, vehicles, loot and vending profiles, IO wiring |
 | Checks and pictures | Double Check, CH47 landing, cargo ship route, APC route, save and reload check; the top-down map image and 3D screenshots so the assistant can see what it built |
 | Files | open and save maps, undo and redo, the editor log |
 
-<img src="../help/img/ai_map.webp" alt="A 2000 m island built only through assistant commands: terrain, beaches, biomes, monuments, a road, a river and rails">
+<img src="../help/img/ai_nz_map.webp" alt="An 8000 m map built through assistant commands: New Zealand, Australia and the Chatham Islands with their towns, roads, rivers and rails">
 
-<sub>A 2000 m island built only through assistant commands: terrain, beaches, biomes, monuments, a road, a river and rails</sub>
+<sub>An 8000 m map built through assistant commands: New Zealand, Australia and the Chatham Islands with their towns, roads, rivers and rails</sub>
 
-<img src="../help/img/ai_screenshot.webp" alt="A screenshot the assistant took to check the gas station it placed">
+<a name="ai-example"></a>
 
-<sub>A screenshot the assistant took to check the gas station it placed</sub>
+## What it can build: towns and cities
+
+The pictures here are from one map: New Zealand, Australia and the Chatham Islands on 8000 m. An AI assistant built it with the commands on this page, while its owner said what to build, walked through it in the game and reported what was wrong. It has about 79,700 prefabs, 88 monuments and caves, 504 roads, rails, rivers and power lines, 73 place names, and towns with buildings you can walk into. This is how to get such a result:
+
+1. Give it the land first: a height map picture of the real coast, or a rough description. Ask for the map picture and correct the shape before anything is built on it.
+2. Go region by region: <i>the towns of the central North Island now, the South Island later</i>. Save under a new name after each one, so you can always go back.
+3. Name the landmarks you want to recognise (a tower, a stadium, a bridge, a volcano). The assistant builds each one from Rust's own props and building cubes, fits the ground to it, and puts roads, signs and place names around it.
+4. Let Rust's own generator add the rest on the open map: monuments, rails, train tunnels, power lines, cliffs, rocks and forest. It keeps clear of what is already built.
+5. Tell it your rules once and have it write them down: how many prefabs, how ruined it should look, what must be on every island.
+6. Load the map in the game and walk through it. Send back what is wrong with its position (press F1 and type <code>client.printpos</code>). Rivers, doors, hollow rocks and flickering walls can look fine in an editor and wrong in the game.
+7. For each fault ask two things: <i>find every other place like this</i> and <i>add it to the checks you run at the end</i>.
+
+> **Tip:** You can keep editing by hand. Save your version under its own name and tell the assistant to continue from that file.
+
+> **Tip:** The new-map commands make maps up to 6000 m. This one is 8000 m, which Rust servers don't accept by themselves: for a normal server ask for 6000 m or less.
+
+<img src="../help/img/ai_nz_auckland.webp" alt="Auckland: towers, the port with its cranes and containers, a cruise ship, the harbour bridge">
+
+<sub>Auckland: towers, the port with its cranes and containers, a cruise ship, the harbour bridge</sub>
+
+<img src="../help/img/ai_nz_sydney.webp" alt="Sydney: the opera house, the harbour bridge and ferries">
+
+<sub>Sydney: the opera house, the harbour bridge and ferries</sub>
+
+<img src="../help/img/ai_nz_napier.webp" alt="Napier: a town centre with its own style, houses on the hill behind it">
+
+<sub>Napier: a town centre with its own style, houses on the hill behind it</sub>
+
+<img src="../help/img/ai_nz_ruapehu.webp" alt="Mount Ruapehu: a volcano shaped from the terrain, with smoke and a lava stream">
+
+<sub>Mount Ruapehu: a volcano shaped from the terrain, with smoke and a lava stream</sub>
+
+<img src="../help/img/ai_nz_hall.webp" alt="Inside a museum: floor, lights, benches and furniture">
+
+<sub>Inside a museum: floor, lights, benches and furniture</sub>
 
 <a name="ai-enable"></a>
 
@@ -119,6 +155,8 @@ Tell the assistant what you want in plain words; it plans the steps, looks at th
 3. <i>Check the open map and fix the problems you find, then save it as a new file.</i>
 4. <i>Paint Arid biome on the southern third of the map and Forest topology on the flat green areas.</i>
 5. <i>Move every oil barrel within 200 m of the Outpost 5 m further from the road.</i>
+6. <i>Build my home town on the flat land by the bay: the church, the main street with shops I can walk into, houses on the hill, a harbour, signs with the names. Show me each part before you go on.</i>
+7. <i>At 733, 13, 2910 I can't walk into the building. Fix it, then check every other building that has a door.</i>
 
 > **Tip:** The assistant also offers ready-made tasks (prompts): <i>build&#95;full&#95;map</i>, <i>review&#95;map</i> and <i>procedural&#95;then&#95;customise</i>.
 

@@ -17,8 +17,12 @@ and prefabs straight from your own Rust client and opens, edits and saves `.map`
 
 The how-to is also built into the editor (press Shift+F1).
 
-Building maps with an AI assistant: [connect it](docs/ai-assistant.md), then tell it to read the
-[guide for assistants](docs/ai-guide/README.md).
+## Build maps with an AI assistant
+
+![Auckland, built by an AI assistant](help/img/ai_nz_auckland.webp)
+
+This Auckland is part of an 8 km New Zealand that an AI assistant built with Rust Build's commands. [See more of it and how it was made](docs/ai-assistant.md#ai-example).
+[Connect your assistant](docs/ai-assistant.md#ai-enable), then tell it to read the [guide for assistants](docs/ai-guide/README.md).
 
 ## Build it
 
