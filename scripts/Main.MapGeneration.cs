@@ -422,6 +422,7 @@ public partial class Main
             var go = ResolveDataGo(path);
             if (go == null) continue;
             var node = BuildInstance(go, np, path);
+            if (node != null && CountMeshes(node) == 0) AddPrefabGizmo(node, path);   // nothing to draw: a marker, as when the map is opened
             if (node == null || CountMeshes(node) == 0) { node?.QueueFree(); continue; }
             world.AddChild(node);
             var ins2 = new Inst { Node = node, Id = np.id, MapIndex = ni, Orig = np };

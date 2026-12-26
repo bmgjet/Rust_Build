@@ -358,7 +358,7 @@ public partial class Main
                     e.ins.Node = e.oldNode; e.ins.Id = e.oldId; e.ins.MapIndex = e.oldMapIndex; e.ins.IsNew = e.oldIsNew; e.ins.NewPath = e.oldNewPath; e.ins.Orig = e.oldOrig; e.ins.Modified = e.oldModified; if (e.oldMapIndex >= 0) m.deletedMapIndices.Remove(e.oldMapIndex);
                 }
             }
-            if (m._selected != null) foreach (var e in es) if (e.ins == m._selected) { m.Select(m._selected); break; }
+            m.ReplaceRefresh(es);
         }
         public void DoUndo() => Apply(false);
         public void DoRedo() => Apply(true);

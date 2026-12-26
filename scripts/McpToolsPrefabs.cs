@@ -256,8 +256,8 @@ public partial class Main
                     }
                     else
                     {
-                        node = PlacePrefab(go, path, gpos, 0f);
-                        if (node == null || CountMeshes(node) == 0) { node?.QueueFree(); errs.Add((JsonNode)$"item {k}: {path} has no model to place"); continue; }
+                        node = PlacePrefabShown(go, path, gpos, 0f);
+                        if (node == null || CountMeshes(node) == 0) { node?.QueueFree(); errs.Add((JsonNode)$"item {k}: {path} could not be built"); continue; }
                         node.Transform = new Transform3D(basis.ScaledLocal(McpScaleOf(it, "scale", PrefabRootScale(go))), gpos);
                     }
                     world.AddChild(node);

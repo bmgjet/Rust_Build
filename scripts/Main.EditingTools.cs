@@ -268,7 +268,7 @@ public partial class Main
             var posOffG = new Vector3(posOff.X, posOff.Y, -posOff.Z);
             var newPos = xf.Origin + newRot * (posOffG * oldScale);
             var oldNode = ins.Node;
-            var newNode = PlacePrefab(targetGo, targetPath, newPos, 0f);
+            var newNode = PlacePrefabShown(targetGo, targetPath, newPos, 0f);
             if (newNode == null || CountMeshes(newNode) == 0) { newNode?.QueueFree(); continue; }
             world.AddChild(newNode);
             newNode.GlobalTransform = new GTransform(newBasis, newPos);
@@ -284,6 +284,7 @@ public partial class Main
         }
         if (entries.Count == 0) return 0;
         Push(new ReplaceOp(this, entries));
+        ReplaceRefresh(entries);
         GD.Print($"[replace] replaced {entries.Count} prefab(s) → {System.IO.Path.GetFileName(targetPath)}");
         return entries.Count;
     }
@@ -292,9 +293,9 @@ public partial class Main
     {
         var live = new List<Inst>();
         foreach (var s in _selection) if (s != null && !s.Deleted) live.Add(s);
-        if (live.Count == 0) { GD.Print("[replace] nothing selected"); return 0; }
+        if (live.Count == 0) { Notify("Replace Prefabs: select the prefabs to replace first.", LogWarn); return 0; }
         string targetPath = ReplaceTargetPath();
-        if (string.IsNullOrEmpty(targetPath)) { GD.Print("[replace] choose a replacement first"); return 0; }
+        if (string.IsNullOrEmpty(targetPath)) { Notify("Replace Prefabs: click Choose Replacement… first.", LogWarn); return 0; }
         var targets = live;
         if (allOfType)
         {
@@ -306,7 +307,32 @@ public partial class Main
         var posOff = ParseVec3(_repPos?.Text, Vector3.Zero);
         var rotOff = ParseVec3(_repRot?.Text, Vector3.Zero);
         var sclOff = ParseVec3(_repScl?.Text, Vector3.One);
-        return ReplacePrefabs(targets, targetPath, posOff, rotOff, sclOff);
+        int n = ReplacePrefabs(targets, targetPath, posOff, rotOff, sclOff);
+        string name = System.IO.Path.GetFileNameWithoutExtension(targetPath);
+        if (n > 0)
+            Notify($"Replaced {n} prefab(s) with {name}." + (IsTriggerVolume(targetPath) && !_volumesVisible ? " It is a volume without a model: tick View ▸ Show Volumes to see it." : ""));
+        else if (targets.TrueForAll(i => (i.IsNew ? i.NewPath : pool.TryGet(i.Id)) == targetPath)) Notify($"Nothing replaced: the prefab is already {name}.", LogWarn);
+        else Notify($"Nothing replaced: {name} could not be loaded from the Rust client.", LogWarn);
+        return n;
+    }
+
+    // After a replace, its undo or redo: water culling follows volumes that came or went, and the selection shows the new prefabs.
+    void ReplaceRefresh(List<ReplaceEntry> es)
+    {
+        bool vol = false, sel = false;
+        foreach (var e in es)
+        {
+            string old = e.oldIsNew ? e.oldNewPath : pool.TryGet(e.oldId);
+            vol |= IsTriggerVolume(e.newPath) || IsTriggerVolume(old);
+            sel |= e.ins == _selected || _selection.Contains(e.ins);
+            if (IsMonumentMarker(e.ins.IsNew ? e.ins.NewPath : pool.TryGet(e.ins.Id))) SyncMarkerViz(e.ins);
+        }
+        if (vol) { RebuildWaterCullVolumes(); BuildWaterMesh(); }
+        if (!sel || _selected == null) return;
+        var keep = new List<Inst>(_selection);
+        Select(_selected);
+        _selection.Clear();
+        foreach (var i in keep) _selection.Add(i);
     }
 
     static Vector3 ParseVec3(string s, Vector3 def)
@@ -1021,7 +1047,7 @@ public partial class Main
             float py = SampleTerrain(px, pz);
             float yaw = _scatterRandYaw ? (float)(_rng.NextDouble() * 360.0) : 0f;
             float s = Mathf.Lerp(_scatterMinScale, _scatterMaxScale, (float)_rng.NextDouble());
-            var node = PlacePrefab(_placeGo, _placePath, new Vector3(px, py, pz), yaw);
+            var node = PlacePrefabShown(_placeGo, _placePath, new Vector3(px, py, pz), yaw);
             if (node == null || CountMeshes(node) == 0) { node?.QueueFree(); continue; }
             node.Scale = new Vector3(s, s, s);
             world.AddChild(node);

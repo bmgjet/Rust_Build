@@ -1813,6 +1813,15 @@ public partial class Main : Node3D
         SavePrefs();
     }
 
+    // PlacePrefab for tools that add prefabs to the map: one with nothing to draw (trigger volumes, sounds, spawners) gets its marker,
+    // as when it is placed by hand, instead of being left out.
+    Node3D PlacePrefabShown(GameObject go, string path, Vector3 pos, float yawDeg)
+    {
+        var node = PlacePrefab(go, path, pos, yawDeg);
+        if (node != null && CountMeshes(node) == 0) AddPrefabGizmo(node, path);
+        return node;
+    }
+
     void AddPrefabGizmo(Node3D root, string path)
     {
         if (AddRadiationSphereGizmo(root, path)) return;

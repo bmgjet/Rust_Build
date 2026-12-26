@@ -1301,7 +1301,7 @@ public partial class Main
             var oldNode = ins.Node;
             var xf = oldNode.GlobalTransform;
             float yaw = Mathf.RadToDeg(Mathf.Atan2(xf.Basis.Z.X, xf.Basis.X.X));
-            var newNode = PlacePrefab(targetGo, targetPath, xf.Origin, yaw);
+            var newNode = PlacePrefabShown(targetGo, targetPath, xf.Origin, yaw);
             if (newNode == null || CountMeshes(newNode) == 0) { newNode?.QueueFree(); continue; }
             world.AddChild(newNode);
             newNode.GlobalTransform = xf;   // exact rotation + scale (PlacePrefab only set yaw+pos)
@@ -1317,6 +1317,7 @@ public partial class Main
         }
         if (entries.Count == 0) return 0;
         Push(new ReplaceOp(this, entries));
+        ReplaceRefresh(entries);
         return entries.Count;
     }
 
@@ -1475,7 +1476,7 @@ public partial class Main
             float rx = (float)rot[0].AsDouble(), ry = (float)rot[1].AsDouble(), rz = (float)rot[2].AsDouble();
             float sx = (float)scl[0].AsDouble(), sy = (float)scl[1].AsDouble(), sz = (float)scl[2].AsDouble();
             var gp = new Vector3(ux, uy, -uz);   // Unity → Godot (negate-Z)
-            var node = PlacePrefab(go, path, gp, 0f);
+            var node = PlacePrefabShown(go, path, gp, 0f);
             if (node == null || CountMeshes(node) == 0) { node?.QueueFree(); continue; }
             var b = new Basis(UnityEulerToGodot(rx, ry, rz));
             b = new Basis(b.X * sx, b.Y * sy, b.Z * sz);

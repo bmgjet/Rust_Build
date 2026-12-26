@@ -83,7 +83,7 @@ public partial class Main
         var go = bundles.ResolveGameObject(it.Path);
         if (go == null) return null;
         float py = SampleTerrain(wx, wz) + it.OffsetY;
-        var node = PlacePrefab(go, it.Path, new Vector3(wx, py, wz), 0f);
+        var node = PlacePrefabShown(go, it.Path, new Vector3(wx, py, wz), 0f);
         if (node == null || CountMeshes(node) == 0) { node?.QueueFree(); return null; }
         float yaw = it.RotY ? Mathf.Lerp(it.YawMin, it.YawMax, (float)_brushRng.NextDouble()) : it.YawMin;
         float rx = it.RotX ? ((float)_brushRng.NextDouble() * 2f - 1f) * it.Tilt : 0f;

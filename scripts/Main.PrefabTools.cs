@@ -133,7 +133,7 @@ public partial class Main
             if (accept < r) { rejN++; continue; }
             float yaw = (float)(rng.NextDouble() * 360.0);
             float s = Mathf.Lerp(_scatterMinScale, _scatterMaxScale, (float)rng.NextDouble());
-            var node = PlacePrefab(_placeGo, _placePath, new Vector3(x, h, z), yaw);
+            var node = PlacePrefabShown(_placeGo, _placePath, new Vector3(x, h, z), yaw);
             if (node == null || CountMeshes(node) == 0) { node?.QueueFree(); continue; }
             node.Scale = new Vector3(s, s, s);
             world.AddChild(node);
@@ -166,7 +166,7 @@ public partial class Main
                 if ((float)_rng.NextDouble() < _fillDither) { rejD++; continue; }   // dithering: random skip
                 float yaw = (float)(_rng.NextDouble() * 360.0);
                 float s = Mathf.Lerp(_scatterMinScale, _scatterMaxScale, (float)_rng.NextDouble());
-                var node = PlacePrefab(_placeGo, _placePath, new Vector3(x, h, z), yaw);
+                var node = PlacePrefabShown(_placeGo, _placePath, new Vector3(x, h, z), yaw);
                 if (node == null || CountMeshes(node) == 0) { node?.QueueFree(); continue; }
                 node.Scale = new Vector3(s, s, s);
                 world.AddChild(node);

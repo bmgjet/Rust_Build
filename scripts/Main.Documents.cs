@@ -1501,7 +1501,7 @@ public partial class Main
             float yaw = 0f;
             if (face) yaw = Mathf.RadToDeg(Mathf.Atan2(dx, -dz));
             if (jitter > 0f) yaw += (float)(_rng.NextDouble() * 2 - 1) * jitter;
-            var node = PlacePrefab(_placeGo, _placePath, new Vector3(gx, gy, gz), yaw);
+            var node = PlacePrefabShown(_placeGo, _placePath, new Vector3(gx, gy, gz), yaw);
             if (node == null || CountMeshes(node) == 0) { node?.QueueFree(); continue; }
             float s = Mathf.Lerp(sMin, sMax, (float)_rng.NextDouble());
             node.Scale = new Vector3(s, s, s);

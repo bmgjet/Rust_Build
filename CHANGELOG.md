@@ -2,6 +2,8 @@
 
 ## Next version
 
+- <b>Replace Prefabs</b> works with replacements that have no model, such as trigger volumes, sounds and spawners. Before, nothing happened and no message said why. The tool now always says what it did.
+- <b>Prefab brush, scatter, fill, placing along a path, saved groups, Merge Map and the AI assistant</b> no longer leave out prefabs without a model.
 - <b>Double Check Work looks at rail lines, roads and bridge ends</b>: it lists rail lines and roads hanging in the air, ones that run below the deck of their own bridge (what <b>Snap to Terrain</b> does to a line on a bridge), very steep rail and steps between a road bridge and the ground. Click a row to go there. Splash rocks at the water surface are no longer listed as floating. The AI assistant's <code>validate</code> reports the same, up to 60 rows of each kind, so a long list of terrain holes no longer hides the rest.
 
 ## 1.0.1
