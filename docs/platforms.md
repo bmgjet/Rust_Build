@@ -34,7 +34,7 @@ One self-contained binary (the .NET runtime is built in).
 
 A native build for Windows laptops and PCs with an ARM processor (Snapdragon X and similar). The normal 64-bit version also runs on them under emulation, but this one is faster.
 
-1. Download <code>RustBuildEditor-1.0.0-beta-winarm64.zip</code> from the <a href="https://github.com/bmgjet/Rust_Build/releases">releases page</a>.
+1. Download <code>RustBuildEditor-1.0.1-winarm64.zip</code> from the <a href="https://github.com/bmgjet/Rust_Build/releases">releases page</a>.
 2. Extract it to a folder you can write to and double-click <code>RustBuildEditor.exe</code>, the same as the 64-bit version.
 3. Point it at the Rust client folder (the one with <code>Bundles&#92;</code>) on first run.
 

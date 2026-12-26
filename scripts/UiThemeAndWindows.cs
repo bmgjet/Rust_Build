@@ -17,7 +17,7 @@ namespace RustBuild;
 //  • View ▸ Overlays ▸ World Origin Marker: small unshaded red sphere at Vector3.zero (must stay under the terrain)
 public partial class Main
 {
-    const string AppVersionDefault = "1.0.0-beta";
+    const string AppVersionDefault = "1.0.1";
     public static bool ShotNoVersion;   // ShotsCapture.cs: website pictures show no version number
     public static string AppVersion
     {
@@ -408,7 +408,7 @@ public partial class Main
     {
         string log = LogFilePath ?? System.IO.Path.Combine(ExeDir, "rustbuild.log");
         sb.Append("\n[b][color=#8fd1ff]Report a bug[/color][/b]\n");
-        sb.Append($"  [color=#b9c7d6]{AppTitle} is a test build. If something goes wrong, send a short description of what you did ");
+        sb.Append($"  [color=#b9c7d6]If something goes wrong, send a short description of what you did ");
         sb.Append("(and the map, if you can) together with the log file. The log is written next to the exe:[/color]\n");
         sb.Append($"  [color=#ffd479]{log}[/color]\n");
         sb.Append("  [color=#b9c7d6]A crash also writes rustbuild_crash.log there.[/color]  [url=openlog][color=#8fd1ff][u]Open the log folder[/u][/color][/url]\n");

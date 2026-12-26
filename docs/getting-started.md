@@ -28,11 +28,11 @@ One zip with one exe. No installer, nothing written outside the folder you put i
 
 #### Windows 64-bit
 
-File: <code>RustBuildEditor-1.0.0-beta-win64.zip</code>
+File: <code>RustBuildEditor-1.0.1-win64.zip</code>
 
 #### Windows on ARM (64-bit)
 
-File: <code>RustBuildEditor-1.0.0-beta-winarm64.zip</code>
+File: <code>RustBuildEditor-1.0.1-winarm64.zip</code>
 
 For Windows laptops with an ARM processor (Snapdragon X and similar). Runs natively, so it is faster than the 64-bit version under emulation. Procedural generation needs a 64-bit Intel/AMD PC.
 
@@ -50,12 +50,12 @@ For 64-bit ARM Linux: Raspberry Pi 5-class boards (8 GB RAM recommended), ARM la
 
 File: <code>RustBuild-arm64.apk</code>
 
-1. Open the <a href="https://github.com/bmgjet/Rust_Build/releases">releases page</a> and download <code>RustBuildEditor-1.0.0-beta-win64.zip</code> (under <b>Assets</b>).
+1. Open the <a href="https://github.com/bmgjet/Rust_Build/releases">releases page</a> and download <code>RustBuildEditor-1.0.1-win64.zip</code> (under <b>Assets</b>).
 2. Make a folder you can write to, for example <code>Documents&#92;RustBuild</code>, and extract the zip there. <b>Avoid Program Files</b>: the editor keeps its settings next to the exe.
 3. Make sure Rust is installed through Steam (the client is enough; no server needed). A Ferrite client (Rust's new engine, with <code>data&#92;content&#92;</code> instead of <code>Bundles&#92;</code>) works too, as a prototype.
 4. Double-click <code>RustBuildEditor.exe</code>.
 
-> **Tip:** The release notes list the SHA-256 of every file, so you can check the download: <code>certutil -hashfile RustBuildEditor-1.0.0-beta-win64.zip SHA256</code> in a command prompt.
+> **Tip:** The release notes list the SHA-256 of every file, so you can check the download: <code>certutil -hashfile RustBuildEditor-1.0.1-win64.zip SHA256</code> in a command prompt.
 
 > **Note:** Windows SmartScreen may warn about an unknown publisher the first time (the exe is not code-signed). Click <i>More info</i> then <i>Run anyway</i>.
 
@@ -313,9 +313,9 @@ The exe is portable: settings, caches, generated maps and custom prefabs go in a
 
 <a name="report-bug"></a>
 
-## Report a bug (test build)
+## Report a bug
 
-Rust Build 1.0.0-beta is a test build. Every bug report helps; the log file tells what the editor was doing.
+Every bug report helps; the log file tells what the editor was doing.
 
 1. Note what you did just before the problem (menu item, tool, map size), and whether it happens again when you repeat it.
 2. Find the log: <b>Help ▸ About RustBuild ▸ Report a bug</b> shows its path and <b>Open the log folder</b> opens it. It is <code>rustbuild.log</code> next to <code>RustBuildEditor.exe</code>.
@@ -326,7 +326,7 @@ Rust Build 1.0.0-beta is a test build. Every bug report helps; the log file tell
 
 > **Tip:** If the exe folder is read-only the log goes to <code>%TEMP%</code> instead; Help ▸ About RustBuild shows the real path.
 
-> **Tip:** The version is in the title bar and in Help ▸ About RustBuild (<b>RustBuild 1.0.0-beta</b>).
+> **Tip:** The version is in the title bar and in Help ▸ About RustBuild (<b>RustBuild 1.0.1</b>).
 
 <a name="graphics-first"></a>
 

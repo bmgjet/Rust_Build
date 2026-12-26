@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="RustBuild"
-config/version="1.0.0-beta"
+config/version="1.0.1"
 run/main_scene="res://scenes/Main.tscn"
 run/print_header=false
 config/features=PackedStringArray("4.8", "C#")

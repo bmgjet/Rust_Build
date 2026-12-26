@@ -1,5 +1,13 @@
 # Change log
 
+## 1.0.1
+
+- <b>Updating from 0.x</b>: a lot of the rendering has changed. If anything doesn't look right, use <b>Help ▸ Clear All Data and Settings…</b> once. It deletes the settings and cached files and restarts Rust Build like a first start; your saved maps, presets and custom prefabs stay.
+- <b>Native environment</b>: small rocks and plants follow every terrain change again. With a full undo history they stayed at the old height and floated or sank.
+- <b>Procedural Manager</b>: running the road, rail, river, cliff or clutter topology step again no longer makes the Roadside, Railside, Riverside, Cliffside and Clutter strips wider each time.
+- <b>Custom prefabs</b> keep the names of the monument markers in them when they are placed.
+- <b>AI assistant</b>: map file categories, so an assistant can name monument markers (<code>map_category</code>, <code>prefab_set_category</code>); paint with a strength grid (<code>mask</code>); finer <code>terrain_sample</code> grids; <code>layer_sample</code> reads painted layers; paging in <code>prefab_query</code>; the steps of Rust's generator one by one on the open map (<code>procgen_steps</code>, <code>procgen_run_steps</code>); <code>bridges_build</code>; <code>underground_rail</code>; <code>text_place</code> writes signs. Oil rigs, fishing villages, lighthouses and harbors placed by an assistant stand at sea level instead of on the sea bed. A <a href="docs/ai-guide/README.md">guide for assistants</a> explains all of it. Screenshots show prefabs as far as the game does, also on low graphics settings.
+
 ## 1.0.0 beta
 
 The first open-source release.
@@ -13,16 +21,13 @@ The first open-source release.
 - <b>Windows open in the right layout</b>: the Tattoo Editor, Skin Editor, Skin Creator, Bundle Explorer, Co-op and Brush windows no longer open with their contents squashed until you resize them.
 - <b>Quieter start</b>: the "Ferrite client loaded" message is gone.
 - <b>Less memory on a Ferrite client</b>: about 2 GB less after a large map has loaded. Unused models and textures are now unloaded, and the video memory limit in Preferences also applies to Ferrite textures.
-- <b>Native environment</b>: grass and plants reuse their memory while the camera moves, and switching native water or native environment off frees what they used. Its small rocks and plants follow every terrain change again: with a full undo history they stayed at the old height and floated or sank.
+- <b>Native environment</b>: grass and plants reuse their memory while the camera moves, and switching native water or native environment off frees what they used.
 - <b>Play mode</b>: leaving play mode gives its collision memory back.
 - <b>Smaller download</b>: the Windows and Linux programs leave out the parts of .NET that Rust Build does not use (the Windows program is about 38 MB smaller).
 - <b>Faster start and map loading</b>: the game files and ground textures are read while the splash screen shows, and the ground textures are kept when you open another map.
 - <b>Start screen</b>: all tiles and buttons fit on the screen. The tiles use more columns, and shorter descriptions on low windows, before the page scrolls.
 - <b>Monument labels</b> no longer cover the menu bar.
 - <b>New Procedural Map on a Ferrite client</b> makes the same map as on the normal client: monuments now shape the ground and stand in the same places. Prefab Terrain, its ghost and placing monuments with their terrain work there too.
-- <b>AI assistant</b>: map file categories, so an assistant can name monument markers (<code>map_category</code>, <code>prefab_set_category</code>); paint with a strength grid (<code>mask</code>); finer <code>terrain_sample</code> grids; <code>layer_sample</code> reads painted layers; paging in <code>prefab_query</code>; the steps of Rust's generator one by one on the open map (<code>procgen_steps</code>, <code>procgen_run_steps</code>); <code>bridges_build</code>; <code>underground_rail</code>; <code>text_place</code> writes signs. Oil rigs, fishing villages, lighthouses and harbors placed by an assistant stand at sea level instead of on the sea bed. A <a href="docs/ai-guide/README.md">guide for assistants</a> explains all of it. Screenshots show prefabs as far as the game does, also on low graphics settings.
-- <b>Procedural Manager</b>: running the road, rail, river, cliff or clutter topology step again no longer makes the Roadside, Railside, Riverside, Cliffside and Clutter strips wider each time.
-- <b>Custom prefabs</b> keep the names of the monument markers in them when they are placed.
 - <b>Item icons</b> show on a Ferrite client (spawn loadout, dig loot, CopyPaste loot, skins, outfit).
 - <b>Unsaved changes</b>: quitting, or opening, reloading or creating a map, now asks Save / Don't save / Cancel when the open map has changes that are not saved.
 - <b>Autosave</b> writes its files again.

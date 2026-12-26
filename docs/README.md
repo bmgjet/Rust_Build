@@ -28,7 +28,7 @@ The same pages are built into the editor: press <kbd>Shift</kbd>+<kbd>F1</kbd>, 
 
 <details><summary><a href="whats-new.md"><b>What's new</b></a></summary>
 
-- [New in version 1.0.0 beta](whats-new.md#new-latest)
+- [New in version 1.0.1](whats-new.md#new-latest)
 
 </details>
 

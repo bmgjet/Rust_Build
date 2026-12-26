@@ -17,7 +17,7 @@
 
 <b>Help</b> ▸ <b>About RustBuild</b>
 
-The version (for example <i>Rust Build 1.0.0-beta</i>), renderer, .NET, the Rust install in use (bundle and prefab counts) and the open map's statistics, the credits, plus where to find the log for a bug report.
+The version (for example <i>Rust Build 1.0.1</i>), renderer, .NET, the Rust install in use (bundle and prefab counts) and the open map's statistics, the credits, plus where to find the log for a bug report.
 
 1. Open <b>Help ▸ About RustBuild</b>.
 2. <b>Report a bug</b> shows the path of <code>rustbuild.log</code>; <b>Open the log folder</b> (or the <b>Open log folder</b> button) opens it. The Discord link below it opens the <a href="https://discord.gg/ucs5r5mGhd">Rust Build Discord</a> in your browser, where bugs are reported. See <a href="getting-started.md#report-bug">Report a bug</a>.

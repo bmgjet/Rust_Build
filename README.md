@@ -5,7 +5,7 @@
 A map editor for the game [Rust](https://rust.facepunch.com/), made with Godot 4.8 and C#. It reads the models, textures
 and prefabs straight from your own Rust client and opens, edits and saves `.map` files.
 
-**Version 1.0.0 beta.** This is the open-source version. Expect rough edges, and please report bugs.
+**Version 1.0.1.** This is the open-source version. Please report bugs.
 
 - Terrain, textures, biomes and topology painting, heightmap import, procedural generation
 - The full prefab library, monuments, custom prefabs, roads, rivers and rails
