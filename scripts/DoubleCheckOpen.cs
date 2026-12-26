@@ -9,7 +9,7 @@ using SN = System.Numerics;
 
 namespace RustBuild;
 
-// Double Check Work: two faults that show only from the player's eye, the prefab check measures boxes and can't see them:
+// Double Check Work: faults that show only from the player's eye, the prefab check measures boxes and can't see them:
 //   • open rock: the game's rocks and cliffs are shells, open at the back and the bottom. Ground lowered at their foot (a rail
 //     bed, a river) shows the hollow inside, long before the rock as a whole floats. Rays from eye height around each
 //     rock: the ones that come from level ground or below and meet the inside of the shell count. Cliffs only near a rail
@@ -20,21 +20,24 @@ namespace RustBuild;
 // Listed only: the rock or the ground, the river or its bed can be what has to move.
 public partial class Main
 {
-    static readonly string[] DcOpenKinds = { "open rock", "flying river", "dry river" };
+    static readonly string[] DcOpenKinds = { "open rock", "z-fighting", "flying river", "dry river" };
 
     void DoubleCheckOpen()   // Hook (DoubleCheck.DcRunAsync)
     {
         if (_world == null || _heightRaw == null) return;
         var rows = new List<DcIssue>();
         try { if (GenBool("dc.openrocks")) DcOpenRocks(rows); } catch (Exception ex) { GD.PrintErr("[doublecheck] open rocks: " + ex.Message); }
+        DoubleCheckMemoryMem("rocks");
+        try { if (GenBool("dc.flicker")) DcFlicker(rows); } catch (Exception ex) { GD.PrintErr("[doublecheck] z-fighting: " + ex.Message); }
         try { if (GenBool("dc.rivers")) DcOpenRivers(rows); } catch (Exception ex) { GD.PrintErr("[doublecheck] rivers: " + ex.Message); }
+        DoubleCheckMemoryMem("rivers");
         int at = _dcIssues.FindLastIndex(i => i.Kind is "floating" or "buried" or "moved origin" || DcPathsKinds.Contains(i.Kind)) + 1;
         _dcIssues.InsertRange(at, rows.GroupBy(r => r.Kind).SelectMany(g => g.OrderByDescending(r => r.Amount).Take(200)));
-        _dcOpenRocks = rows.Count(r => r.Kind == "open rock"); _dcOpenRivers = rows.Count - _dcOpenRocks;
+        _dcOpenRocks = rows.Count(r => r.Kind == "open rock"); _dcFlickers = rows.Count(r => r.Kind == "z-fighting"); _dcOpenRivers = rows.Count - _dcOpenRocks - _dcFlickers;
     }
-    int _dcOpenRocks, _dcOpenRivers;
+    int _dcOpenRocks, _dcOpenRivers, _dcFlickers;
 
-    string DcOpenSummary() => (_dcOpenRocks > 0 ? $"; {_dcOpenRocks} rock(s) open to view" : "") + (_dcOpenRivers > 0 ? $"; {_dcOpenRivers} river problem(s)" : "");
+    string DcOpenSummary() => (_dcOpenRocks > 0 ? $"; {_dcOpenRocks} rock(s) open to view" : "") + (_dcFlickers > 0 ? $"; {_dcFlickers} flickering face(s)" : "") + (_dcOpenRivers > 0 ? $"; {_dcOpenRivers} river problem(s)" : "");
 
     void DcOpenRocks(List<DcIssue> rows)
     {
@@ -71,6 +74,7 @@ public partial class Main
                 for (float x = box.Position.X; !near; x = Mathf.Min(x + cell, box.End.X)) { for (float z = box.Position.Z; !near; z = Mathf.Min(z + cell, box.End.Z)) { near = Near(x, z); if (z >= box.End.Z) break; } if (x >= box.End.X) break; }
                 if (!near) continue;
             }
+            if (!cliff) DcHollowRock(ins, box, open);   // DoubleCheckHollow.cs: its open bottom, from beside and under it
             float gc = HeightAt(c.X, c.Z);
             int dirs = cliff ? 12 : 8;
             for (int k = 0; k < dirs; k++)

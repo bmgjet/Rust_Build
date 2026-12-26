@@ -41,6 +41,7 @@ public partial class Main
         new GenField("dc.railgrade", "Steepest rail line (%)", GenKind.Float, "25", 1, 100, 1, Unbounded: true),
         new GenField("dc.bridgestep", "Step at a bridge end (m)", GenKind.Float, "0.5", 0.1, 10, 0.1, Unbounded: true),
         new GenField("dc.openrocks", "Check rocks for a visible hollow inside", GenKind.Bool, "true", Tip: "Rocks and cliffs are open at the back and the bottom. Lists the ones whose inside shows from the ground around them, for example after the ground at their foot was lowered for a rail line. Cliffs only near rail lines and roads. They are listed, not fixed."),
+        new GenField("dc.flicker", "Check for z-fighting", GenKind.Bool, "true", Tip: "Lists cubes whose faces lie in one plane and look the same way (closer than 0.01 m): they flicker as the camera moves. Also prefabs placed twice in the same spot. They are listed, not fixed."),
         new GenField("dc.rivers", "Check rivers", GenKind.Bool, "true", Tip: "Lists rivers whose water hangs in the air over their bed or banks, and rivers without a water map (nobody can swim in them or drink from them). They are listed, not fixed."),
         new GenField("dc.riverabove", "Flying river tolerance (m)", GenKind.Float, "0.5", 0.1, 20, 0.1, Unbounded: true),
         new GenField("dc.alpha", "Check the alpha (terrain hole) map", GenKind.Bool, "true"),
