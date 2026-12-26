@@ -117,12 +117,12 @@ public partial class Main
         var tNew = McpRegSync("map_new", "map", "New map",
             "Create a new empty map (replaces the open map; unsaved changes are lost). The terrain is flat at base_height metres (sea level is 0; " +
             "use a negative value such as -25 to start with open ocean and raise islands, or a positive one such as 20 for all land), textured Grass, biome Temperate, no topology. " +
-            "Rust map sizes are 1000-6000 m (common: 3000-4500; small test maps 1000-2000). Example: {\"size\": 2000, \"base_height\": -25}.",
-            McpS.Obj(new[] { "size" }, ("size", McpS.Int("Map width = height in metres (1000-6000).", 1000, 6000)), ("base_height", McpS.Num("Starting terrain height in metres (-100..300, default 20).", -100, 300, 20))),
+            "Rust servers take 1000-6000 m (common: 3000-4500; small test maps 1000-2000); up to 8000 m works here, but a server then needs a plugin that lifts the limit. Example: {\"size\": 2000, \"base_height\": -25}.",
+            McpS.Obj(new[] { "size" }, ("size", McpS.Int("Map width = height in metres (1000-8000).", 1000, 8000)), ("base_height", McpS.Num("Starting terrain height in metres (-100..300, default 20).", -100, 300, 20))),
             "edit destructive", a =>
             {
                 int size = a.Int("size"); float b = a.F("base_height", 20);
-                if (size < 1000 || size > 6000) throw new McpArgException("size must be 1000-6000 m");
+                if (size < 1000 || size > 8000) throw new McpArgException("size must be 1000-8000 m");
                 NewMap(size, Math.Clamp(b, -100f, 300f));
                 return McpResult.Of(new JsonObject { ["ok"] = true, ["size"] = _heightSize, ["base_height"] = b, ["file"] = MapFile, ["note"] = "Not saved yet: use map_save with a path." });
             });

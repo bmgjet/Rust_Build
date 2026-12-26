@@ -90,7 +90,7 @@ what moved under buildings and roads.
 
 ### Towns and cities
 
-The [example in the how-to](../ai-assistant.md#ai-example), an 8 km New Zealand with some sixty towns and places, was made this way.
+The [example in the how-to](../ai-assistant.md#ai-example) ([its prompt](new-zealand-prompt.md)), an 8 km New Zealand with some sixty towns and places, was made this way.
 
 - Collect first: which landmarks make people recognise the place, where they stand to each other, where the water is. Shrink the distances, keep the directions, and leave out the rest.
 - One region per round: ground, landmarks, houses, streets, signs, pictures, save under a new name. Then the next one.

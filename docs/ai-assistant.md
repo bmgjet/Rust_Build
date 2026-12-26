@@ -23,7 +23,7 @@ Rust Build opens a small local connection that an AI assistant on your computer 
 
 | Control | What it does |
 | --- | --- |
-| Terrain | new maps of any size from 1000 to 6000 m, height grids for islands and mountains, raise / lower / flatten / smooth / noise in circles and rectangles, heightmap pictures |
+| Terrain | new maps of any size from 1000 to 8000 m (Rust servers take up to 6000 m), height grids for islands and mountains, raise / lower / flatten / smooth / noise in circles and rectangles, heightmap pictures |
 | Layers | ground textures, biomes, topology and holes, by area or by rules such as <i>only above 120 m</i> or <i>only on slopes under 20°</i>; auto-texture; ocean and beach topology so players can spawn |
 | Monuments and prefabs | search the whole prefab library, place monuments with their terrain, place, move, rotate, scale and delete prefabs in batches, custom prefabs |
 | Towns and landmarks | buildings from Rust props and cubes with rooms, doors and furniture, streets, signs, and place names on the in-game map (see <a href="ai-assistant.md#ai-example">What it can build</a>) |
@@ -53,7 +53,9 @@ The pictures here are from one map: New Zealand, Australia and the Chatham Islan
 
 > **Tip:** You can keep editing by hand. Save your version under its own name and tell the assistant to continue from that file.
 
-> **Tip:** The new-map commands make maps up to 6000 m. This one is 8000 m, which Rust servers don't accept by themselves: for a normal server ask for 6000 m or less.
+> **Tip:** <b>The whole prompt for this map</b>, with the setup from cloning the editor to the first command, is in <a href="ai-guide/new-zealand-prompt.md">The prompt for the New Zealand map</a>. It starts from a black and white height map picture of yours, or lets the assistant shape the land.
+
+> **Tip:** Rust servers don't accept 8000 m maps by themselves, they need a server plugin. For a normal server ask for 6000 m or less.
 
 <img src="../help/img/ai_nz_auckland.webp" alt="Auckland: towers, the port with its cranes and containers, a cruise ship, the harbour bridge">
 
