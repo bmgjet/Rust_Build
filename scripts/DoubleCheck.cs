@@ -40,6 +40,9 @@ public partial class Main
         new GenField("dc.pathabove", "Flying path tolerance (m)", GenKind.Float, "1", 0.2, 100, 0.1, Unbounded: true),
         new GenField("dc.railgrade", "Steepest rail line (%)", GenKind.Float, "25", 1, 100, 1, Unbounded: true),
         new GenField("dc.bridgestep", "Step at a bridge end (m)", GenKind.Float, "0.5", 0.1, 10, 0.1, Unbounded: true),
+        new GenField("dc.openrocks", "Check rocks for a visible hollow inside", GenKind.Bool, "true", Tip: "Rocks and cliffs are open at the back and the bottom. Lists the ones whose inside shows from the ground around them, for example after the ground at their foot was lowered for a rail line. Cliffs only near rail lines and roads. They are listed, not fixed."),
+        new GenField("dc.rivers", "Check rivers", GenKind.Bool, "true", Tip: "Lists rivers whose water hangs in the air over their bed or banks, and rivers without a water map (nobody can swim in them or drink from them). They are listed, not fixed."),
+        new GenField("dc.riverabove", "Flying river tolerance (m)", GenKind.Float, "0.5", 0.1, 20, 0.1, Unbounded: true),
         new GenField("dc.alpha", "Check the alpha (terrain hole) map", GenKind.Bool, "true"),
         new GenField("dc.filluser", "Fill holes no prefab stamp explains (else keep them as user holes)", GenKind.Bool, "false"),
         new GenField("dc.ignore", "Ignore prefabs whose path contains (comma separated)", GenKind.Text, "bridge,tunnel,/cave,underwater,oilrig,dungeon,bunker,iceberg,ice_sheet,shore_ice,unique_environment,buoy,ladder,wire,cable,zipline,water_treatment_pipe,powerline,/sound/,/effect"),
@@ -373,9 +376,10 @@ public partial class Main
             CargoObstaclesDoubleCheck(fix, ref fixedN);   // CargoObstacles.cs: cargo path through icebergs / rigs / rocks
             DoubleCheckMemoryMem("cargo");
             DoubleCheckPaths();   // DoubleCheckPaths.cs: flying rails / roads, paths under their bridge, steps at bridge ends
+            DoubleCheckOpen();   // DoubleCheckOpen.cs: hollow rocks, flying and dry rivers
             RoadEndsDoubleCheck(fix, ref fixedN);   // RoadEnds.cs: road ends not joined, poles / roads in river water
             UndoFold(mark, "double check fixes");
-            _dcLast = $"double check: {floating} floating, {buried} buried prefab(s){DcPathsSummary()}{(alphaMsg.Length > 0 ? "; " + alphaMsg : "")}{(fix ? $"; {fixedN} fixed (one undo step)" : "")}";
+            _dcLast = $"double check: {floating} floating, {buried} buried prefab(s){DcPathsSummary()}{DcOpenSummary()}{(alphaMsg.Length > 0 ? "; " + alphaMsg : "")}{(fix ? $"; {fixedN} fixed (one undo step)" : "")}";
             GD.Print("[doublecheck] " + _dcLast);
             await DoubleCheckMemoryFree();   // DoubleCheckMemory.cs: prefab data loaded for the check freed, heap compacted
             if (show) DcShowWindow();
