@@ -23,7 +23,7 @@ namespace RustBuild;
 //    DistanceDensity / DistanceScaling (thinner but larger far away), the material and three LOD meshes.
 //    Read with ResolveDataGo, so the Unity bundles and the Ferrite packs work the same.
 //  • Placement samples the editor's own terrain data (bilinear splat and height, biome weights, topology bits), so it
-//    follows sculpting and painting (re-grown when the undo history moves).
+//    follows sculpting and painting (re-grown when the map changes, _editRev).
 //  • Drawn as one MultiMesh per species per 24 m cell (LOD mesh by distance), cells within NeRadius of the camera,
 //    generated on worker threads. Materials: the game material through the prefab material rules, tinted with the
 //    cell's biome (the ground_plants atlases carry _TintBiome = grass). No shadows, not pickable.
@@ -261,7 +261,7 @@ public partial class Main
         // terrain changes (sculpt, paint, undo, a new map): re-grow, keeping the old cells until the new ones are ready
         if (++_neFrame % 20 == 0 && !_sculpting && !_painting)
         {
-            string dk = $"{_undoTop}:{_undoStack.Count}:{_heightSize}:{_splatRes}:{_topoRes}:{_tropic}";
+            string dk = $"{_editRev}:{_undoTop}:{_undoStack.Count}:{_heightSize}:{_splatRes}:{_topoRes}:{_tropic}";
             if (!ReferenceEquals(_neWorldRef, world)) { _neWorldRef = world; NeLoadPlaces(); dk += ":new"; NeClearNodes(); }
             if (dk != _neDataKey) { if (_neDataKey != null) _neGen++; _neDataKey = dk; }
         }

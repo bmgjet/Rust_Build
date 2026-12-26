@@ -36,7 +36,7 @@ public partial class Main
     string BsOverlaySig()   // Hook (LayerOverlay.UpdateLayerOverlay): repaint after edits, at most twice a second
     {
         double now = Time.GetTicksMsec() / 1000.0;
-        string s = $"{_undoTop}:{_undoStack.Count}:{_topoRes}:{_biomeRes}:{instances.Count}:{_heightSize}";
+        string s = $"{_editRev}:{_undoTop}:{_undoStack.Count}:{_topoRes}:{_biomeRes}:{instances.Count}:{_heightSize}";
         if (s != _bsSig && now - _bsAt > 0.5) { _bsSig = s; _bsAt = now; }
         return _bsSig;
     }

@@ -21,13 +21,17 @@ namespace RustBuild;
 public partial class Main
 {
     // ---- Undo / redo --------------------------------------------------------------------
+    // Counts every change of the map: steps pushed, undone and redone, and new terrain heights. Views that rebuild after an edit
+    // compare this. The undo position alone is not enough: a full history drops a step for every new one and stays the same.
+    int _editRev;
+
     void Push(IUndoable op)
     {
         if (CoopViewOnlyPush(op)) return;   // co-op viewer: committed edits are undone at once (CoopRoles.cs)
         if (CoopZonePush(op)) return;   // co-op edit zone: edits outside it are undone at once (CoopZones.cs)
         if (_undoTop < _undoStack.Count) _undoStack.RemoveRange(_undoTop, _undoStack.Count - _undoTop);
         _undoStack.Add(op);
-        _undoTop++;
+        _undoTop++; _editRev++;
         GD.Print($"[undo] +{op.Label} (depth={_undoTop}/{_undoStack.Count})");
         ZipMarkDirty();
         CoopMarkDirty();
@@ -49,6 +53,7 @@ public partial class Main
         if (_undoTop <= 0) { GD.Print("[undo] nothing to undo"); return; }
         _undoTop--;
         var op = _undoStack[_undoTop];
+        _editRev++;
         WaterBatch(op.DoUndo);   // SelectionPerf.cs: one water rebuild per step, not one per trigger volume
         SelectionDropGone();
         if (_tunnelMode) { _tunPending.Clear(); TunScan(); }
@@ -67,6 +72,7 @@ public partial class Main
     {
         if (_undoTop >= _undoStack.Count) { GD.Print("[redo] nothing to redo"); return; }
         var op = _undoStack[_undoTop];
+        _editRev++;
         WaterBatch(op.DoRedo);   // SelectionPerf.cs
         SelectionDropGone();
         _undoTop++;
