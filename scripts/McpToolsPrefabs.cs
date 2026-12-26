@@ -42,6 +42,7 @@ public partial class Main
         if (mn != null) o["monument"] = mn;
         if (ins.GroupId != 0) { o["group"] = ins.GroupId; if (_customGroupNames.TryGetValue(ins.GroupId, out var gn)) o["group_name"] = gn; }
         if (PrefabName(ins) is string pn) o["name"] = pn;   // Markers.cs: prefab_name
+        if (CoopCatOf(ins) is { Length: > 0 } mc && mc != "Decor") o["map_category"] = mc;   // McpToolsMapCategory.cs
         if (_selHidden.Contains(ins)) o["hidden"] = true;
         if (_selLocked.Contains(ins)) o["locked"] = true;
         if (p != null && IsBlockInst(ins))
@@ -196,13 +197,14 @@ public partial class Main
             "under x, z instead (as surface_height, measured before this call places anything; from_y starts the ray lower, height_offset is added; align_to_terrain then " +
             "tilts with that surface). Monuments also get their terrain stamp (height, textures, topology) " +
             "unless stamp_terrain is false — prefer monument_place for monuments. Building blocks (assets/prefabs/building core/…) also take grade, skin and colour (as block_set). " +
+            "map_category is the category text saved with the prefab in the map file (default Decor); on a monument_marker it is the place name players see on the map. " +
             "Returns the new ids. NPC spawners and vehicles: use npc_spawner_add / vehicle_add. " +
             "Example: {\"items\": [{\"path\": \"assets/bundled/prefabs/radtown/oil_barrel.prefab\", \"x\": 10, \"z\": -20, \"yaw\": 45}]}.",
             McpS.Obj(new[] { "items" }, ("items", McpS.Arr(McpS.Obj(new[] { "path", "x", "z" }, ("path", McpS.Str("Prefab path.")), ("x", McpS.Num("x (m, east +)")), ("z", McpS.Num("z (m, north +)")),
                     ("y", McpS.Num("Height (m). Default: ground height.")), ("height_offset", McpS.Num("Added to the ground (or surface) height when y is not given (m).")),
                     ("on_surface", McpS.Bool("Stand on the first prefab top or terrain under x, z (surface_height); overrides y.", false)), ("from_y", McpS.Num("on_surface: height (m) the downward ray starts at. Default: above everything.")), ("yaw", McpS.Num("Yaw in degrees clockwise from north.")),
                     ("rotation", McpRotSchema), ("scale", (JsonObject)McpScaleSchema.DeepClone()), ("align_to_terrain", McpS.Bool("Tilt to the ground slope.", false)),
-                    ("grade", McpGradeSchema), ("skin", McpSkinSchema), ("colour", McpColourSchema)), "Prefabs to place.", 1, 2000)),
+                    ("map_category", McpMapCategorySchema()), ("grade", McpGradeSchema), ("skin", McpSkinSchema), ("colour", McpColourSchema)), "Prefabs to place.", 1, 2000)),
                 ("stamp_terrain", McpS.Bool("Apply monument terrain stamps (default true).", true))), "edit map", a =>
             {
                 var items = a.Arr("items");
@@ -224,6 +226,8 @@ public partial class Main
                     var it = a.Sub(n);
                     string path = it.Str("path").Trim().ToLowerInvariant();
                     float x = it.F("x"), z = it.F("z");
+                    string mapCat;
+                    try { mapCat = McpMapCategoryOf(it); } catch (McpArgException e) { errs.Add((JsonNode)$"item {k}: {e.Message}"); continue; }
                     try { McpInMap(x, z, $"item {k}"); } catch (McpArgException e) { errs.Add((JsonNode)$"item {k}: {e.Message}"); continue; }
                     if (path == NpcSpawnerPath || IsVehiclePath(path)) { errs.Add((JsonNode)$"item {k}: {path} is an entity record: use npc_spawner_add / vehicle_add"); continue; }
                     var go = bundles?.ResolveGameObject(path);
@@ -239,7 +243,7 @@ public partial class Main
                     {
                         int before = instances.Count;
                         PlaceMonumentMarker(new Transform3D(basis, gpos), path);
-                        if (instances.Count > before) ids.Add((JsonNode)NetIdOf(instances[^1])); else errs.Add((JsonNode)$"item {k}: monument marker not placed");
+                        if (instances.Count > before) { if (mapCat != null) CoopSetCat(instances[^1], mapCat); ids.Add((JsonNode)NetIdOf(instances[^1])); } else errs.Add((JsonNode)$"item {k}: monument marker not placed");
                         continue;
                     }
                     Node3D node;
@@ -259,6 +263,7 @@ public partial class Main
                     world.AddChild(node);
                     var ins = new Inst { Node = node, Id = pool.TryGetId(path) ?? 0u, MapIndex = -1, IsNew = true, NewPath = path, Modified = true };
                     instances.Add(ins); _newPlacements.Add(path); placed.Add(ins);
+                    if (mapCat != null && !IsBlockInst(ins)) CoopSetCat(ins, mapCat);
                     ids.Add((JsonNode)NetIdOf(ins));
                     if (it.Has("grade") || it.Has("skin") || it.Has("colour"))
                         try { McpBlockEdit(ins, it, blockOps, errs, $"item {k}"); } catch (McpArgException e) { errs.Add((JsonNode)$"item {k}: {e.Message}"); }
@@ -280,26 +285,31 @@ public partial class Main
             "entity (true = a server entity a plugin can spawn, false = static map decor), and name when prefab_name gave it one. name filters by words in that name. " +
             "with_bounds adds each prefab's world bounding box (bounds: min, max, size in m, from its model through its position, rotation and scale; prefabs not measured " +
             "before are built once each, 20 per call: bounds_uncached counts the ones left without bounds, so call again). " +
+            "map_category is the category text saved in the map file, given when it is not Decor (a monument_marker's place name). " +
+            "More than limit matches: call again with offset = next_offset (the order stays the same while nothing is added or deleted). " +
             "Example: {\"shape\": \"circle\", \"x\": 0, \"z\": 0, \"radius\": 200, \"query\": \"barrel\"}.",
             McpS.Obj(("query", McpS.Str("Words that must appear in the path.")), ("category", McpS.Str("Library category (as in prefab_search).")),
                 ("shape", McpS.Str("map (default), circle or rect.", "map", "map", "circle", "rect")), ("x", McpS.Num("circle x")), ("z", McpS.Num("circle z")), ("radius", McpS.Num("circle radius")),
                 ("x0", McpS.Num("rect west x")), ("z0", McpS.Num("rect south z")), ("x1", McpS.Num("rect east x")), ("z1", McpS.Num("rect north z")),
-                ("limit", McpS.Int("Max results (1-1000, default 100).", 1, 1000, 100)), ("with_bounds", McpS.Bool("Add world bounds (min, max, size) per prefab.", false)),
+                ("limit", McpS.Int("Max results (1-1000, default 100).", 1, 1000, 100)), ("offset", McpS.Int("Skip this many matches (paging, default 0).", 0, null, 0)),
+                ("map_category", McpS.Str("Only prefabs whose map file category is this text (any case).")), ("with_bounds", McpS.Bool("Add world bounds (min, max, size) per prefab.", false)),
                 ("name", McpS.Str("Only prefabs whose prefab_name name has these words."))), "map", a =>
             {
                 var ar = McpAreaOf(a, true); ar.Fall = 0;
                 var tok = SearchTokens(a.Str("query", "")); int cat = McpTypeIndex(a.Opt("category"));
                 var ntok = SearchTokens(a.Str("name", ""));
-                int limit = Math.Clamp(a.Int("limit", 100), 1, 1000);
+                int limit = Math.Clamp(a.Int("limit", 100), 1, 1000), offset = Math.Max(0, a.Int("offset", 0));
+                string mapCat = a.Opt("map_category");
                 var hits = instances.Where(i => InstAlive(i) && i.Node.IsInsideTree()).Where(i =>
                 {
                     var p = i.Node.GlobalPosition; if (ar.W(p.X, -p.Z) <= 0) return false;
                     string path = InstPath(i) ?? "";
-                    return (tok.Length == 0 || SearchMatch(path, tok)) && (cat < 0 || (LibTypeBits(path) & (1 << cat)) != 0) && (ntok.Length == 0 || (PrefabName(i) is string nm && SearchMatch(nm, ntok)));
+                    return (tok.Length == 0 || SearchMatch(path, tok)) && (cat < 0 || (LibTypeBits(path) & (1 << cat)) != 0) && (ntok.Length == 0 || (PrefabName(i) is string nm && SearchMatch(nm, ntok)))
+                        && (mapCat == null || string.Equals(CoopCatOf(i), mapCat, StringComparison.OrdinalIgnoreCase));
                 }).ToList();
                 bool wb = a.Bool("with_bounds", false); int built = 0, uncached = 0;
                 var arr = new JsonArray();
-                foreach (var i in hits.Take(limit))
+                foreach (var i in hits.Skip(offset).Take(limit))
                 {
                     var o = McpInstJson(i);
                     if (wb)
@@ -311,6 +321,7 @@ public partial class Main
                     arr.Add(o);
                 }
                 var res = new JsonObject { ["total"] = hits.Count, ["results"] = arr };
+                if (offset + arr.Count < hits.Count && arr.Count > 0) res["next_offset"] = offset + arr.Count;
                 if (wb) res["bounds_uncached"] = uncached;
                 return McpResult.Of(res);
             });
@@ -356,6 +367,10 @@ public partial class Main
                 if (errs.Count > 0) o["errors"] = errs;
                 return McpResult.Of(o);
             });
+
+        McpToolsMapCategory();   // McpToolsMapCategory.cs: prefab_set_category
+        McpToolsText();   // McpToolsText.cs: text_place
+        McpToolsInside();   // McpToolsInside.cs: prefab_components
 
         var tDel = McpRegSync("prefab_delete", "prefabs", "Delete prefabs",
             "Delete prefabs (one undo step): by ids, or every prefab in an area / matching query words / category (at least one filter). " +
@@ -423,7 +438,7 @@ public partial class Main
             "Refuses a second copy of the same monument unless allow_duplicate is true (Rust maps should not repeat unique monuments). " +
             "Example: {\"name\": \"Launch Site\", \"x\": -600, \"z\": 400, \"yaw\": 90}.",
             McpS.Obj(new[] { "x", "z" }, ("path", McpS.Str("Monument prefab path.")), ("name", McpS.Str("Monument map name (if no path).")), ("x", McpS.Num("x (m)")), ("z", McpS.Num("z (m)")),
-                ("yaw", McpS.Num("Yaw (deg clockwise from north, default 0).", null, null, 0)), ("y", McpS.Num("Height; default: the ground at x, z.")),
+                ("yaw", McpS.Num("Yaw (deg clockwise from north, default 0).", null, null, 0)), ("y", McpS.Num("Height; default: the ground at x, z (oil rigs, fishing villages, lighthouses, harbors: sea level).")),
                 ("terrain", McpS.Bool("Apply the terrain stamp (default true).", true)), ("allow_duplicate", McpS.Bool("Allow a second copy (default false).", false))), "edit map", a =>
             {
                 string path = a.Opt("path")?.Trim().ToLowerInvariant();
@@ -443,7 +458,7 @@ public partial class Main
                     var dup = instances.FirstOrDefault(i => InstAlive(i) && string.Equals(InstPath(i), path, StringComparison.OrdinalIgnoreCase));
                     if (dup != null) { var dp = dup.Node.GlobalPosition; throw new McpArgException($"This monument is already on the map (id {NetIdOf(dup)} at {dp.X:F0}, {-dp.Z:F0}). Pass allow_duplicate: true to place another."); }
                 }
-                float y = a.Has("y") ? a.F("y") : McpGroundY(x, z);
+                float y = a.Has("y") ? a.F("y") : path.Contains("/monument/offshore/") || path.Contains("/monument/fishing_village/") || path.Contains("/monument/lighthouse/") ? 0f : path.Contains("/monument/harbor/") ? 1f : McpGroundY(x, z);   // the generator stands these at sea level
                 var gpos = McpG(x, y, z);
                 var node = PlacePrefab(go, path, gpos, 0f);
                 if (node == null || CountMeshes(node) == 0) { node?.QueueFree(); throw new McpArgException(path + " has no model to place"); }

@@ -207,9 +207,11 @@ public partial class Main
             "width 256-1920 (default 1024), format jpeg (default, smaller) or png; include_ui false hides the editor's windows. " +
             "The picture has the shape of the editor's 3D view unless image_height, aspect (\"16:9\", \"1:1\" or a number) or fov (vertical field of view, degrees) is given: then it is " +
             "rendered off screen at that size (at most 1920 × 1920) from the same camera, world, lighting and water, without the editor's windows. " +
+            "Prefabs are drawn as far as in the game whatever the editor's graphics settings are (draw_distance editor = as the user sees them, where low settings hide far prefabs). " +
             "Example: {\"look_at\": {\"x\": 0, \"z\": 0}, \"distance\": 600, \"pitch\": -40, \"image_height\": 720, \"width\": 1280}. (height is the camera's height above the ground, as in camera_set.)",
             McpS.Obj(("width", McpS.Int("Image width (px).", 256, 1920, 1024)), ("image_height", McpS.Int("Image height (px): renders off screen at width × image_height.", 64, 1920)),
                 ("aspect", McpShotAspectSchema), ("fov", McpS.Num("Vertical field of view (degrees, 10-120) of an off-screen render. Default: the editor camera's.", 10, 120)),
+                ("draw_distance", McpS.Str("game (default): prefabs show as far as in the game; editor: the user's graphics settings.", "game", "game", "editor")),
                 ("format", McpS.Str("jpeg or png.", "jpeg", "jpeg", "png")), ("include_ui", McpS.Bool("Keep the editor UI in the picture (default false).", false)),
                 ("x", McpS.Num(null)), ("z", McpS.Num(null)), ("height", McpS.Num(null)), ("y", McpS.Num(null)), ("heading", McpS.Num(null)), ("pitch", McpS.Num(null)),
                 ("look_at", McpS.Obj(("x", McpS.Num(null)), ("z", McpS.Num(null)), ("y", McpS.Num(null)))), ("distance", McpS.Num(null)), ("top_down", McpS.Bool(null, false))), "map", async (ctx, a) =>
@@ -217,7 +219,7 @@ public partial class Main
                 JsonObject cam = null;
                 if (a.Has("x") || a.Has("look_at") || a.Bool("top_down", false) || a.Has("heading") || a.Has("pitch")) cam = McpCamera(a);
                 if (a.Has("image_height") || a.Has("aspect") || a.Has("fov")) return await McpScreenshotOffscreen(a);   // McpToolsShot.cs
-                var img = await McpCaptureView(!a.Bool("include_ui", false));
+                var img = await McpWithGameDistances(McpShotGameDistances(a), () => McpCaptureView(!a.Bool("include_ui", false)));   // McpToolsShot.cs
                 if (img == null) return McpResult.Err("capture failed");
                 var bytes = McpEncode(img, Math.Clamp(a.Int("width", 1024), 256, 1920), a.Str("format", "jpeg"), out string mime);
                 var p = _cam.GlobalPosition;

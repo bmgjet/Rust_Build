@@ -9305,7 +9305,7 @@
         ],
         [
          "Procedural maps",
-         "Rust's own generator with every setting, including multiple islands and custom prefabs"
+         "Rust's own generator with every setting, including multiple islands and custom prefabs; single generator steps on the open map (monuments, rails, train tunnels, roads, cliffs, rocks), bridges over rivers"
         ],
         [
          "Entities",

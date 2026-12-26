@@ -83,7 +83,7 @@ public partial class Main
     const float PerfMinDist = 150f;
     bool PerfApplyRange(MeshInstance3D mi, float radius, float det, float catMax, float floor)
     {
-        if (_gameDist) return GameDistRange(mi);   // GameDist28.cs: View ▸ Game View Distances
+        if (_gameDist || _shotGameDist > 0) return GameDistRange(mi);   // GameDist28.cs: View ▸ Game View Distances
         bool lods = mi.HasMeta("lods"), hasLod = mi.HasMeta("lodr");
         if (lods && !_perf.LodOn) { mi.Visible = false; return false; }
         if (!hasLod && !mi.HasMeta("gfxvr") && mi.VisibilityRangeEnd > 0f) return false;   // someone else's range

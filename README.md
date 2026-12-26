@@ -17,6 +17,9 @@ and prefabs straight from your own Rust client and opens, edits and saves `.map`
 
 The how-to is also built into the editor (press Shift+F1).
 
+Building maps with an AI assistant: [connect it](docs/ai-assistant.md), then tell it to read the
+[guide for assistants](docs/ai-guide/README.md).
+
 ## Build it
 
 You need a 64-bit Windows 10 or 11 PC, about 8 GB of free disk space and an internet connection the first time.

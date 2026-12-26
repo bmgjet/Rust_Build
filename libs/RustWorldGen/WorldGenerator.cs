@@ -52,6 +52,10 @@ namespace RustWorldGen
         public System.Threading.CancellationToken Cancel;
         /// <summary>procmon24: areas procedural prefabs and paths keep out of (fixed-position custom prefabs).</summary>
         public List<KeepOutArea> KeepOuts = new();
+        /// <summary>StepRunner: new roads, rails and power lines may join the paths already on the map (else they only join each other).</summary>
+        public bool JoinExistingPaths;
+        /// <summary>StepRunner: the road and rail Terrain / Texture steps and Road Objects work on the paths with these names only (null = all).</summary>
+        public HashSet<string> OnlyPaths;
         /// <summary>StepRunner: earlier generated prefabs no longer on the map; their topology marks are taken back first.</summary>
         public List<ExistingPrefab> Removed = new();
 
@@ -118,6 +122,11 @@ namespace RustWorldGen
         public static IPrefabSource Source { get; internal set; }
         public static WorldGenConfig Config { get; internal set; }
         internal static List<int> PathHierarchies = new();
+        /// <summary>Steps run on a map that is already built (StepRunner).</summary>
+        internal static bool ExistingMap;
+        /// <summary>Which topology a ...side step spreads from. The game spreads the main bit and the side bit together, which is fine once; run
+        /// again on the same map the strip would grow by its full width every time, so there only the main bit counts.</summary>
+        internal static int SpreadMask(int game, int main) => ExistingMap ? main : game;
     }
 
     /// <summary>

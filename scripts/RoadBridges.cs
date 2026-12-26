@@ -41,6 +41,7 @@ public partial class Main
     List<BrCross> RoadBridgesPending(BrSettings st, List<Vector2> done)
     {
         var cs = BrCrossings(st.Roads, st.Rails);
+        if (_mcpOnlyPaths != null) cs = cs.Where(c => _mcpOnlyPaths.Contains(c.Way.name)).ToList();   // McpToolsSteps.cs
         if (!RoadBridgesOn) return cs.Where(c => !done.Any(dp => dp.DistanceTo(c.P) < 25f)).ToList();
         return cs.Where(c => !_roadBridgesDone.Any(d => d.way == c.Way && d.p.DistanceTo(c.P) < 25f) && !_roadBridgesDecks.Any(d => RoadBridgesInRect(c.P, d.a, d.b, d.hw))).ToList();
     }
