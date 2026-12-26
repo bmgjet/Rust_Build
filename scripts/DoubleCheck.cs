@@ -162,6 +162,7 @@ public partial class Main
     {
         if (!InstAlive(i.Ins)) return 0;
         if (i.Kind == "moved origin") return DcFixMovedOrigin(i);   // MovedOrigins.cs
+        if (System.Array.IndexOf(DcOpenKinds, i.Kind) >= 0) return 0;   // DoubleCheckOpen.cs: listed only
         bool isMon = (InstPath(i.Ins) ?? "").Contains("/monument/", System.StringComparison.OrdinalIgnoreCase) && AnchorFit(i.Ins).n > 0;
         if (isMon && allowFit && GenBool("dc.fitterrain")) { int c = BigMapDoubleCheckBand(i.Ins); i.Fixed = c > 0; return i.Fixed ? 1 : 0; }   // big53: only the anchors out of their band
         float dy;
