@@ -158,6 +158,8 @@ strip has spread. Editor versions before 1.0.0 beta's fix widened it on every re
 ## 8. Checks before you call it done
 
 1. `validate` {checks: ["layout", "double_check", "ch47", "save"]}; use `fix: true` for floating and buried prefabs, then run it again.
+   Not while a monument is listed with many metres: that number comes from its anchor points, up to 380 m away from its centre. The land there has the
+   wrong height, not the monument, and fixing may move the monument. Shape the land instead. `prefab_components` {query: "TerrainAnchor", max_nodes: 500} lists the points.
    After any change of the ground, compare old and new heights under everything that stands there and move it along.
 2. Walk every road and rail with `surface_height` (every 5 m): a prefab hit more than 0.35 m above the ground is in the way.
    Bridge decks, tunnels and wires overhead are fine.
@@ -170,7 +172,18 @@ strip has spread. Editor versions before 1.0.0 beta's fix widened it on every re
    wheels are turned onto the slope, buildings get a solid base; thin poles under a floating thing look wrong.
 8. Say what you did not test. These checks do not replace loading the map on a Rust server.
 
-## 9. Manners
+## 9. Another size of the same map
+
+- Read the size and the grids from `map_info`; never type them in. Between 2050 and 8191 m every map has 2049 x 2049 heights and 2048 x 2048 layer cells, so a cell is
+  size / 2048 metres: a smaller map has finer ground, and holes copied from a bigger one need cutting again.
+- Buildings and monuments keep their size. Shrink the land and the distances, then leave things out: a map half as wide has a quarter of the room.
+  Decide the order first: big monuments, landmarks people know, important towns, then houses.
+- Move a building together with the ground under it, its holes, textures and topology, and blend 10-60 m around it. Moving it alone means fitting everything again.
+- When land is short: narrow the sea, push open coasts outward by 15-50 m, scale less important islands down more.
+- Multiply heights by about the square root of the land's scale. With the full scale mountains turn into hills, without any the slopes get too steep for roads.
+- Lay roads, rails, tunnels, rivers, power lines, rocks and forests anew. Scaled copies of the old ones miss the buildings.
+
+## 10. Manners
 
 - Look at a thing before you delete or overwrite it, and ask when it is the user's work.
 - Tell the user the file name you saved to.

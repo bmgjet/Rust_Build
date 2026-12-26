@@ -64,7 +64,7 @@ A Rust map is: a square terrain (height + 4 painted layers), placed prefabs (mon
 - Rotations: yaw in degrees **clockwise from north** (0 = facing north, 90 = east). Full rotations `rotation {x, y, z}` are Rust/Unity euler angles in degrees, as Unity's Quaternion.Euler: the prefab turns **first by z about the world z (north) axis, then by x about the world x (east) axis, then by y about the world up axis** (quaternion q = qY · qX · qZ; the same as y, then x, then z about the prefab's own turned axes). y is the yaw clockwise from north; positive x tips the prefab's front (north side at yaw 0) down; positive z tips its top towards the west (at yaw 0). Read-backs (prefab_query, prefab_export) give every angle in 0…360 (−30 comes back as 330), x always in 0…90 or 270…360; an x outside that comes back as the same rotation written another way (x 120, y 0, z 0 reads 60, 180, 180).
 - Grid (the in-game map grid): square cells of size/floor(size/146.3) ≈ 146 m. Columns A, B, … Z, AA, AB … from west to east; rows 0, 1, 2 … from north to south. A0 = north-west corner. `grid_convert` converts both ways.
 - Images from `render_map`: row 0 = north, column 0 = west; metres_per_pixel = size / image width.
-- Resolutions: heightmap ≈ size/1 m (2049² or 4097² samples), splat / biome / topology / alpha usually 2048² for the whole map (texel ≈ size/2048 m).
+- Resolutions: heightmap 2049² samples below 8192 m and 4097² from there on, splat / biome / topology / alpha 2048² from 2050 m up, less on smaller maps. One height step is size/2048 m: 3.9 m at 8000, 1.5 m at 3000.
 - Prefab ids: ""m<number>"" for prefabs that came from the map file, ""<n>:<n>"" for new ones; valid until the map is re-opened.",
 
         ["terrain"] = @"# Terrain
