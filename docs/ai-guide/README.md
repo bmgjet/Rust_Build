@@ -1,8 +1,3 @@
----
-name: rust-build-mcp
-description: Build, edit and check Rust (the game) maps through the Rust Build editor's MCP server. Use for any request to make or change a .map file, terrain, monuments, roads, rails, train tunnels, forests, topology or custom prefabs in Rust Build, or to connect an assistant to the editor.
----
-
 # Building Rust maps through Rust Build's MCP server
 
 Rust Build is a map editor. While it runs it can offer its commands over MCP. Every command changes the map that is open in
@@ -13,7 +8,7 @@ the editor and is one undo step. This file says how to work well with it; the ex
 
 1. The user switches it on in **Edit > Preferences > AI Assistant** and copies the setup text. It holds the address
    (default `http://127.0.0.1:28160/mcp`) and a token.
-2. Claude Code: `claude mcp add --transport http rust-build http://127.0.0.1:28160/mcp --header "Authorization: Bearer <token>"`.
+2. Paste that text into the assistant's MCP settings. The page has it ready for the common assistants; [AI assistant](../ai-assistant.md) explains each kind.
 3. The token is a password. Never write it into a script, a repository or a message; read it from an environment variable.
 
 Scripts can speak to it directly, which is the best way to send big grids and to work with thousands of prefabs: POST JSON-RPC
@@ -153,7 +148,7 @@ Use Rust's own generator on the open map: `procgen_steps` lists the steps, `proc
 | Cliff, Cliffside, Clutter, Decor | rocks and decoration | cliff and clutter topology steps |
 
 Measure shares of the land after the last step. Roadside is around 5-12 %, Railside a few percent. A much larger share means a side
-strip has spread. Editor versions before 1.0.0 beta's fix widened it on every rerun of the topology step.
+strip has spread. Versions before 1.0.1 widened it on every rerun of the topology step.
 
 ## 8. Checks before you call it done
 

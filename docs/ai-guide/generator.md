@@ -1,6 +1,6 @@
 # Generator steps on the open map
 
-Indices of the world setup in Rust Build 1.0.0 beta. **They can change with the game**: compare with `procgen_steps` first.
+Indices of the world setup in Rust Build 1.0.1. **They can change with the game**: compare with `procgen_steps` first.
 
 | Steps | What |
 | --- | --- |
