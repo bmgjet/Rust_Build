@@ -142,7 +142,7 @@ public partial class Main
         // ---------------- checks
         McpReg("validate", "checks", "Check the map",
             "Run the editor's checks and return the results: layout (monument duplicates / placement, beaches for spawning, roads, paths off the map, missing key monuments), " +
-            "double_check (floating / buried prefabs, alpha holes; fix true repairs them), ch47 (Chinook landing clearance at every oil rig), cargo (cargo ship route to every harbor), " +
+            "double_check (floating / buried prefabs, alpha holes; fix true repairs them; also lists flying rail lines and roads, paths below their own bridge, steep rail and steps at bridge ends), ch47 (Chinook landing clearance at every oil rig), cargo (cargo ship route to every harbor), " +
             "apc (Bradley route), save (save + reload round trip). Default: all. Some checks take a while: may return a job. Example: {\"checks\": [\"layout\", \"double_check\"]}.",
             McpS.Obj(("checks", McpS.Arr(McpS.Str(null, null, "layout", "double_check", "ch47", "cargo", "apc", "save"), "Checks to run (default all).")), ("fix", McpS.Bool("double_check: fix what it finds (default false).", false))),
             "map", async (ctx, a) =>
@@ -156,7 +156,7 @@ public partial class Main
                 {
                     ctx.Report(0.15f, "double check");
                     string s = await DcRunAsync(a.Bool("fix", false), false);
-                    o["double_check"] = new JsonObject { ["summary"] = s, ["issues"] = McpJArr(_dcIssues.Take(60).Select(i => (JsonNode)new JsonObject { ["kind"] = i.Kind, ["name"] = i.Name, ["amount_m"] = R2(i.Amount), ["x"] = R2(i.At.X), ["z"] = R2(-i.At.Z), ["fixed"] = i.Fixed })), ["issue_count"] = _dcIssues.Count };
+                    o["double_check"] = new JsonObject { ["summary"] = s, ["issues"] = McpJArr(_dcIssues.GroupBy(i => i.Kind).SelectMany(g => g.Take(60)).Select(i => (JsonNode)new JsonObject { ["kind"] = i.Kind, ["name"] = i.Name, ["amount_m"] = R2(i.Amount), ["x"] = R2(i.At.X), ["z"] = R2(-i.At.Z), ["fixed"] = i.Fixed })), ["issue_count"] = _dcIssues.Count };
                 }
                 if (want.Contains("ch47"))
                 {

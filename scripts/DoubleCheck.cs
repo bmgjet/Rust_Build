@@ -36,6 +36,10 @@ public partial class Main
         new GenField("dc.other", "Check other generated prefabs (autospawn)", GenKind.Bool, "true"),
         new GenField("dc.all", "Check every other prefab (user placed, building parts…)", GenKind.Bool, "false"),
         new GenField("dc.fitterrain", "Fix monuments by fitting the terrain (else move the monument)", GenKind.Bool, "true", Tip: "Prefabs the terrain fit then leaves floating or buried are snapped as well."),
+        new GenField("dc.paths", "Check rail lines, roads and bridge ends", GenKind.Bool, "true", Tip: "Lists rail lines and roads in the air with nothing under them, ones that run below the deck of their own bridge (after Snap to Terrain), very steep rail and steps between a road bridge and the ground. They are listed, not fixed."),
+        new GenField("dc.pathabove", "Flying path tolerance (m)", GenKind.Float, "1", 0.2, 100, 0.1, Unbounded: true),
+        new GenField("dc.railgrade", "Steepest rail line (%)", GenKind.Float, "25", 1, 100, 1, Unbounded: true),
+        new GenField("dc.bridgestep", "Step at a bridge end (m)", GenKind.Float, "0.5", 0.1, 10, 0.1, Unbounded: true),
         new GenField("dc.alpha", "Check the alpha (terrain hole) map", GenKind.Bool, "true"),
         new GenField("dc.filluser", "Fill holes no prefab stamp explains (else keep them as user holes)", GenKind.Bool, "false"),
         new GenField("dc.ignore", "Ignore prefabs whose path contains (comma separated)", GenKind.Text, "bridge,tunnel,/cave,underwater,oilrig,dungeon,bunker,iceberg,ice_sheet,shore_ice,unique_environment,buoy,ladder,wire,cable,zipline,water_treatment_pipe,powerline,/sound/,/effect"),
@@ -141,7 +145,7 @@ public partial class Main
             float cx = box.GetCenter().X, cz = box.GetCenter().Z, hx = box.Size.X * 0.25f, hz = box.Size.Z * 0.25f;
             float tMin = float.MaxValue, tMax = float.MinValue;
             for (int a = -1; a <= 1; a++) for (int c = -1; c <= 1; c++) { float t = HeightAt(cx + a * hx, cz + c * hz); tMin = Mathf.Min(tMin, t); tMax = Mathf.Max(tMax, t); }
-            if (!isRock && tMax < -0.5f && box.Position.Y > -3f) continue;   // floating on the water surface (buoys, boats …)
+            if ((!isRock || p.Contains("rock_splash", System.StringComparison.OrdinalIgnoreCase)) && tMax < -0.5f && box.Position.Y > -3f) continue;   // floating on the water surface (buoys, boats …)
             float gap = box.Position.Y - tMax, depth = tMin - box.End.Y;
             if (gap > tolA && !Supported(ins, box)) res.Add(new DcIssue { Kind = "floating", Ins = ins, Amount = gap, At = o, Name = name });
             else if (depth > tolB) res.Add(new DcIssue { Kind = "buried", Ins = ins, Amount = depth, At = o, Name = name });
@@ -368,9 +372,10 @@ public partial class Main
             DoubleCheckMemoryMem("spawn");
             CargoObstaclesDoubleCheck(fix, ref fixedN);   // CargoObstacles.cs: cargo path through icebergs / rigs / rocks
             DoubleCheckMemoryMem("cargo");
+            DoubleCheckPaths();   // DoubleCheckPaths.cs: flying rails / roads, paths under their bridge, steps at bridge ends
             RoadEndsDoubleCheck(fix, ref fixedN);   // RoadEnds.cs: road ends not joined, poles / roads in river water
             UndoFold(mark, "double check fixes");
-            _dcLast = $"double check: {floating} floating, {buried} buried prefab(s){(alphaMsg.Length > 0 ? "; " + alphaMsg : "")}{(fix ? $"; {fixedN} fixed (one undo step)" : "")}";
+            _dcLast = $"double check: {floating} floating, {buried} buried prefab(s){DcPathsSummary()}{(alphaMsg.Length > 0 ? "; " + alphaMsg : "")}{(fix ? $"; {fixedN} fixed (one undo step)" : "")}";
             GD.Print("[doublecheck] " + _dcLast);
             await DoubleCheckMemoryFree();   // DoubleCheckMemory.cs: prefab data loaded for the check freed, heap compacted
             if (show) DcShowWindow();

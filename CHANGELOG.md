@@ -1,5 +1,9 @@
 # Change log
 
+## Next version
+
+- <b>Double Check Work looks at rail lines, roads and bridge ends</b>: it lists rail lines and roads hanging in the air, ones that run below the deck of their own bridge (what <b>Snap to Terrain</b> does to a line on a bridge), very steep rail and steps between a road bridge and the ground. Click a row to go there. Splash rocks at the water surface are no longer listed as floating. The AI assistant's <code>validate</code> reports the same, up to 60 rows of each kind, so a long list of terrain holes no longer hides the rest.
+
 ## 1.0.1
 
 - <b>Updating from 0.x</b>: a lot of the rendering has changed. If anything doesn't look right, use <b>Help ▸ Clear All Data and Settings…</b> once. It deletes the settings and cached files and restarts Rust Build like a first start; your saved maps, presets and custom prefabs stay.
