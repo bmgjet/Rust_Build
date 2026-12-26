@@ -2,6 +2,7 @@
 
 ## Next version
 
+- <b>AI assistant</b>: the how-to shows what an assistant can build, with an 8 km New Zealand as the example, and gives the whole prompt for it. New maps can be up to 8000 m (<code>map_new</code>). The guide for assistants has new parts on towns, walk-in buildings, furniture, signs, rocks on slopes, rivers and waterfalls, also as the <code>get_guide</code> topic <i>towns</i>.
 - <b>Replace Prefabs</b> works with replacements that have no model, such as trigger volumes, sounds and spawners. Before, nothing happened and no message said why. The tool now always says what it did.
 - <b>Prefab brush, scatter, fill, placing along a path, saved groups, Merge Map and the AI assistant</b> no longer leave out prefabs without a model.
 - <b>Double Check Work looks at rail lines, roads and bridge ends</b>: it lists rail lines and roads hanging in the air, ones that run below the deck of their own bridge (what <b>Snap to Terrain</b> does to a line on a bridge), very steep rail and steps between a road bridge and the ground. Click a row to go there. Splash rocks at the water surface are no longer listed as floating. The AI assistant's <code>validate</code> reports the same, up to 60 rows of each kind, so a long list of terrain holes no longer hides the rest.

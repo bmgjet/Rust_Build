@@ -286,7 +286,7 @@ public partial class Main
 
         McpRegSync("heightmap_import_png", "terrain", "Import heightmap PNG",
             "Import a heightmap picture (PNG, 8 or 16-bit greyscale, any size; black = min_height, white = max_height) over the whole map, the same as File ▸ Import ▸ Heightmap. " +
-            "mode island (default for normal pictures: fades to the sea bed at the coast) or raw (exact values). Example: {\"path\": \"C:/maps/hm.png\", \"min_height\": -30, \"max_height\": 180}.",
+            "mode island (default for normal pictures: fades to the sea bed at the coast) or raw (the picture is an exported Rust height layer: black = -500 m, white = +500 m, min_height and max_height are ignored). Example: {\"path\": \"C:/maps/hm.png\", \"min_height\": -30, \"max_height\": 180}.",
             McpS.Obj(new[] { "path" }, ("path", McpS.Str("Full path of the PNG.")), ("min_height", McpS.Num("Height of black (m, default -2).", -500, 500, -2)), ("max_height", McpS.Num("Height of white (m, default 200).", -500, 500, 200)),
                 ("mode", McpS.Str("island or raw.", "island", "island", "raw")), ("auto_texture", McpS.Bool("Auto-texture the whole map afterwards (default true).", true)),
                 ("clear", McpS.Str("Comma list of old-map content to reset with the import (default none): splat (Grass), biome (Temperate), alpha (visible), topology (none + Ocean from the new heights), prefabs, paths, or all."))), "edit map", a =>

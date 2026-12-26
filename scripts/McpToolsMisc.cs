@@ -261,7 +261,7 @@ public partial class Main
             });
         McpRegSync("get_guide", "help", "Map-building guide",
             "READ THIS FIRST. The guide to building a Rust map with this editor. topic: overview (start here: the workflow), coordinates, terrain, layers (splat / biome / topology / alpha meanings), " +
-            "monuments, paths (roads / rivers / rails), prefabs, entities, checks, limits, examples (worked example workflows), commands (reference of every tool). Example: {\"topic\": \"overview\"}.",
+            "monuments, paths (roads / rivers / rails), prefabs, towns (landmarks, houses to walk into, furniture, signs, rocks and water around them), entities, checks, limits, examples (worked example workflows), commands (reference of every tool). Example: {\"topic\": \"overview\"}.",
             McpS.Obj(("topic", McpS.Str("Guide topic (default overview).", "overview", McpGuideTopics))), "", a => McpResult.Text(McpGuide(a.Str("topic", "overview"))));
         McpRegSync("help", "help", "Help for one command",
             "Full description and argument list of one tool. Example: {\"tool\": \"terrain_modify\"}.",

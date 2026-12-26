@@ -13,7 +13,7 @@ namespace RustBuild;
 // review_map, island_from_scratch). The command reference is generated from the live tool definitions.
 public partial class Main
 {
-    static readonly string[] McpGuideTopics = { "overview", "coordinates", "terrain", "layers", "monuments", "generator", "paths", "prefabs", "buildings", "entities", "checks", "limits", "examples", "commands" };
+    static readonly string[] McpGuideTopics = { "overview", "coordinates", "terrain", "layers", "monuments", "generator", "paths", "prefabs", "towns", "buildings", "entities", "checks", "limits", "examples", "commands" };
 
     string McpInstructions() =>
         "Rust Build is a map editor for the game Rust. You can build a whole map with these tools. " +
@@ -165,6 +165,20 @@ Tools: `prefab_search` (library), `prefab_place` (batch, ≤ 2000 per call), `pr
 - `validate` double_check finds floating / buried prefabs.
 - Seeing around a point: `raycast` casts rays in any direction (up to 5000 per call, compact true for just distances) and returns the first prefab or terrain each hits. Use it for what pictures and height samples can't tell you: is there a wall or a closed door between two points (cast sideways at about 0.2 m and 1 m above the floor, both ways), how much headroom a floor has (cast up), whether a ring of cliffs, rocks or fence around an area is closed (cast outward every metre or so at a few heights), what is under a roof or bridge (cast down with ignore_ids for the roof), how far a prefab is from a wall. back = the ray started inside the shape it hit (inside a rock or foundation), so a point with a back hit is not open space.",
 
+        ["towns"] = @"# Towns, landmarks and houses to walk into
+Made from props and the cubes under assets/bundled/prefabs/modding/cubes/ (1 m at scale 1: scale = size in metres).
+- One region per round: ground, landmarks, houses, streets, signs, pictures, `map_save` under a new name. Pick the few landmarks people recognise a place by, keep their directions to each other, shrink the distances.
+- Look for a Rust prop first (`prefab_search` {with_size: true}): one truck, crane, boat or cabin replaces dozens of cubes. Vary height, material and roof from a short list per town.
+- Fit the ground to each building: flat over the footprint plus 2-4 m, then a soft slope. On a hillside each house gets its own pad. Everything touches the ground or something that stands on it.
+- Rooms: four walls, floor and ceiling, never one solid block with furniture in it. Door openings of at least 1.2 x 2.2 m, 2.7 m of height. Test with `raycast` at 0.5, 1 and 1.5 m above the floor: from outside to every piece of furniture, again after joining or removing cubes.
+- Doors and other entities are drawn at scale 1 in the game whatever their scale in the map: build the opening to fit them.
+- Furniture: measure once where the backrest is (rays from above). chair_a, decorative_bench_b and bulky_apartment_sofa have it at local -z. Backs go to the wall, chairs to their desk.
+- Flicker: two visible faces in one plane, looking the same way, need at least 0.01 m between them (0.005 m is not enough), glass and equal materials too. Never place a prefab twice in one spot.
+- Signs: `text_place`; rays 6 m out from the letters must meet nothing. Place names: monument_marker with map_category.
+- Rocks (rock_formation_*, cliff_*) are shells, open at the back and the bottom. Every edge of the opening goes into the ground, also on the downhill side: lean the rock with the slope and lower it. Check again after every change of the ground.
+- Rivers are drawn at their node height: give them a bed, banks up to the water's edge and a level in the water map. Waterfalls stand in front of the cliff.
+- Building topology under the town, no Forest or Field there. Then look at it from eye height in every street, and go through every door.",
+
         ["buildings"] = @"# Building blocks (foundations, walls, floors, roofs, stairs…)
 Tools: `block_skins`, `block_info`, `block_set`, `block_sockets`, `block_attach`; `prefab_place` items take grade / skin / colour too.
 - Build with the planner's sockets instead of working out offsets: place the first foundation (prefab_place), then `block_sockets` {id} lists its attach points (index, name, side north / east / top…, position, free, attachable: the blocks that fit) and `block_attach` {to_id, socket, path: ""wall"", grade, skin} builds the next block on one exactly as the in-game planner would, re-joining trims and corner caps of it and its neighbours. Walls go on a foundation's wall-female sockets, floors on a wall's top, stairs on a foundation's or floor's block-female socket. A taken socket or a block that doesn't fit is refused with the planner's reason (""Socket occupied"", ""Not enough space (…)"", ""Too deep in terrain""); ignore_rules true snaps without the rules (foundations off the ground). rotate turns blocks the planner turns with R; from {x, y, z} is where the builder stands, which decides the facing of blocks the planner points at the aim.
@@ -191,7 +205,9 @@ Tools: `block_skins`, `block_info`, `block_set`, `block_sockets`, `block_attach`
 - `validate` checks: layout (duplicates, monuments in water / at the edge, missing harbor / safe zone / beach / ocean topology, roads), double_check (floating and buried prefabs, alpha holes; fix true repairs), ch47 (Chinook landing at oil rigs), cargo (cargo ship route to every harbor), apc (Bradley route), save (save + reload round trip).
 - `render_map` — top-down picture with grid and monument names (layer height / biome / topology to inspect layers; topology_layer ""Beach"" shows one layer).
 - `screenshot` — 3D view; move the camera with look_at + distance + pitch. It has the editor window's shape (often a wide strip) unless you give image_height, aspect (""16:9"", ""1:1"") or fov (vertical, degrees): then it is rendered off screen at that size (≤ 1920 × 1920) with the same camera, lighting and water, e.g. {""width"": 1280, ""height"": 720}.
-- `map_info`, `map_statistics`, `get_log`.",
+- `map_info`, `map_statistics`, `get_log`.
+- Towns and landmarks: what players see up close (walk-in rooms, flicker, signs, seats, open rocks) is in topic towns.
+- A new check of your own counts only after it has found a fault you know is there. When the user reports one fault, look for all others with the same cause.",
 
         ["limits"] = @"# Limits and performance
 - Map size 1000-6000 m (larger needs the server helper plugin). Bigger maps make every whole-map operation slower (4000 m ≈ 4× the work of 2000 m).

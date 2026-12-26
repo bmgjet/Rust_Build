@@ -341,6 +341,7 @@ The same pages are built into the editor: press <kbd>Shift</kbd>+<kbd>F1</kbd>, 
 <details><summary><a href="ai-assistant.md"><b>Build maps with an AI assistant</b></a></summary>
 
 - [What it is](ai-assistant.md#ai-what)
+- [What it can build: towns and cities](ai-assistant.md#ai-example)
 - [Switch it on](ai-assistant.md#ai-enable)
 - [Connect an assistant](ai-assistant.md#ai-other)
 - [Assistant on another computer](ai-assistant.md#ai-remote)

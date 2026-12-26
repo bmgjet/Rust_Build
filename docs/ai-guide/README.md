@@ -18,7 +18,7 @@ Scripts can speak to it directly, which is the best way to send big grids and to
 
 1. `editor_status`: which map is open, is it busy, are there unsaved changes.
 2. `get_guide` {topic: "overview"}, then the topic you need: coordinates, terrain, layers, monuments, generator, paths, prefabs,
-   buildings, entities, checks, limits, examples.
+   towns, buildings, entities, checks, limits, examples.
 3. `map_save` under a **new** file name before you change a map the user made. Never save over their file unasked.
 
 ## 3. Facts that cause most mistakes
@@ -72,7 +72,8 @@ what moved under buildings and roads.
 - Ladder props can't be climbed by themselves: put a `ladder_trigger` (a 1 m cube: scale = size) over them.
 - `entrance_bunker_*` is a low dome with a ladder shaft at local x -1.6..2, z -5..-2. Level the ground to its y for 13 m around, make holes only in the
   alpha cells the shaft touches, and cover what is left of the holes beside the dome with flat `terrain_blend_cube` pieces.
-- Two cubes with a face in the same plane flicker: make one of them 1 cm bigger.
+- Two cubes with a face in the same plane flicker, glass and equal materials too, and so does the same prefab placed twice. Keep every pair of visible faces at least
+  0.01 m apart; 0.005 m still flickers. Where several cubes cross in one spot (a round roof from turned slabs), give each its own height.
 - Before you put colliders on a model that has none, measure it: `raycast` with `only_ids` hits drawn models without colliders. The stairs in
   `cargo_ship_hull_interior` (and `_b`, which has no collider at all) rise 3 m over 3 m, from 5.4 to 8.4 m beside the centre line, at x -30.7 / 8.3 and
   (`_b`, own origin) -20.7 / 12.3. A ramp must follow the step edges down to the floor. Close the doorways in the end walls with `ship_door_static`.
@@ -86,6 +87,22 @@ what moved under buildings and roads.
   `both_sides` for signs that stand free. The small letters can look
   ragged in screenshots; judge size and direction there, not sharpness.
 - Paint **Building** topology under them and erase Forest and Field there, so grass and trees do not spawn inside.
+
+### Towns and cities
+
+The [example in the how-to](../ai-assistant.md#ai-example) ([its prompt](new-zealand-prompt.md)), an 8 km New Zealand with some sixty towns and places, was made this way.
+
+- Collect first: which landmarks make people recognise the place, where they stand to each other, where the water is. Shrink the distances, keep the directions, and leave out the rest.
+- One region per round: ground, landmarks, houses, streets, signs, pictures, save under a new name. Then the next one.
+- A town reads as a town through its edges: a dense centre of a few towers or shop fronts, then houses that thin out along the roads, on the slopes each with its own pad.
+  Vary height, material and roof from a short list per town, so that towns differ from each other.
+- Real buildings are hollow. Make a room from four walls, floor and ceiling, never from one block with furniture in it. Afterwards test it: on a grid at 0.5, 1 and 1.5 m
+  height, walk from outside to every piece of furniture. Do this again after any step that joins or removes cubes: "gaps nobody can see" can be rooms.
+- Furniture has a front. Find it once per model with rays from above: the tall edge of a bench, chair or sofa is the backrest. On `chair_a`, `decorative_bench_b` and `bulky_apartment_sofa` it lies
+  at local -z, so with yaw 0 the back goes to a wall in the south. Chairs face their desk, rows face the front of the hall.
+- A sign needs free air in front of its letters: shoot rays 6 m outward at three angles. Signs beside a round or turned building easily end up inside it.
+- Doors, ladders and other entities are drawn at scale 1 in the game, whatever scale the map says. Build the opening to fit the door.
+- Before a town is done, stand in its streets at eye height and look in all directions, then go through each door.
 
 ### Keep the prefab count down
 
@@ -103,7 +120,18 @@ Every prefab costs load time and memory. Count them with `editor_status`, and th
 
 `rock_formation_*` and `cliff_*` meshes have no back and no bottom. Where one sticks out, players see into it. `raycast`
 marks such hits with `back`: true: shoot at the rock from eye height all around it. Skip places where rays on all sides hit backs, because the
-viewer is inside a rock there. Turning or sinking the rock seldom helps on a slope; deleting it does. Then test its neighbours again.
+viewer is inside a rock there. Then test its neighbours again.
+
+On a slope a rock that lies flat hangs over on its lower side, and people look up into it from below. The edge of the opening decides: every point of it has to be in the
+ground, or behind something solid. Lean the rock with the slope (up to about 50 degrees) and lower it until that is so; if less than a tenth still shows, delete it.
+Ground lowered later, for a rail, a road or a river, opens rocks that were closed: check again after every change of the ground.
+
+### Water
+
+- A river is drawn at the height of its nodes, as wide as its width says. It is not laid on the ground: it needs a bed under it and banks up to its edge, or it hangs in the air.
+- Swimming and drinking read the water map. Where that has no level over the river bed, the river is only a picture.
+- A waterfall goes in front of the cliff, not on its top: shoot rays down from where the water leaves the lip, they should meet nothing before the pool.
+- Vines hang between two vine trees 9 to 45 m apart whose launch points face each other with nothing between them.
 
 ## 6. Monuments, rails and roads like a procedural map
 
@@ -165,7 +193,9 @@ strip has spread. Versions before 1.0.1 widened it on every rerun of the topolog
 7. Look at every landmark from close by; numbers miss things. Typical finds: wheels or legs in the air on one side, a house sunk into a slope, cubes that
    touch nothing, steps with air below. Measure the gap under all four corners of a prop with `raycast`, not only under its lowest point. Things on
    wheels are turned onto the slope, buildings get a solid base; thin poles under a floating thing look wrong.
-8. Say what you did not test. These checks do not replace loading the map on a Rust server.
+8. Prove a check before you trust it: run it on a map where you know the fault is there. A check that has never found anything says nothing.
+9. When the user reports one fault, look for every other place with the same cause, and add that cause to the checks at the end.
+10. Say what you did not test. These checks do not replace loading the map on a Rust server.
 
 ## 9. Another size of the same map
 
