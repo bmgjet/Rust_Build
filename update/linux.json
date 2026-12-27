@@ -1,18 +1,19 @@
 {
     "ok":  true,
-    "version":  "1.0.1",
+    "version":  "1.0.2",
     "os":  "linux",
     "file":  "RustBuild-linux-x86_64.tar.gz",
-    "url":  "https://github.com/bmgjet/Rust_Build/releases/download/v1.0.1/RustBuild-linux-x86_64.tar.gz",
-    "page":  "https://github.com/bmgjet/Rust_Build/releases/tag/v1.0.1",
-    "bytes":  68607740,
-    "sha256":  "c9bfc9528ff73c4714308b297333e62ddd53fb23ceea33925d65f4d4794eaa66",
-    "date":  "2026-12-26",
+    "url":  "https://github.com/bmgjet/Rust_Build/releases/download/v1.0.2/RustBuild-linux-x86_64.tar.gz",
+    "page":  "https://github.com/bmgjet/Rust_Build/releases/tag/v1.0.2",
+    "bytes":  69113739,
+    "sha256":  "b7824dc91599d5ac927c5f184eb4d1c7680bed3ef3e17a48485e4f2bfddd5c55",
+    "date":  "2026-12-27",
     "notes":  [
                   "Updating from 0.x: a lot of the rendering has changed. If anything doesn\u0027t look right, use Help ▸ Clear All Data and Settings… once. It deletes the settings and cached files and restarts Rust Build like a first start; your saved maps, presets and custom prefabs stay.",
-                  "Native environment: small rocks and plants follow every terrain change again. With a full undo history they stayed at the old height and floated or sank.",
-                  "Procedural Manager: running the road, rail, river, cliff or clutter topology step again no longer makes the Roadside, Railside, Riverside, Cliffside and Clutter strips wider each time.",
-                  "Custom prefabs keep the names of the monument markers in them when they are placed.",
-                  "AI assistant: map file categories, so an assistant can name monument markers (map_category, prefab_set_category); paint with a strength grid (mask); finer terrain_sample grids; layer_sample reads painted layers; paging in prefab_query; the steps of Rust\u0027s generator one by one on the open map (procgen_steps, procgen_run_steps); bridges_build; underground_rail; text_place writes signs. Oil rigs, fishing villages, lighthouses and harbors placed by an assistant stand at sea level instead of on the sea bed. A guide for assistants explains all of it. Screenshots show prefabs as far as the game does, also on low graphics settings."
+                  "Replace Prefabs works with replacements that have no model, such as trigger volumes, sounds and spawners. Before, nothing happened and no message said why. The tool now always says what it did.",
+                  "Prefab brush, scatter, fill, placing along a path, saved groups, Merge Map and the AI assistant no longer leave out prefabs without a model.",
+                  "Double Check Work looks at rail lines, roads and bridge ends: it lists rail lines and roads hanging in the air, ones that run below the deck of their own bridge (what Snap to Terrain does to a line on a bridge), very steep rail and steps between a road bridge and the ground. Click a row to go there. Splash rocks at the water surface are no longer listed as floating. The AI assistant\u0027s validate reports the same, up to 60 rows of each kind, so a long list of terrain holes no longer hides the rest.",
+                  "Double Check Work looks at rocks and rivers from where a player stands: it lists rocks whose hollow inside shows from the ground (rocks and cliffs are open at the back and the bottom, so ground lowered beside a rail line uncovers it, and on a slope their lower side hangs open), cubes with faces in one plane that flicker as the camera moves (z-fighting), rivers whose water hangs in the air over the ground, and rivers without a water map, where nobody can swim or drink.",
+                  "AI assistant: the how-to shows what an assistant can build, with an 8 km New Zealand as the example, and gives the whole prompt for it. New maps can be up to 8000 m (map_new). The guide for assistants has new parts on towns, walk-in buildings, furniture, signs, rocks on slopes, rivers and waterfalls, also as the get_guide topic towns."
               ]
 }
