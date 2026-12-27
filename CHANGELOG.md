@@ -1,12 +1,13 @@
 # Change log
 
-## Next version
+## 1.0.2
 
-- <b>AI assistant</b>: the how-to shows what an assistant can build, with an 8 km New Zealand as the example, and gives the whole prompt for it. New maps can be up to 8000 m (<code>map_new</code>). The guide for assistants has new parts on towns, walk-in buildings, furniture, signs, rocks on slopes, rivers and waterfalls, also as the <code>get_guide</code> topic <i>towns</i>.
+- <b>Updating from 0.x</b>: a lot of the rendering has changed. If anything doesn't look right, use <b>Help ▸ Clear All Data and Settings…</b> once. It deletes the settings and cached files and restarts Rust Build like a first start; your saved maps, presets and custom prefabs stay.
 - <b>Replace Prefabs</b> works with replacements that have no model, such as trigger volumes, sounds and spawners. Before, nothing happened and no message said why. The tool now always says what it did.
 - <b>Prefab brush, scatter, fill, placing along a path, saved groups, Merge Map and the AI assistant</b> no longer leave out prefabs without a model.
 - <b>Double Check Work looks at rail lines, roads and bridge ends</b>: it lists rail lines and roads hanging in the air, ones that run below the deck of their own bridge (what <b>Snap to Terrain</b> does to a line on a bridge), very steep rail and steps between a road bridge and the ground. Click a row to go there. Splash rocks at the water surface are no longer listed as floating. The AI assistant's <code>validate</code> reports the same, up to 60 rows of each kind, so a long list of terrain holes no longer hides the rest.
 - <b>Double Check Work looks at rocks and rivers from where a player stands</b>: it lists rocks whose hollow inside shows from the ground (rocks and cliffs are open at the back and the bottom, so ground lowered beside a rail line uncovers it, and on a slope their lower side hangs open), cubes with faces in one plane that flicker as the camera moves (<i>z-fighting</i>), rivers whose water hangs in the air over the ground, and rivers without a water map, where nobody can swim or drink.
+- <b>AI assistant</b>: the how-to shows what an assistant can build, with an 8 km New Zealand as the example, and gives the whole prompt for it. New maps can be up to 8000 m (<code>map_new</code>). The guide for assistants has new parts on towns, walk-in buildings, furniture, signs, rocks on slopes, rivers and waterfalls, also as the <code>get_guide</code> topic <i>towns</i>.
 
 ## 1.0.1
 

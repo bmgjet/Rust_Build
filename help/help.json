@@ -901,15 +901,15 @@
        "t": "Download and install",
        "short": "Download",
        "what": "One zip with one exe. No installer, nothing written outside the folder you put it in. It is the whole editor: every tool and window in this how-to.",
-       "body": "[b][font_size=15]Windows 64-bit[/font_size][/b]\n\nFile: [code]RustBuildEditor-1.0.1-win64.zip[/code]\n\n[b][font_size=15]Windows on ARM (64-bit)[/font_size][/b]\n\nFile: [code]RustBuildEditor-1.0.1-winarm64.zip[/code]\n\nFor Windows laptops with an ARM processor (Snapdragon X and similar). Runs natively, so it is faster than the 64-bit version under emulation. Procedural generation needs a 64-bit Intel/AMD PC.\n\n[b][font_size=15]Linux x86_64[/font_size][/b]\n\nFile: [code]RustBuild-linux-x86_64.tar.gz[/code]\n\n[b][font_size=15]Linux ARM64[/font_size][/b]\n\nFile: [code]RustBuild-linux-arm64.tar.gz[/code]\n\nFor 64-bit ARM Linux: Raspberry Pi 5-class boards (8 GB RAM recommended), ARM laptops and ARM servers/desktops with a Vulkan or OpenGL driver. Procedural generation needs a 64-bit Intel/AMD PC.\n\n[b][font_size=15]Android arm64[/font_size][/b]\n\nFile: [code]RustBuild-arm64.apk[/code]",
+       "body": "[b][font_size=15]Windows 64-bit[/font_size][/b]\n\nFile: [code]RustBuildEditor-1.0.2-win64.zip[/code]\n\n[b][font_size=15]Windows on ARM (64-bit)[/font_size][/b]\n\nFile: [code]RustBuildEditor-1.0.2-winarm64.zip[/code]\n\nFor Windows laptops with an ARM processor (Snapdragon X and similar). Runs natively, so it is faster than the 64-bit version under emulation. Procedural generation needs a 64-bit Intel/AMD PC.\n\n[b][font_size=15]Linux x86_64[/font_size][/b]\n\nFile: [code]RustBuild-linux-x86_64.tar.gz[/code]\n\n[b][font_size=15]Linux ARM64[/font_size][/b]\n\nFile: [code]RustBuild-linux-arm64.tar.gz[/code]\n\nFor 64-bit ARM Linux: Raspberry Pi 5-class boards (8 GB RAM recommended), ARM laptops and ARM servers/desktops with a Vulkan or OpenGL driver. Procedural generation needs a 64-bit Intel/AMD PC.\n\n[b][font_size=15]Android arm64[/font_size][/b]\n\nFile: [code]RustBuild-arm64.apk[/code]",
        "steps": [
-        "Open the [url=https://github.com/bmgjet/Rust_Build/releases]releases page[/url] and download [code]RustBuildEditor-1.0.1-win64.zip[/code] (under [b]Assets[/b]).",
+        "Open the [url=https://github.com/bmgjet/Rust_Build/releases]releases page[/url] and download [code]RustBuildEditor-1.0.2-win64.zip[/code] (under [b]Assets[/b]).",
         "Make a folder you can write to, for example [code]Documents\\RustBuild[/code], and extract the zip there. [b]Avoid Program Files[/b]: the editor keeps its settings next to the exe.",
         "Make sure Rust is installed through Steam (the client is enough; no server needed). A Ferrite client (Rust's new engine, with [code]data\\content\\[/code] instead of [code]Bundles\\[/code]) works too, as a prototype.",
         "Double-click [code]RustBuildEditor.exe[/code]."
        ],
        "tips": [
-        "The release notes list the SHA-256 of every file, so you can check the download: [code]certutil -hashfile RustBuildEditor-1.0.1-win64.zip SHA256[/code] in a command prompt."
+        "The release notes list the SHA-256 of every file, so you can check the download: [code]certutil -hashfile RustBuildEditor-1.0.2-win64.zip SHA256[/code] in a command prompt."
        ],
        "warn": [
         "Windows SmartScreen may warn about an unknown publisher the first time (the exe is not code-signed). Click [i]More info[/i] then [i]Run anyway[/i]."
@@ -1298,7 +1298,7 @@
        "tips": [
         "Each start adds to the same log (a line [code]=== RustBuild start <date> ===[/code] marks every start), so the newest session is at the end.",
         "If the exe folder is read-only the log goes to [code]%TEMP%[/code] instead; Help ▸ About RustBuild shows the real path.",
-        "The version is in the title bar and in Help ▸ About RustBuild ([b]RustBuild 1.0.1[/b])."
+        "The version is in the title bar and in Help ▸ About RustBuild ([b]RustBuild 1.0.2[/b])."
        ]
       },
       {
@@ -1338,8 +1338,8 @@
      "f": [
       {
        "id": "new-latest",
-       "t": "New in version 1.0.1",
-       "body": "[indent]• [b]Updating from 0.x[/b]: a lot of the rendering has changed. If anything doesn't look right, use [b]Help ▸ Clear All Data and Settings…[/b] once (see [url=#help-clear]Clear All Data and Settings[/url]). Your saved maps, presets and custom prefabs stay.[/indent]\n[indent]• [b]Native environment[/b]: small rocks and plants follow every terrain change again. With a full undo history they stayed at the old height and floated or sank.[/indent]\n[indent]• [b]Procedural Manager[/b]: running the road, rail, river, cliff or clutter topology step again no longer makes the strips beside them wider each time.[/indent]\n[indent]• [b]Custom prefabs[/b] keep the names of the monument markers in them when they are placed.[/indent]\n[indent]• [b]AI assistant[/b]: runs single generator steps on the open map, builds bridges and underground rail, writes signs, names monument markers, and reads and paints layers as grids (see [url=#ai-assistant]AI assistant[/url]).[/indent]\n\nAll versions: [url=https://github.com/bmgjet/Rust_Build/blob/main/CHANGELOG.md]change log[/url].",
+       "t": "New in version 1.0.2",
+       "body": "[indent]• [b]Updating from 0.x[/b]: a lot of the rendering has changed. If anything doesn't look right, use [b]Help ▸ Clear All Data and Settings…[/b] once (see [url=#help-clear]Clear All Data and Settings[/url]). Your saved maps, presets and custom prefabs stay.[/indent]\n[indent]• [b]Replace Prefabs[/b] works with replacements that have no model, such as trigger volumes, sounds and spawners, and always says what it did. Volumes are only drawn with [b]View ▸ Show Volumes[/b] on.[/indent]\n[indent]• [b]Prefab brush, scatter, fill, placing along a path, saved groups and Merge Map[/b] no longer leave out prefabs without a model.[/indent]\n[indent]• [b]Double Check Work[/b] also lists rail lines and roads in the air or below their own bridge, very steep rail, steps at bridge ends, rocks whose hollow inside shows, flickering cube faces, prefabs placed twice, rivers in the air and rivers without a water map.[/indent]\n[indent]• [b]AI assistant[/b]: the how-to shows an 8 km New Zealand built by an assistant and gives the whole prompt for it; new maps can be up to 8000 m (see [url=#ai-assistant]AI assistant[/url]).[/indent]\n\nAll versions: [url=https://github.com/bmgjet/Rust_Build/blob/main/CHANGELOG.md]change log[/url].",
        "nav": 0
       }
      ]
@@ -8151,7 +8151,7 @@
       {
        "id": "help-about",
        "t": "About, bug reports and third-party notices",
-       "what": "The version (for example [i]Rust Build 1.0.1[/i]), renderer, .NET, the Rust install in use (bundle and prefab counts) and the open map's statistics, the credits, plus where to find the log for a bug report.",
+       "what": "The version (for example [i]Rust Build 1.0.2[/i]), renderer, .NET, the Rust install in use (bundle and prefab counts) and the open map's statistics, the credits, plus where to find the log for a bug report.",
        "path": [
         "Help",
         "About RustBuild"
@@ -9970,7 +9970,7 @@
        "t": "Windows on ARM (64-bit)",
        "what": "A native build for Windows laptops and PCs with an ARM processor (Snapdragon X and similar). The normal 64-bit version also runs on them under emulation, but this one is faster.",
        "steps": [
-        "Download [code]RustBuildEditor-1.0.1-winarm64.zip[/code] from the [url=https://github.com/bmgjet/Rust_Build/releases]releases page[/url].",
+        "Download [code]RustBuildEditor-1.0.2-winarm64.zip[/code] from the [url=https://github.com/bmgjet/Rust_Build/releases]releases page[/url].",
         "Extract it to a folder you can write to and double-click [code]RustBuildEditor.exe[/code], the same as the 64-bit version.",
         "Point it at the Rust client folder (the one with [code]Bundles\\[/code]) on first run."
        ],
