@@ -177,11 +177,51 @@ public partial class Main
         _savV.Add(v); _savOf[e] = v;
         if (!e.IsPlayer)
         {
-            var key = (e.PrefabId, e.IsBlock ? e.Grade : -1);
+            var key = (e.PrefabId, e.IsBlock ? e.Grade : SavItemKey(e));
             if (!_savByKey.TryGetValue(key, out var l)) _savByKey[key] = l = new List<SavView>();
             l.Add(v);
         }
         return v;
+    }
+
+    // Dropped items share one prefab (generic_world: a sack, nothing at all on Ferrite), the game draws the item's own world model.
+    // Their models are kept per item: the grade part of the key is -2 - index into this list (-1 = no block, no item).
+    readonly List<int> _savItemIds = new(); readonly Dictionary<int, int> _savItemIx = new(); readonly Dictionary<int, string> _savItemModels = new();
+
+    static int SavDroppedItemId(SaveEntity e)
+    {
+        if (e.Category != SaveCategory.DroppedItem) return 0;
+        try
+        {
+            var t = e.HasTree ? e.Tree : PbMessage.Parse(e.OriginalBytes.ToArray(), 0, e.OriginalBytes.Length, SaveSchema.Entity);   // not kept: thousands of them
+            return (int)(t.Sub("worldItem")?.Sub("item")?.GetInt("itemid") ?? 0);
+        }
+        catch { return 0; }
+    }
+
+    int SavItemKey(SaveEntity e)
+    {
+        int id = SavDroppedItemId(e);
+        if (id == 0) return -1;
+        if (!_savItemIx.TryGetValue(id, out int ix)) { _savItemIx[id] = ix = _savItemIds.Count; _savItemIds.Add(id); }
+        return -2 - ix;
+    }
+
+    // The world model of an item, else the game's sack (null = the dropped item's prefab is drawn: on Unity it is that sack)
+    const string SavSackPath = "assets/prefabs/misc/burlap sack/burlap sack.prefab";
+    string SavItemModel(int id)
+    {
+        if (id == 0) return null;
+        if (_savItemModels.TryGetValue(id, out var m)) return m;
+        try
+        {
+            if (SavItemDef(id) is { } d && ResolveDataGo(d.Path) is GameObject go)
+                foreach (var (cls, mb) in RootBehaviours(go))
+                    if (cls == "ItemDefinition" && mb.ToType() is System.Collections.IDictionary f && RefPath(f["worldModelPrefab"]) is string p && ResolveDataGo(p) != null) { m = p; break; }
+        }
+        catch (Exception ex) { GD.Print($"[sav] item {id}: {ex.Message}"); }
+        if (m == null && FerriteReady && ResolveDataGo(SavSackPath) != null) m = SavSackPath;
+        return _savItemModels[id] = m;
     }
 
     void SavComputeWorld(SavView v)
@@ -399,7 +439,9 @@ public partial class Main
         string path = pool?.TryGet(key.pid);
         var biomes = list.GroupBy(v => v.Biome).OrderByDescending(g => g.Count()).Select(g => (int)g.Key).ToList();
         int cat = list[0].Cat;
-        var first = SavHarvest(path, key.grade, biomes[0], cat);
+        string item = key.grade <= -2 ? SavItemModel(_savItemIds[-2 - key.grade]) : null;
+        var first = item != null ? SavHarvest(item, -1, biomes[0], cat) : null;
+        if (first != null && !first.Marker) path = item; else first = SavHarvest(path, key.grade, biomes[0], cat);
         int t0 = _savTpls.Count; _savTpls.Add(first);
         _savTplOf[(key.pid, key.grade, biomes[0])] = t0;
         if (first.BiomeDep) foreach (int b in biomes.Skip(1)) { _savTplOf[(key.pid, key.grade, b)] = _savTpls.Count; _savTpls.Add(SavHarvest(path, key.grade, b, cat)); }
@@ -428,10 +470,15 @@ public partial class Main
                 var sgo = sp != null ? ResolveDataGo(sp) : null;
                 if (sgo != null)
                 {
-                    var scan = ScanSkin(sgo, sp);
-                    var added = new List<long>();
-                    SavHarvestInto(sgo, tpl, biome, rootXf, scan.Skip);
-                    foreach (var (cp, cxf) in scan.Conds) if (ResolveDataGo(cp) is GameObject cgo) SavHarvestInto(cgo, tpl, biome, rootXf * cxf, null);
+                    var scan = FerriteReady && FerriteHasPrefab(sp) ? ScanSkinFerrite(sp) : ScanSkin(sgo, sp);
+                    bool skinBuild = _blockSkinBuild; _blockSkinBuild = true;   // as AddBlockSkin (BuildingBlocks.cs)
+                    var names = scan.SkipNames.Where(n => _ferriteSkinSkip.Add(n)).ToList();
+                    try
+                    {
+                        SavHarvestInto(sgo, tpl, biome, rootXf, scan.Skip);
+                        foreach (var (cp, cxf) in scan.Conds) if (ResolveDataGo(cp) is GameObject cgo) SavHarvestInto(cgo, tpl, biome, rootXf * cxf, null);
+                    }
+                    finally { _blockSkinBuild = skinBuild; foreach (var n in names) _ferriteSkinSkip.Remove(n); }
                 }
                 else
                 {
@@ -452,7 +499,12 @@ public partial class Main
         if (skip != null) foreach (var p in skip) _biomeVisSkip.Add(p);
         var raw = new List<SpRaw>();
         bool dep = false; int budget = 4000;
-        SpWalk(root, rootXf, true, -1, false, raw, ref dep, ref budget, new HashSet<long>());
+        if (FShimPrefabPathOf(root) is string fpath)   // Ferrite: the shim has no meshes (ServerSpawns.cs SpHarvestInto)
+        {
+            SpWalkFerrite(fpath, raw, ref dep);
+            for (int i = 0; i < raw.Count; i++) { var rp = raw[i]; rp.Xf = rootXf * rp.Xf; raw[i] = rp; }
+        }
+        else SpWalk(root, rootXf, true, -1, false, raw, ref dep, ref budget, new HashSet<long>());
         tpl.BiomeDep |= dep;
         static long Q(float v) => (long)Math.Round(v * 100f);
         var seen = new HashSet<(ulong, int, long, long, long, long, long)>();
@@ -652,7 +704,14 @@ public partial class Main
                 var holder = new Node3D { Name = "Player" }; holder.AddChild(node); holder.AddChild(lbl);
                 return holder;
             }
-            var go = path != null ? ResolveDataGo(path) : null;
+            GameObject go = null;
+            if (SavItemModel(SavDroppedItemId(e)) is string item)   // a dropped item: its own model, else its prefab
+            {
+                var igo = ResolveDataGo(item); var irs = PrefabRootScale(igo);
+                node = PlacePrefabXf(igo, item, new GTransform(irs == Vector3.One ? Basis.Identity : Basis.Identity.ScaledLocal(irs), Vector3.Zero));
+                if (node != null && CountMeshes(node) == 0) { node.Free(); node = null; }
+            }
+            if (node == null) go = path != null ? ResolveDataGo(path) : null;
             if (go != null)
             {
                 var rs = PrefabRootScale(go);

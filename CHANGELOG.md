@@ -1,5 +1,10 @@
 # Change log
 
+## Next version
+
+- <b>Server Save on the Ferrite client</b>: everything in an opened .sav is drawn with its real model. Before, each entity was a coloured placeholder until it was clicked.
+- <b>Server Save</b>: dropped items show the model of the item that lies there, not one sack for all of them.
+
 ## 1.0.2
 
 - <b>Updating from 0.x</b>: a lot of the rendering has changed. If anything doesn't look right, use <b>Help ▸ Clear All Data and Settings…</b> once. It deletes the settings and cached files and restarts Rust Build like a first start; your saved maps, presets and custom prefabs stay.
