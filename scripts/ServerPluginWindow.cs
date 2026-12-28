@@ -125,13 +125,13 @@ public partial class Main
         _pbBranch.Selected = PbPref("branch") == "staging" ? 1 : PbPref("branch") == "legacy" ? 2 : 0;
         _pbBranch.ItemSelected += _ => { PbPrefSet("branch", PbBranch()); PbSizeRefresh(); };
         br.AddChild(_pbBranch); vb.AddChild(br);
-        _pbHarmony = new CheckBox { Text = $"My server has {ServerPluginBuilder.ExtHarmonyFile} (HarmonyMods)", TooltipText = "That mod already runs NPC spawners, animals, vehicles, loot, vending, keycards, IO, the cargo path, hack alarm and CH47 landing: the plugin leaves them out" };
-        _pbOxide = new CheckBox { Text = $"My server has {ServerPluginBuilder.ExtOxideFile}", TooltipText = "That extension already runs NPC spawners, vehicles, loot, vending, keycards, IO and the cargo path: the plugin leaves them out" };
+        _pbHarmony = new CheckBox { Text = "My server has the map extension's Harmony mod (HarmonyMods)", TooltipText = "That mod already runs NPC spawners, animals, vehicles, loot, vending, keycards, IO, the cargo path, hack alarm and CH47 landing: the plugin leaves them out" };
+        _pbOxide = new CheckBox { Text = "My server has the map extension for Oxide / Carbon", TooltipText = "That extension already runs NPC spawners, vehicles, loot, vending, keycards, IO and the cargo path: the plugin leaves them out" };
         _pbAll = new CheckBox { Text = "Include everything (all features, also ones this map does not use)" };
         foreach (var cb in new[] { _pbHarmony, _pbOxide, _pbAll }) { cb.Toggled += _ => PbApplyRules(); vb.AddChild(cb); }
         _pbRuns = new CheckBox
         {
-            Text = "This map: the Oxide extension runs everything it can (2.0.19 or newer)", ButtonPressed = _extensionRuns,
+            Text = "This map: the map extension runs everything it can (2.0.19 or newer)", ButtonPressed = _extensionRuns,
             TooltipText = "Saved with the map. The server extension then also puts up signs with still pictures and skinned building blocks, and docks the cargo ship at your cargo stops, so these work without this plugin.\nStill done by the plugin: GIF signs, photo frames, container colours, wallpaper, locks, teleport doors, the time of each cargo stop, no-leave areas and sinking.\nOn a server without the extension the plugin does all of it.",
         };
         _pbRuns.Toggled += on => { ExtensionRunsSet(on); PbSizeRefresh(); };

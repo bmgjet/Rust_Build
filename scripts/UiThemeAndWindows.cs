@@ -17,7 +17,7 @@ namespace RustBuild;
 //  • View ▸ Overlays ▸ World Origin Marker: small unshaded red sphere at Vector3.zero (must stay under the terrain)
 public partial class Main
 {
-    const string AppVersionDefault = "1.0.2";
+    const string AppVersionDefault = "1.0.3";
     public static bool ShotNoVersion;   // ShotsCapture.cs: website pictures show no version number
     public static string AppVersion
     {

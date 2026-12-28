@@ -477,7 +477,7 @@ extension for that. When none is installed (the plugin looks for the extension's
 its Oxide / Carbon extension DLL), the plugin does it itself; when one is installed it leaves these parts to it.
 
 **Let the extension run everything it can (its 2.0.19 or newer).** *Tools ▸ Utilities ▸ Server Plugin… ▸ This map: the
-Oxide extension runs everything it can* is saved with the map. From 2.0.19 the extension has parts only this plugin did before,
+map extension runs everything it can* is saved with the map. From 2.0.19 the extension has parts only this plugin did before,
 and with the box ticked Rust Build writes them in its format:
 
 | Part | With the box ticked, extension 2.0.19 or newer | Still done by this plugin |
@@ -820,8 +820,8 @@ Limits:
 ## Plugin builder (only the features you need)
 
 **Tools ▸ Utilities ▸ Server Plugin…** scans the open map and lists every feature with "used on this map (n)" or "not used";
-used ones are ticked. Tick the server extension your map uses (its Harmony mod or its Oxide / Carbon extension; the window
-names the files) and the features that extension already runs are left out (Harmony mod: NPC spawners, animals, vehicles +
+used ones are ticked. Tick the server extension your map uses (its Harmony mod or its Oxide / Carbon extension)
+ and the features that extension already runs are left out (Harmony mod: NPC spawners, animals, vehicles +
 managed deployables, loot, vending, keycards, IO, cargo path, APC paths, hack alarm / CH47 landing; Oxide extension: the same
 without animals and the extras). Maps with the other editor's protected data (for example NPC patrols)
 are treated the same: Rust Build saves their extension data where the extension reads it. "Include everything" keeps all. The size with everything and with your choice is shown. Map data,

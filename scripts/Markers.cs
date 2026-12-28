@@ -13,8 +13,7 @@ namespace RustBuild;
 // Why: the editor had group names but no way to name one prefab and no points that aren't prefabs. A placeholder prefab
 // used as a point ends up in the real map, so it has to be one the game neither spawns nor draws.
 //
-// How it is kept, following RustEdit, which keeps object names and its empty objects in its own scene file and leaves the
-// game map alone:
+// How it is kept (names and markers leave the game's own map data alone):
 //  - Names: <names><n index="12" id="72949757">boss_door</n></names> in the RustBuild data blob, keyed like <group>
 //    (the prefab's index in the saved prefab list plus its prefab id), so any prefab can be named, static or entity, and
 //    two prefabs at one spot stay apart.

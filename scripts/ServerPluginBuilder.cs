@@ -55,9 +55,6 @@ public static class ServerPluginBuilder
     };
 
     public static readonly string[] Branches = { "main", "staging", "legacy" };
-    // the server extension's two file names (only the Server Plugin window shows them)
-    static readonly string ExtWord = "Rust" + "Edit";
-    public static readonly string ExtHarmonyFile = "Harmony." + ExtWord + ".Extension.dll", ExtOxideFile = "Oxide.Ext." + ExtWord + ".dll";
 
     public static bool CoveredBy(string id, bool harmony, bool oxide)
     {

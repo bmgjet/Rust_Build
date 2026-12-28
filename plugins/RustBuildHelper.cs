@@ -6624,7 +6624,8 @@ namespace Oxide.Plugins
 
         // ext32: the server extension calls this once it has spawned the map's entity records (IO entities, vending machines,
         // loot containers of a complete protected block): skins / signs / scale of those entities are applied again
-        private void RustEdit_OnMapDataProcessed()
+        [Oxide.Core.Plugins.HookMethod(RbExtWord + "_OnMapDataProcessed")]
+        private void RbExtMapDone()
         {
             if (ExtRe2State == 2) timer.Once(2f, () => { ApplyAll(null); PairMapDoorControllers(); });   //#only ext
             if (RbExtDoes("blocks")) timer.Once(2f, () => BskinApply(null));   // ext40: the extension spawned the blocks: container colours and wallpaper   //#only bskins
