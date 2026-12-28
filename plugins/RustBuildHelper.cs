@@ -82,7 +82,7 @@ using UObject = UnityEngine.Object;
 
 namespace Oxide.Plugins
 {
-    [Info("RustBuildHelper", "RustBuild", "1.29.1")]
+    [Info("RustBuildHelper", "RustBuild", "1.30.0")]
     [Description("Applies RustBuild map data (sign images and GIFs, skin IDs, entity scale, player boats, CH47 route, key / code locks, crate events, building skins and wallpapers, dig loot areas, boombox stations, NPC patrols, safe zones off, quarry settings, puzzle resets, safe player spawns and Outpost / Bandit Camp respawn points, map extension features when no server extension is installed, underwater lab spawners, player spawn loadout, spawn populations and full-grown trees, map spray decals) to the map on server start")]
     public class RustBuildHelper : RustPlugin
     {
@@ -160,7 +160,7 @@ namespace Oxide.Plugins
             [JsonProperty("No permission for /rustbuild")] public string NoPermission = "You don't have permission to use this command.";
         }
 
-        public const string ConfigVersion = "1.28.1";   // plug36: bump with [Info] when the config changes
+        public const string ConfigVersion = "1.30.0";   // plug36: bump with [Info] when the config changes
         protected override void LoadDefaultConfig() => config = new Configuration { Version = ConfigVersion };
 
         protected override void LoadConfig()
@@ -967,6 +967,7 @@ namespace Oxide.Plugins
             [JsonProperty("Stop at the stop markers of maps without cargo settings")] public bool Markers = true;
             [JsonProperty("Remove the stop markers' map icons")] public bool RemoveMarkers = true;
             [JsonProperty("Leave the stops to the Harmony mod of the server extension when it is installed (it stops at the markers; avoids stopping twice)")] public bool ExtStops = true;
+            [JsonProperty("Leave the stops to the server extension when the map has them for it (its 2.0.19 or newer; every stop then lasts cargoship.dock_time)")] public bool ExtDocks = true;
             [JsonProperty("Seconds before trying to leave again when a no-leave area blocks it")] public float RetryDelay = 30f;
             [JsonProperty("Sink mode: seconds after it sank before it is removed")] public float SunkRemove = 80f;
             [JsonProperty("Sink mode: no player within this many metres before it is removed")] public float KillCheckRadius = 100f;
@@ -1095,6 +1096,8 @@ namespace Oxide.Plugins
                 foreach (var m in markers) cargo.Stops.Add(new[] { m.x, m.z, CargoShip.dock_time });
             }
             if (extStops && cargo != null && cargo.Stops.Count > 0) { cargo.Stops.Clear(); fromMarkers = false; Puts("Cargo: the server extension's Harmony mod stops at the map's stop markers; the plugin's own stops are off"); }
+            bool extDocks = CargoCfg.ExtDocks && cargo != null && cargo.On && cargo.Stops.Count > 0 && RbExtDoes("stops");   // ext40
+            if (extDocks) { Puts($"Cargo: {cargo.Stops.Count} stop(s) left to the server extension: the ship docks there for cargoship.dock_time ({CargoShip.dock_time:0} s)"); cargo.Stops.Clear(); fromMarkers = false; }
             if (cargo == null || !cargo.On) { cargoStatus = cargo == null ? "the map has no advanced cargo settings" : "advanced cargo settings are off in the map"; cargo = null; return; }
             try
             {
@@ -1105,7 +1108,7 @@ namespace Oxide.Plugins
             foreach (var bn in BaseNetworkable.serverEntities) if (bn is CargoShip cs && !cs.IsDestroyed) CargoTrack(cs, false);
             cargoTimer?.Destroy();
             cargoTimer = timer.Every(0.5f, CargoTick);
-            cargoStatus = $"{cargo.Stops.Count} stop(s), {cargo.Areas.Count} no-leave area(s), {(cargo.Sink ? "sinks" : "leaves")} after {(cargo.Run > 0 ? cargo.Run.ToString("0.#") + " min" : "the server's run time")}{(cargo.SpawnPath ? ", spawns on the path" : "")}{(fromMarkers ? " (from the map's stop markers)" : "")}";
+            cargoStatus = $"{(extDocks ? "stops run by the server extension" : cargo.Stops.Count + " stop(s)")}, {cargo.Areas.Count} no-leave area(s), {(cargo.Sink ? "sinks" : "leaves")} after {(cargo.Run > 0 ? cargo.Run.ToString("0.#") + " min" : "the server's run time")}{(cargo.SpawnPath ? ", spawns on the path" : "")}{(fromMarkers ? " (from the map's stop markers)" : "")}";
             Puts("Cargo: " + cargoStatus);
         }
 
@@ -1799,8 +1802,6 @@ namespace Oxide.Plugins
             catch { }
         }
         private static void BskinProtect(BuildingBlock b) { b.grounded = true; b.cachedStability = 1f; b.cachedDistanceFromGround = 1; }
-        private object OnEntityStabilityCheck(StabilityEntity e) => BskinMapBlock(e) ? (object)true : null;
-        private object OnEntityGroundMissing(BaseEntity e) => BskinMapBlock(e) ? (object)true : null;
         private object OnDecayDamage(DecayEntity e) => BskinMapBlock(e) ? (object)true : null;
 
         // rustbuild.bskins [apply]: status, or apply the building skins and wallpapers again
@@ -2227,6 +2228,8 @@ namespace Oxide.Plugins
             {
                 new[] { Path.Combine(serverDir, "HarmonyMods", ExtHarmonyFile), "the server extension's Harmony mod (HarmonyMods)" },
                 new[] { Path.Combine(serverDir, "RustDedicated_Data", "Managed", ExtOxideFile), "the server extension for Oxide (RustDedicated_Data/Managed)" },
+                new[] { Path.Combine(serverDir, "oxide", "extensions", ExtOxideFile), "the server extension for Oxide (oxide/extensions)" },   // Ferrite servers
+                new[] { Path.Combine(serverDir, "oxide", ".oxide", ExtOxideFile), "the server extension for Oxide (oxide/.oxide)" },
                 new[] { Path.Combine(serverDir, "carbon", "extensions", ExtOxideFile), "the server extension for Carbon (carbon/extensions)" },
             };
             foreach (var s in spots) if (fileExists(s[0])) return s[1];
@@ -3090,6 +3093,26 @@ namespace Oxide.Plugins
                 list.Add(new[] { p[0], p[1], p[2], r[0], r[1], r[2] }); ids.Add((uint)Num(XTxt(v, "id"))); cats.Add(XTxt(v, "category"));
             }
             return list;
+        }
+
+        // doors, signs and deployables of the map: a door in a frame made of static models has no support the game knows, it fell at
+        // the first stability check and came back only with the first managed pass, after its lock, skin and door controller had
+        // looked for it (the server extension keeps them standing the same way). Prefab id → positions, read when first asked.
+        private readonly Dictionary<uint, HashSet<long>> xmPlaced = new Dictionary<uint, HashSet<long>>();
+        private static long XmPlacedKey(float x, float y, float z) => ((long)Mathf.RoundToInt(x * 10f) & 0x1fffff) << 42 | ((long)Mathf.RoundToInt(y * 10f) & 0x1fffff) << 21 | ((long)Mathf.RoundToInt(z * 10f) & 0x1fffff);
+        private bool XmMapPlaced(BaseEntity e)
+        {
+            if (e.OwnerID != 0 || !XmManaged.Contains(e.PrefabName ?? "")) return false;
+            HashSet<long> at;
+            if (!xmPlaced.TryGetValue(e.prefabID, out at))
+            {
+                var list = RbPrefabs();
+                if (list == null || list.Count == 0) return false;   // asked again
+                xmPlaced[e.prefabID] = at = new HashSet<long>();
+                foreach (var pd in list) if (pd.id == e.prefabID) at.Add(XmPlacedKey(pd.position.x, pd.position.y, pd.position.z));
+            }
+            var p = e.transform.position;
+            return at.Contains(XmPlacedKey(p.x, p.y, p.z));
         }
 
         private string XmLoad()
@@ -5484,7 +5507,11 @@ namespace Oxide.Plugins
             Off(config.Locks, nameof(CanChangeCode));   //#only locks
             Off(config.Cargo != null && config.Cargo.Enabled, nameof(OnEntitySpawned), nameof(OnCargoShipEgress));   //#only cargo
             Off(config.TeleportDoors != null && config.TeleportDoors.Enabled, nameof(OnDoorOpened), nameof(OnButtonPress));   //#only tpdoor
-            Off(config.Bskins, nameof(OnEntityStabilityCheck), nameof(OnEntityGroundMissing), nameof(OnDecayDamage));   //#only bskins
+            Off(config.Bskins, nameof(OnDecayDamage));   //#only bskins
+            bool stands = false;
+            stands |= config.Bskins;   //#only bskins
+            stands |= ExtRuns && Xc.Managed;   //#only ext-vehicles
+            Off(stands, nameof(OnEntityStabilityCheck), nameof(OnEntityGroundMissing));
             Off(ExtRuns && Xc.Io, nameof(OnWireConnect), nameof(OnWireClear));   //#only ext-io
             Off(config.SpawnSafety, nameof(OnFindSpawnPoint));   //#only spawn
             Off(config.Ch47, nameof(OnEventTrigger));   //#only ch47
@@ -6561,6 +6588,7 @@ namespace Oxide.Plugins
         {
             permission.RegisterPermission(PermAdmin, this);
             PatchWorldSize();
+            RbRestoreInit();   // ext40: entities saved for the server extension, on a server without it
             BskinInit();   // building skins: keep wallpaper outside (bskin23)   //#only bskins
             ExtInit23();   // animals23: map extension features when no server extension is installed   //#only ext
             SpPopInit();   // plug36: spawn population / full-grown tree patches before the world loads   //#only spawnpop
@@ -6599,6 +6627,7 @@ namespace Oxide.Plugins
         private void RustEdit_OnMapDataProcessed()
         {
             if (ExtRe2State == 2) timer.Once(2f, () => { ApplyAll(null); PairMapDoorControllers(); });   //#only ext
+            if (RbExtDoes("blocks")) timer.Once(2f, () => BskinApply(null));   // ext40: the extension spawned the blocks: container colours and wallpaper   //#only bskins
             timer.Once(3f, () => LxSweep());   // loot49: items the extension put into profile containers   //#only items
         }
 
@@ -6618,6 +6647,184 @@ namespace Oxide.Plugins
                 if (best != null) { dm.SetTargetDoor(best); n++; }
             }
             if (n > 0) Puts($"Door controllers: {n} paired with the nearest door (within 2 m)");
+        }
+
+        // ext40 — maps saved with "Server extension runs everything it can" (or with NPC patrols / protected data):
+        // the map's block for the server extension holds entities that are not in the map's prefab list (IO, vending machines,
+        // profile boxes, and from the extension's 2.0.19 signs with still pictures and skinned building blocks): the extension
+        // spawns them. On a server without the extension (none for that server, or an older one that does not read the block)
+        // they are put back into the prefab list before the world is made, so the game spawns them as on any other map and the
+        // plugin runs them. The block "rustbuild.ext" names what the extension does from its 2.0.19: signs, blocks, stops.
+        private const string RbExtWord = "Rust" + "Edit", RbExtBlock = "rust" + "edit";
+        private static Harmony restoreHarmony;
+        private static RustBuildHelper restoreOwner;
+        private static HashSet<string> rbExtParts;
+
+        // the server extension's version (null: not loaded)
+        private static System.Version RbExtVersion()
+        {
+            try
+            {
+                foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    if (!string.Equals(a.GetName().Name, "Oxide.Ext." + RbExtWord, StringComparison.OrdinalIgnoreCase)) continue;
+                    var p = a.GetType("Oxide.Ext." + RbExtWord + "." + RbExtWord + "Extension")?.GetProperty("GetVersion", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                    System.Version v;
+                    return System.Version.TryParse(p?.GetValue(null, null)?.ToString() ?? "", out v) ? v : new System.Version(1, 0, 0);
+                }
+            }
+            catch { }
+            return null;
+        }
+        // versions before 2 read only the older map data, not the block
+        private static bool RbExtReadsBlock() { var v = RbExtVersion(); return v != null && v.Major >= 2; }
+
+        // does the server extension run this part of the map (signs, blocks, stops)?
+        private static bool RbExtDoes(string part)
+        {
+            var v = RbExtVersion();
+            if (v == null || v < new System.Version(2, 0, 19)) return false;
+            if (rbExtParts == null)
+            {
+                int n; bool f; var maps = RbMaps(out n, out f);
+                if (maps == null) return false;
+                rbExtParts = new HashSet<string>();
+                byte[] b = null; foreach (var m in maps) if (m?.name == RbExtBlock && m.data != null) b = RbBlockEntry(m.data, "rustbuild.ext");
+                if (b != null)
+                {
+                    // the names are readable, the content only without a password: then every part the block can name
+                    var mm = maps.Find(m => m?.name == RbExtBlock);
+                    string t = RbBlockLocked(mm.data) ? "signs,blocks,stops" : Encoding.ASCII.GetString(b);
+                    foreach (var w in t.Split(',')) if (w.Length > 0) rbExtParts.Add(w);
+                }
+            }
+            return rbExtParts.Contains(part) && RbExtMapOpen();
+        }
+        // a protected map the extension has no key for: it runs nothing of it
+        private static bool RbExtMapOpen()
+        {
+            try
+            {
+                foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
+                    if (string.Equals(a.GetName().Name, "Oxide.Ext." + RbExtWord, StringComparison.OrdinalIgnoreCase))
+                    {
+                        var p = a.GetType("Oxide.Ext." + RbExtWord + "." + RbExtWord + "2." + RbExtWord + "2Map")?.GetProperty("IsDataReadable", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                        return p == null || (bool)p.GetValue(null, null);
+                    }
+            }
+            catch { }
+            return true;
+        }
+
+        // one named entry of the block (protobuf: field 4 = entries, in them 1 = name, 2 = data)
+        public static byte[] RbBlockEntry(byte[] b, string name)
+        {
+            byte[] found = null;
+            try
+            {
+                int i = 0;
+                while (i < b.Length)
+                {
+                    ulong key = RbVarint(b, ref i); int wt = (int)(key & 7);
+                    if (wt == 0) { RbVarint(b, ref i); continue; }
+                    if (wt == 1) { i += 8; continue; }
+                    if (wt == 5) { i += 4; continue; }
+                    if (wt != 2) break;
+                    int len = (int)RbVarint(b, ref i), end = i + len;
+                    if ((key >> 3) == 4)
+                    {
+                        string n = null; int at = -1, size = 0, j = i;
+                        while (j < end)
+                        {
+                            ulong k2 = RbVarint(b, ref j);
+                            if ((k2 & 7) != 2) { RbVarint(b, ref j); continue; }
+                            int l2 = (int)RbVarint(b, ref j);
+                            if ((k2 >> 3) == 1) n = Encoding.UTF8.GetString(b, j, l2); else if ((k2 >> 3) == 2) { at = j; size = l2; }
+                            j += l2;
+                        }
+                        if (n == name) { found = new byte[at < 0 ? 0 : size]; if (at >= 0) Buffer.BlockCopy(b, at, found, 0, size); }
+                    }
+                    i = end;
+                }
+            }
+            catch { }
+            return found;
+        }
+        private static ulong RbVarint(byte[] b, ref int i) { ulong v = 0; int sh = 0; while (true) { byte x = b[i++]; v |= (ulong)(x & 0x7f) << sh; if ((x & 0x80) == 0) return v; sh += 7; } }
+        private static bool RbBlockLocked(byte[] block) { var v = RbBlockEntry(block, "validator"); return v == null || Encoding.ASCII.GetString(v) != "validator"; }
+
+        // the entities Rust Build moved from the prefab list into the block, back at their places in `prefabs`; returns how many
+        private static int RbRestoreInto(List<MapData> maps, List<PrefabData> prefabs, out string why)
+        {
+            why = null;
+            byte[] block = null; if (maps != null) foreach (var m in maps) if (m?.name == RbExtBlock && m.data != null) block = m.data;
+            if (block == null || prefabs == null) return 0;
+            byte[] mark = RbBlockEntry(block, "rustbuild"), ents = RbBlockEntry(block, "entities");
+            if (mark == null || ents == null) return 0;
+            if (RbBlockLocked(block)) { why = "This map's prefab and entity data has a password: only the server extension can read it. IO entities, vending machines, profile boxes and signs saved in it are missing on this server."; return 0; }
+            try
+            {
+                var back = new Dictionary<uint, KeyValuePair<int, string>>();
+                var mo = Newtonsoft.Json.Linq.JObject.Parse(Encoding.UTF8.GetString(mark));
+                if (mo["n"] != null && (int)mo["n"] >= 0 && (int)mo["n"] != prefabs.Count) return 0;   // they are in the list already
+                foreach (var e in mo["ents"] as Newtonsoft.Json.Linq.JArray ?? new Newtonsoft.Json.Linq.JArray()) back[(uint)e["u"]] = new KeyValuePair<int, string>((int)e["i"], (string)e["c"]);
+                if (back.Count == 0) return 0;
+                var tok = Newtonsoft.Json.Linq.JToken.Parse(Encoding.UTF8.GetString(ents));
+                if (tok.Type == Newtonsoft.Json.Linq.JTokenType.String) tok = Newtonsoft.Json.Linq.JToken.Parse((string)tok);
+                VectorData V(Newtonsoft.Json.Linq.JToken v) => new VectorData((float)v["x"], (float)v["y"], (float)v["z"]);
+                var put = new List<KeyValuePair<int, PrefabData>>();
+                foreach (var o in tok as Newtonsoft.Json.Linq.JArray ?? new Newtonsoft.Json.Linq.JArray())
+                {
+                    KeyValuePair<int, string> me;
+                    if (o["UniqueId"] == null || !back.TryGetValue((uint)o["UniqueId"], out me)) continue;
+                    put.Add(new KeyValuePair<int, PrefabData>(me.Key, new PrefabData { id = (uint)o["PrefabID"], category = me.Value, position = V(o["Position"]), rotation = V(o["Rotation"]), scale = V(o["Scale"]) }));
+                }
+                put.Sort((x, y) => x.Key.CompareTo(y.Key));
+                foreach (var kv in put) prefabs.Insert(Math.Min(kv.Key, prefabs.Count), kv.Value);
+                return put.Count;
+            }
+            catch (Exception ex) { why = "Reading the map's entity data failed: " + ex.Message; return 0; }
+        }
+
+        private void RbRestoreInit()
+        {
+            restoreOwner = this; rbExtParts = null;
+            if (RbExtReadsBlock()) return;
+            try
+            {
+                restoreHarmony = new Harmony("rustbuildhelper.restore");
+                restoreHarmony.Patch(AccessTools.Method(typeof(World), nameof(World.InitSize), new[] { typeof(uint) }), prefix: new HarmonyMethod(typeof(RustBuildHelper), nameof(RestorePrefix)) { priority = Priority.First });
+            }
+            catch (Exception ex) { PrintWarning("Maps saved for the server extension need it on this server (no Harmony support in Oxide/Carbon): " + ex.Message); restoreHarmony = null; }
+        }
+
+        // World.InitSize: the map file is loaded, nothing of it is spawned yet
+        private static void RestorePrefix()
+        {
+            var w = World.Serialization?.world;
+            if (w?.prefabs == null || w.maps == null || rbFileCount >= 0) return;
+            string why; int had = w.prefabs.Count, n = RbRestoreInto(w.maps, w.prefabs, out why);
+            if (n > 0) { rbFileCount = had; restoreOwner?.Puts($"{n} map entities saved for the server extension put back into the map: this server has no extension that spawns them"); }
+            if (why != null) restoreOwner?.PrintWarning(why);
+        }
+
+        // a sign the extension painted: still pictures on a paintable sign (GIFs, photo frames and pumpkins stay with the plugin)
+        private static bool RbExtPainted(BaseEntity e, RbRecord r)
+        {
+            if (!(e is Signage)) return false;
+            foreach (var t in r.Textures) if (t.Frames.Count > 1) return false;
+            return true;
+        }
+
+        // what the map placed stays where it is, whether or not the game finds something to stand it on
+        private object OnEntityStabilityCheck(StabilityEntity e) => RbMapStands(e) ? (object)true : null;
+        private object OnEntityGroundMissing(BaseEntity e) => RbMapStands(e) ? (object)true : null;
+        private bool RbMapStands(BaseEntity e)
+        {
+            if (e == null) return false;
+            if (BskinMapBlock(e)) return true;   //#only bskins
+            if (ExtRuns && Xc.Managed && XmMapPlaced(e)) return true;   //#only ext-vehicles
+            return false;
         }
 
         private void PatchWorldSize()
@@ -6660,6 +6867,7 @@ namespace Oxide.Plugins
         {
             harmony?.UnpatchAll("rustbuildhelper.worldsize");
             harmony = null; sizeConfig = null; sizeOwner = null;
+            restoreHarmony?.UnpatchAll("rustbuildhelper.restore"); restoreHarmony = null;
             animTimer?.Destroy();
             anims.Clear();
             foreach (var s in new List<SphereEntity>(spheres.Values)) RemoveSphere(s);
@@ -6705,14 +6913,15 @@ namespace Oxide.Plugins
         // (24 MB map: ~0.3 s and a garbage collect each, also inside the stability hook). The file is read once, the terrain
         // layers are dropped and the rest (data blobs, prefab list) is kept for the other readers.
         private static List<MapData> rbMaps; private static List<PrefabData> rbPrefabs; private static string rbMapsKey;
+        private static int rbFileCount = -1;   // ext40: prefabs in the map file when entities were put back into the list (blob names are for the file's count)
         private static readonly HashSet<string> RbTerrainLayers = new HashSet<string> { "terrain", "height", "splat", "biome", "topology", "alpha", "water" };
         private static List<MapData> RbMaps(out int prefabCount, out bool fromFile)
         {
             var ws = World.Serialization;
             fromFile = false;
-            prefabCount = ws?.world?.prefabs?.Count ?? 0;
+            prefabCount = rbFileCount >= 0 ? rbFileCount : ws?.world?.prefabs?.Count ?? 0;
             if (ws?.world?.maps != null && ws.world.maps.Count > 0) return ws.world.maps;
-            if (rbMapsKey == "memory") { prefabCount = rbPrefabs.Count; return rbMaps; }
+            if (rbMapsKey == "memory") { prefabCount = rbFileCount >= 0 ? rbFileCount : rbPrefabs.Count; return rbMaps; }
             string path = Path.Combine(World.MapFolderName ?? "", World.MapFileName ?? "");
             if (string.IsNullOrEmpty(World.MapFileName) || !File.Exists(path)) return null;
             if (rbMapsKey != path)
@@ -6722,10 +6931,12 @@ namespace Oxide.Plugins
                 rbMaps = new List<MapData>();
                 foreach (var m in fresh.world?.maps ?? new List<MapData>()) if (m != null && !RbTerrainLayers.Contains(m.name ?? "")) rbMaps.Add(m);
                 rbPrefabs = fresh.world?.prefabs ?? new List<PrefabData>();
+                rbFileCount = -1;
+                if (!RbExtReadsBlock()) { string why; int had = rbPrefabs.Count; if (RbRestoreInto(rbMaps, rbPrefabs, out why) > 0) rbFileCount = had; }   // ext40
                 rbMapsKey = path;
             }
             fromFile = true;
-            prefabCount = rbPrefabs.Count;
+            prefabCount = rbFileCount >= 0 ? rbFileCount : rbPrefabs.Count;
             return rbMaps;
         }
         // while the world spawns the map is still in memory: keep its data blobs and prefab list (references, no copy)
@@ -6778,7 +6989,8 @@ namespace Oxide.Plugins
                 if (!byPrefab.TryGetValue(be.prefabID, out l)) byPrefab[be.prefabID] = l = new List<BaseEntity>();
                 l.Add(be);
             }
-            int found = 0, missing = 0, signs = 0, skins = 0, scaled = 0, animated = 0;
+            int found = 0, missing = 0, signs = 0, skins = 0, scaled = 0, animated = 0, extSigns = 0;
+            bool extPaints = RbExtDoes("signs");   // ext40
             var used = new HashSet<BaseEntity>();
             foreach (var r in recs)
             {
@@ -6802,14 +7014,16 @@ namespace Oxide.Plugins
                 try
                 {
                     if (config.Skins && r.Skin != 0 && hit.skinID != r.Skin) { hit.skinID = r.Skin; hit.SendNetworkUpdate(); skins++; }
-                    if (config.Signs && r.Textures.Count > 0) { int a = ApplySign(hit, r); if (a >= 0) { signs++; animated += a; } }
-                    if (config.Scale && r.HasScale && !(hit is SprayCanSpray_Decal)) { if (ApplyScale(hit, r.UniformScale)) scaled++; }   // skin37: sprays are sized by SprayApply
+                    if (config.Signs && r.Textures.Count > 0 && extPaints && RbExtPainted(hit, r)) { extSigns++; RbSignFinish(hit); }   // ext40: the extension painted it
+                    else if (config.Signs && r.Textures.Count > 0) { int a = ApplySign(hit, r); if (a >= 0) { signs++; animated += a; } }
+                    if (config.Scale && r.HasScale && !(hit is SprayCanSpray_Decal)) { if (ApplyScale(hit, r)) scaled++; }   // skin37: sprays are sized by SprayApply
                     if (config.Verbose) Puts($"{Short(r.Prefab)} {hit.net.ID.Value} at {hit.transform.position}: skin {r.Skin}, {r.Textures.Count} texture(s), scale {(r.HasScale ? r.UniformScale.ToString("0.##") : "-")}");
                 }
                 catch (Exception ex) { PrintError($"Applying to {Short(r.Prefab)} at {want} failed: {ex.Message}"); }
             }
             if (anims.Count > 0) animTimer = timer.Every(0.05f, TickAnims);
-            lastStatus = $"{info}: {found} entities found, {missing} not found; {signs} signs painted ({animated} animated), {skins} skins, {scaled} scaled";
+            lastStatus = $"{info}: {found} entities found, {missing} not found; {signs} signs painted ({animated} animated), {skins} skins, {scaled} scaled{(extSigns > 0 ? $"; {extSigns} sign(s) painted by the server extension" : "")}";
+            scaledNow = scaled;
             Puts(lastStatus);
             Reply(caller, lastStatus);
         }
@@ -6850,15 +7064,20 @@ namespace Oxide.Plugins
 #else   //#only source
             sign.RefreshFileCrcs();   //#only main staging
 #endif   //#only source
+            RbSignFinish(ent);
+            return animated;
+        }
+
+        private void RbSignFinish(BaseEntity ent)
+        {
             if (config.LockSigns)
             {
                 ent.SetFlagLocal(BaseEntity.Flags.Locked, true);
-                locked.Add(id.Value);
+                locked.Add(ent.net.ID.Value);
             }
             var neon = ent as NeonSign;
             if (neon != null && config.PowerNeon) neon.UpdateHasPower(100, 0);
             ent.SendNetworkUpdate();
-            return animated;
         }
 
         #region sign47: sign pictures from an image URL (the texture stores no frames: downloaded here, fitted to the sign)
@@ -7000,7 +7219,27 @@ namespace Oxide.Plugins
 
         // Entities have no network scale (clients draw them at 1): parent the entity to a SphereEntity, which clients do scale,
         // with its children. Uniform only. Colliders follow on the server, the entity stays a map entity.
-        private bool ApplyScale(BaseEntity ent, float s)
+        private int scaledNow;
+        private bool ApplyScale(BaseEntity ent, RbRecord r)
+        {
+#if RB_LEGACY   //#only source
+            return ApplySphereScale(ent, r.UniformScale);   //#only legacy
+#else   //#only source
+            // ext40: the game sends an entity's own scale to the players when networkEntityScale is set (all three axes); the server
+            // extension does the same from its 2.0.19, so it does not matter which of the two comes first //#only main staging
+            var old = ent.GetParentEntity() as SphereEntity; if (old != null) RemoveSphere(old);   // scaled by an older version of this plugin   //#only main staging
+            var want = new Vector3(r.SX, r.SY, r.SZ);   //#only main staging
+            if ((want - Vector3.one).magnitude < 0.01f || want.x == 0f || want.y == 0f || want.z == 0f) return false;   //#only main staging
+            if (ent.GetParentEntity() != null) { PrintWarning($"{ent.ShortPrefabName} is parented to another entity; not scaled"); return false; }   //#only main staging
+            if (ent.networkEntityScale && (ent.transform.localScale - want).magnitude < 0.001f) return true;   //#only main staging
+            ent.transform.localScale = want; ent.networkEntityScale = true;   //#only main staging
+            ent.SendNetworkUpdateImmediate();   //#only main staging
+            return true;   //#only main staging
+#endif   //#only source
+        }
+
+        // before the game had its own entity scale: the entity sits in a scaled sphere
+        private bool ApplySphereScale(BaseEntity ent, float s)
         {
             var parent = ent.GetParentEntity() as SphereEntity;
             if (Mathf.Abs(s - 1f) < 0.01f) { if (parent != null) RemoveSphere(parent); return false; }
@@ -7904,7 +8143,7 @@ namespace Oxide.Plugins
         [ConsoleCommand("rustbuild.status")]
         private void CmdStatus(ConsoleSystem.Arg arg)
         {
-            string s = $"RustBuildHelper: {lastStatus}; {anims.Count} animation(s) running, {spheres.Count} scaled; world {World.Size} m{(sizeLog != null ? " (" + sizeLog + ")" : "")}";
+            string s = $"RustBuildHelper: {lastStatus}; {anims.Count} animation(s) running, {scaledNow} scaled; world {World.Size} m{(sizeLog != null ? " (" + sizeLog + ")" : "")}";
             s += "; boats: " + boatStatus;   //#only boats
             s += "\n" + Ch47StatusText();   //#only ch47
             s += "\n" + CevStatusText();   //#only crate

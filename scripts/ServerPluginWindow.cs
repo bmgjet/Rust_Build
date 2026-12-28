@@ -14,7 +14,7 @@ public partial class Main
 {
     PanelContainer _pbWin;
     VBoxContainer _pbList;
-    CheckBox _pbHarmony, _pbOxide, _pbAll;
+    CheckBox _pbHarmony, _pbOxide, _pbAll, _pbRuns;
     OptionButton _pbBranch;   // plugin26: game branch the plugin is built for
     Button _pbSaveLast;
     Label _pbSize, _pbInfo;
@@ -129,6 +129,13 @@ public partial class Main
         _pbOxide = new CheckBox { Text = $"My server has {ServerPluginBuilder.ExtOxideFile}", TooltipText = "That extension already runs NPC spawners, vehicles, loot, vending, keycards, IO and the cargo path: the plugin leaves them out" };
         _pbAll = new CheckBox { Text = "Include everything (all features, also ones this map does not use)" };
         foreach (var cb in new[] { _pbHarmony, _pbOxide, _pbAll }) { cb.Toggled += _ => PbApplyRules(); vb.AddChild(cb); }
+        _pbRuns = new CheckBox
+        {
+            Text = "This map: the Oxide extension runs everything it can (2.0.19 or newer)", ButtonPressed = _extensionRuns,
+            TooltipText = "Saved with the map. The server extension then also puts up signs with still pictures and skinned building blocks, and docks the cargo ship at your cargo stops, so these work without this plugin.\nStill done by the plugin: GIF signs, photo frames, container colours, wallpaper, locks, teleport doors, the time of each cargo stop, no-leave areas and sinking.\nOn a server without the extension the plugin does all of it.",
+        };
+        _pbRuns.Toggled += on => { ExtensionRunsSet(on); PbSizeRefresh(); };
+        vb.AddChild(_pbRuns);
         var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(560, 380), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         _pbList = new VBoxContainer(); _pbList.AddThemeConstantOverride("separation", 2);
         _pbList.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
@@ -163,6 +170,7 @@ public partial class Main
     void PbRescan()
     {
         PbSaveLastRefresh();
+        _pbRuns.SetPressedNoSignal(_extensionRuns);
         _pbCounts = PbScan();
         foreach (var kv in _pbUse)
         {
@@ -209,7 +217,9 @@ public partial class Main
         if (cut == null) { _pbSize.Text = err; return; }
         _pbSize.Text = $"Plugin size: {System.Text.Encoding.UTF8.GetByteCount(full ?? "") / 1024.0:0} KB with everything → {System.Text.Encoding.UTF8.GetByteCount(cut) / 1024.0:0} KB with {chosen.Count} of {ServerPluginBuilder.Features.Length} features";
         bool h = _pbHarmony.ButtonPressed, o = _pbOxide.ButtonPressed;
-        _pbInfo.Text = !h && !o
+        _pbInfo.Text = !o && _extensionRuns
+            ? "This map is saved for the server extension. Tick the extension above to leave out what it runs. Leave it unticked when the map is also used on servers without it."
+            : !h && !o
             ? "No server extension ticked: the plugin runs the map's NPC spawners, vehicles, loot, vending, IO and the other extension features itself."
             : PbRe2Map29() ? "This map has the other editor's protected data (for example NPC patrols): on such maps the server extension reads only that data, so the plugin runs the map's IO, APC paths, spawners and profiles itself."
             : "Features your server extension runs are left out." + (h && chosen.Contains("cargo") ? " Cargo stops at stop markers are left to the Harmony mod (no double stops)." : "");

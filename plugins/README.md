@@ -148,7 +148,7 @@ plus one switch per part).
 | Seconds after the start delay before each feature starts | 1 / 2 / 3 / 4 / 0.5 | When locks, spawns and map extension features (1 s), building skins and teleport doors (2 s), boomboxes, dig areas and underwater labs (3 s), safe zones, quarries and puzzles (4 s) start after *Seconds to wait after the server started*; the tropical look 0.5 s after the start. |
 | Messages ▸ Chat prefix | `[RustBuild] ` | Put before the plugin's chat replies. |
 | Messages ▸ No permission for /rustbuild | You don't have permission to use this command. | |
-| Config version (set by the plugin) | 1.28.1 | Used to upgrade an older file; leave it alone. |
+| Config version (set by the plugin) | 1.30.0 | Used to upgrade an older file; leave it alone. |
 
 ## Player boats
 
@@ -464,6 +464,7 @@ Settings (in the config under "Cargo ship (advanced cargo settings)"):
 | Use the map's advanced cargo settings | true | Off: the cargo ship behaves as in the game. |
 | Stop at the stop markers of maps without cargo settings | true | Use the map's cargo stop marker prefabs as stops when it has no Rust Build cargo settings. |
 | Remove the stop markers' map icons | true | Remove the marker entities a server spawns from the map's stop marker prefabs. |
+| Leave the stops to the server extension when the map has them for it (its 2.0.19 or newer; every stop then lasts cargoship.dock_time) | true | See *Let the extension run everything it can* below. |
 | Seconds before trying to leave again when a no-leave area blocks it | 30 | |
 | Sink mode: seconds after it sank before it is removed | 80 | |
 | Sink mode: no player within this many metres before it is removed | 100 | Waits (checks every minute) while players are this close. |
@@ -474,6 +475,39 @@ Maps from the map editors keep NPC spawners, vehicle spawns, loot / vending prof
 respawning animals and other respawning prefabs in their own map data. Servers usually need a separate server
 extension for that. When none is installed (the plugin looks for the extension's Harmony mod in `HarmonyMods` and for
 its Oxide / Carbon extension DLL), the plugin does it itself; when one is installed it leaves these parts to it.
+
+**Let the extension run everything it can (its 2.0.19 or newer).** *Tools ▸ Utilities ▸ Server Plugin… ▸ This map: the
+Oxide extension runs everything it can* is saved with the map. From 2.0.19 the extension has parts only this plugin did before,
+and with the box ticked Rust Build writes them in its format:
+
+| Part | With the box ticked, extension 2.0.19 or newer | Still done by this plugin |
+|---|---|---|
+| Signs | pictures that don't move, on wooden signs, banners and neon signs | GIFs, photo frames, pumpkins; power for neon signs that aren't wired |
+| Building blocks | grade and building skin | container colour, wallpaper |
+| Cargo ship stops | the ship docks at the stop, as at a harbour, for `cargoship.dock_time` | the time of each stop, no-leave areas, run time, sinking, spawning on the path |
+| Entity size | always, on every map | (does the same; it does not matter which comes first) |
+| Maps over 6000 m | always, up to 8000 m; it also turns the deep sea off | maps under 1000 m, a forced size |
+
+So these work on a server that has only the extension. With both installed the plugin leaves them to the extension and says so:
+
+```
+[RustBuildHelper] Cargo: 2 stop(s) left to the server extension: the ship docks there for cargoship.dock_time (480 s)
+[RustBuildHelper] … 16 sign(s) painted by the server extension
+```
+
+To keep the time of each cargo stop, set *Cargo ship ▸ Leave the stops to the server extension …* to `false`, and leave the
+box unticked in the editor so the ship doesn't stop twice.
+
+**The same map on a server without the extension.** The extension's data holds entities that are not in the map's prefab list
+(IO, vending machines, profile boxes, and with the box ticked signs and skinned blocks). Since 1.30.0 the plugin puts them back
+into the map before the world is made when the server has no extension that reads them, and then runs them as on any other map:
+
+```
+[RustBuildHelper] 31 map entities saved for the server extension put back into the map: this server has no extension that spawns them
+```
+
+This needs the plugin installed before the server starts. A map whose prefab and entity data has a password can only be read by
+the extension; the plugin says so. The extension 2.0.19 is made for Ferrite servers.
 
 **Maps with the other editor's protected data.** A map can carry the protected prefab / entity data of the other map editor
 (Rust Build writes it for NPC patrols and for *File ▸ Map Password… ▸ Also protect prefab and entity data*; maps started in
@@ -514,6 +548,8 @@ What it runs:
   hit: config `NPC: sleep while no player is within (m, 0 = never sleep)`. The server extension does the same from its
   2.0.10 (an AI zone round each spawner, 100 m wake distance).
 - **Animals** placed in the map: spawned at start, respawned 5 min after they die once no player is within 100 m.
+- **Map doors, signs and deployables stay standing** (since 1.30.0): a door in a frame made of static models has no support the
+  game knows, so it fell right after the start and came back later without its lock and skin.
 - **Vehicle spawns** and other respawning prefabs (doors, signs, deployables, collectables, junk piles, train wagons…):
   checked every 12 min, spawned again when gone and no player is within 80 m; deployables can't be damaged or picked up.
 - **Loot profiles** on containers, **loot box respawns**, **vending profiles**, **keycard desks**.

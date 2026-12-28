@@ -50,7 +50,8 @@ namespace RustBuild.MapIO;
 [ProtoContract] public class PdApcInterest { [ProtoMember(1)] public VectorData Position; [ProtoMember(2)] public int NearestNode; }
 [ProtoContract] public class PdApcSettings { [ProtoMember(1, IsRequired = true)] public int Count = 1; [ProtoMember(2)] public float RespawnMinutes; [ProtoMember(3, IsRequired = true)] public int Crates = -1; [ProtoMember(4, IsRequired = true)] public bool Scientists = true; [ProtoMember(5, IsRequired = true)] public bool RoadSpawned = true; }
 [ProtoContract] public class PdApcNet { [ProtoMember(1)] public List<PdApcNode> Nodes = new(); [ProtoMember(2)] public List<PdApcInterest> InterestNodes = new(); [ProtoMember(4)] public PdApcSettings Settings; [ProtoMember(5)] public float Spacing; }
-[ProtoContract] public class PdCargoNode { [ProtoMember(1)] public VectorData Position; }
+// MaxVelocity: -1 the ship keeps its speed, 0 the dock itself
+[ProtoContract] public class PdCargoNode { [ProtoMember(1)] public VectorData Position; [ProtoMember(2, IsRequired = true)] public float MaxVelocity = -1f; }
 [ProtoContract] public class PdCargoStop { [ProtoMember(1)] public List<PdCargoNode> Nodes = new(); [ProtoMember(2)] public VectorData DockPosition; [ProtoMember(3)] public float DockYaw; }
 // NPC walk path (the server extension walks it: Nodes with Speed, Closed, AtEnd 0 walk back / 1 start again / 2 stop, Stops with
 // WaitTime; NPC spawner entities name it by WalkPathEntity = EntityId, WalkPathSpline = Index). Speed 0 own, 1 sneak … 6 full sprint.

@@ -30,12 +30,13 @@ namespace RustBuild;
 //                      straight approach; the path, hack time and flight height stay Rust Build data for the server plugin.
 //                      Block "rustbuild.ch47" (a block name: readable in a locked map too) tells the plugin the zones are in
 //                      the file, so it leaves the events to an extension that runs them and no second CH47 comes.
+//   signs, building skins, cargo stops   only when the map says the extension runs everything it can (ExtensionRuns.cs).
 //   rustbuild          marker block: what was added (the server plugin sees the block is complete). Opening the map takes it
 //                      all back out and puts the prefabs back at their places, so the editor (and the older data, written as
 //                      before) sees the map exactly as it was saved.
 public partial class Main
 {
-    const string ExtensionDataBlock = "rustbuild", ExtensionDataCh47Block = "rustbuild.ch47";
+    const string ExtensionDataBlock = "rustbuild", ExtensionDataCh47Block = "rustbuild.ch47", ExtensionDataRunsBlock = "rustbuild.ext";
     readonly HashSet<int> _extensionDataDrop = new();   // indices into the save's prefab list kept out of the file (entity records)
     public string ExtensionDataLastInfo = "";
 
@@ -52,6 +53,9 @@ public partial class Main
         public int apcN { get; set; }
         public int n { get; set; } = -1;   // prefabs in the file (prefabs go back only into that list)
         public int ch47 { get; set; }   // crate events written as CH47 landing zone records
+        public bool all { get; set; }   // "the server extension runs everything it can" (ExtensionRuns.cs)
+        public int cargo { get; set; } = -1;   // cargo stops added to ServerPaths: first index, count
+        public int cargoN { get; set; }
     }
     [ProtoBuf.ProtoContract] public sealed class ExtensionNamed { [ProtoBuf.ProtoMember(1)] public string Filename; }   // any profile: only its name
     sealed class ExtensionEntity { public uint u { get; set; } public int i { get; set; } public string c { get; set; } }
@@ -97,7 +101,7 @@ public partial class Main
     List<ProtectedEntry> ExtensionDataFill(List<ProtectedEntry> plain, List<MapData> maps, List<PrefabData> prefabs)
     {
         _extensionDataDrop.Clear();
-        var file = plain.Where(e => e.name != ExtensionDataBlock && e.name != ExtensionDataCh47Block).Select(e => new ProtectedEntry { name = e.name, data = e.data }).ToList();
+        var file = plain.Where(e => e.name != ExtensionDataBlock && e.name != ExtensionDataCh47Block && e.name != ExtensionDataRunsBlock).Select(e => new ProtectedEntry { name = e.name, data = e.data }).ToList();
         int count = prefabs.Count;
         XElement Blob(string id)
         {
@@ -216,6 +220,16 @@ public partial class Main
             string tag = a[3], path = (pool.TryGet(prefabs[i].id) ?? "").ToLowerInvariant();
             if (vendNames.Contains(tag) && path.Contains("vending")) { DataOf(i)["NPCVendingMachine"] = new JsonObject { ["VendingProfile"] = tag }; nVend++; }
             else if (lootNames.Contains(tag) && !path.Contains("vending")) { var d = DataOf(i); d["LootContainer"] = new JsonObject { ["LootProfile"] = tag }; d["BaseCombatEntity"] = new JsonObject { ["Indestructible"] = false, ["RespawnDelayMin"] = LootRespawnExtResp(prefabs[i], false), ["RespawnDelayMax"] = LootRespawnExtResp(prefabs[i], true) }; nLoot++; }   // LootRespawn.cs: respawn timer
+        }
+
+        // signs with still pictures, building blocks with a skin (ExtensionRuns.cs)
+        var runs = new List<string>(); int nSign = 0, nBlock = 0;
+        if (_extensionRuns)
+        {
+            nSign = ExtensionRunsSigns((path, pos) => { int i = Find(path, pos); return i < 0 || keep.Contains(i) ? null : DataOf(i); });
+            nBlock = ExtensionRunsBlocks((path, pos) => { int i = Find(path, pos); return i < 0 || keep.Contains(i) ? null : DataOf(i); });
+            if (nSign > 0) runs.Add("signs");
+            if (nBlock > 0) runs.Add("blocks");
         }
 
         // crate events: the crate becomes a record that respawns (a little before the plugin's own respawn, so a server with an
@@ -341,6 +355,13 @@ public partial class Main
             mark.apc = old.Count; mark.apcN = apcs.Count;
             sp = PdProto.ReplaceField(sp, 3, old.Concat(apcs).ToList(), new byte[] { 0x08, 0x03 });
         }
+        var docks = _extensionRuns && mark.ocean == 0 ? ExtensionRunsStops(ocean) : new List<byte[]>();   // stops on the map's own cargo path
+        if (docks.Count > 0)
+        {
+            var old = PdProto.Fields(sp, 4);
+            mark.cargo = old.Count; mark.cargoN = docks.Count; runs.Add("stops");
+            sp = PdProto.ReplaceField(sp, 4, old.Concat(docks).ToList(), new byte[] { 0x08, 0x03 });
+        }
         if (sp != null) PdSetBlock(file, ProtectedData.ServerPaths, sp);
 
         // profiles the containers name
@@ -399,9 +420,11 @@ public partial class Main
         }))), mark.vend);
 
         mark.n = count - _extensionDataDrop.Count;
+        mark.all = _extensionRuns;
+        if (runs.Count > 0) file.Add(new ProtectedEntry { name = ExtensionDataRunsBlock, data = System.Text.Encoding.ASCII.GetBytes(string.Join(",", runs)) });   // the server plugin leaves these to the extension
         file.Add(new ProtectedEntry { name = ExtensionDataBlock, data = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(mark) });
         if (nZone > 0) file.Add(new ProtectedEntry { name = ExtensionDataCh47Block, data = System.Text.Encoding.ASCII.GetBytes(nZone.ToString(System.Globalization.CultureInfo.InvariantCulture)) });
-        ExtensionDataLastInfo = $"CH47 landing zones {nZone}, entities {moved.Count} (IO {ioIdx.Count(i => i >= 0 && moved.ContainsKey(i))}, wires {wires}, vending {nVend}, loot {nLoot}), NPC spawners {nNpc}, vehicles {nVeh}, cargo path {(mark.ocean == 0 ? ocean.Count + " points" : "none")}, APC paths {apcs.Count}, loot profiles {mark.loot.Count}, vending profiles {mark.vend.Count}";
+        ExtensionDataLastInfo = $"CH47 landing zones {nZone}, signs {nSign}, building blocks {nBlock}, cargo stops {docks.Count}, entities {moved.Count} (IO {ioIdx.Count(i => i >= 0 && moved.ContainsKey(i))}, wires {wires}, vending {nVend}, loot {nLoot}), NPC spawners {nNpc}, vehicles {nVeh}, cargo path {(mark.ocean == 0 ? ocean.Count + " points" : "none")}, APC paths {apcs.Count}, loot profiles {mark.loot.Count}, vending profiles {mark.vend.Count}";
         GD.Print($"[extdata] server extension data in the protected block: {ExtensionDataLastInfo}");
         return file;
     }
@@ -419,11 +442,13 @@ public partial class Main
     // Hook (PdOnBuild, before the block is parsed): take back out what ExtensionDataFill added; prefabs return to their places.
     void ExtensionDataRestore(PdState st, WorldData w)
     {
-        st?.Plain?.RemoveAll(e => e.name == ExtensionDataCh47Block);
+        st?.Plain?.RemoveAll(e => e.name == ExtensionDataCh47Block || e.name == ExtensionDataRunsBlock);
+        if (!ReferenceEquals(w, _world)) _extensionRuns = false;   // another map; the open one keeps its setting
         var mb = st?.Plain?.LastOrDefault(e => e.name == ExtensionDataBlock)?.data;
         if (mb == null || w?.prefabs == null) return;
         ExtensionMark mark;
         try { mark = System.Text.Json.JsonSerializer.Deserialize<ExtensionMark>(mb); } catch (System.Exception ex) { GD.PrintErr($"[extdata] marker unreadable: {ex.Message}"); return; }
+        if (mark.all) _extensionRuns = true;
         var plain = st.Plain;
         byte[] Get(string n) => plain.LastOrDefault(e => e.name == n)?.data;
         var byUid = mark.ents.ToDictionary(e => e.u);
@@ -466,6 +491,7 @@ public partial class Main
         {
             if (mark.ocean >= 0) { var l = PdProto.Fields(sp, 2); if (mark.ocean < l.Count) l.RemoveAt(mark.ocean); sp = PdProto.ReplaceField(sp, 2, l); }
             if (mark.apc >= 0) { var l = PdProto.Fields(sp, 3); if (mark.apc < l.Count) l.RemoveRange(mark.apc, System.Math.Min(mark.apcN, l.Count - mark.apc)); sp = PdProto.ReplaceField(sp, 3, l); }
+            if (mark.cargo >= 0) { var l = PdProto.Fields(sp, 4); if (mark.cargo < l.Count) l.RemoveRange(mark.cargo, System.Math.Min(mark.cargoN, l.Count - mark.cargo)); sp = PdProto.ReplaceField(sp, 4, l); }
             PdSetBlock(plain, ProtectedData.ServerPaths, sp);
         }
         void Profiles(string block, List<string> owned)

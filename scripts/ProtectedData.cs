@@ -280,6 +280,7 @@ public partial class Main
         NpxBeforeWrite();   // NpcPatrolsExtension.cs: NPC patrols need the block
         AzBeforeWrite();   // AiZones.cs: so do AI zones
         NpcSettingsBeforeWrite();   // ExtensionData.cs: and NPC spawn points with NPC settings
+        ExtensionRunsBeforeWrite();   // ExtensionRuns.cs: and maps the server extension runs as far as it can
         if (_pd == null && !_pdCreate) return maps;
         if (_pd != null && _pd.Plain == null && !_pd.LockedTold)
         {

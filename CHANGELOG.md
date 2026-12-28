@@ -4,6 +4,10 @@
 
 - <b>Server Save on the Ferrite client</b>: everything in an opened .sav is drawn with its real model. Before, each entity was a coloured placeholder until it was clicked.
 - <b>Server Save</b>: dropped items show the model of the item that lies there, not one sack for all of them.
+- <b>Server Plugin window ▸ This map: the Oxide extension runs everything it can</b>: for servers with the map extension 2.0.19 or newer. Signs with still pictures, building skins and cargo ship stops are then run by the extension too, next to what it already ran.
+- <b>Server plugin 1.30.0</b>: works together with the map extension 2.0.19 on Ferrite servers and leaves to it what it does. Update the plugin on your server.
+- <b>Server plugin 1.30.0</b>: a map with NPC patrols or protected entity data keeps its IO, vending machines and profile boxes on a server without the extension. Before, they were missing there.
+- <b>Server plugin 1.30.0</b>: map doors keep their locks, skins and door controllers on a server without the extension. Entity sizes use the game's own scale, so a different width, height and depth is kept.
 
 ## 1.0.2
 
