@@ -1,19 +1,26 @@
 {
     "ok":  true,
-    "version":  "1.0.2",
+    "version":  "1.0.3",
     "os":  "win64",
-    "file":  "RustBuildEditor-1.0.2-win64.zip",
-    "url":  "https://github.com/bmgjet/Rust_Build/releases/download/v1.0.2/RustBuildEditor-1.0.2-win64.zip",
-    "page":  "https://github.com/bmgjet/Rust_Build/releases/tag/v1.0.2",
-    "bytes":  75257076,
-    "sha256":  "11b33649e4fad1d88f09121aab05265ed0787a749d0a7cd433c2fee168bca7d9",
-    "date":  "2026-12-27",
+    "file":  "RustBuildEditor-1.0.3-win64.zip",
+    "url":  "https://github.com/bmgjet/Rust_Build/releases/download/v1.0.3/RustBuildEditor-1.0.3-win64.zip",
+    "page":  "https://github.com/bmgjet/Rust_Build/releases/tag/v1.0.3",
+    "bytes":  75453680,
+    "sha256":  "d8ed90efdd99c1d7942fc49023e66abf077db3c9a0178fd6e1dd219479979885",
+    "date":  "2026-12-29",
     "notes":  [
                   "Updating from 0.x: a lot of the rendering has changed. If anything doesn\u0027t look right, use Help ▸ Clear All Data and Settings… once. It deletes the settings and cached files and restarts Rust Build like a first start; your saved maps, presets and custom prefabs stay.",
-                  "Replace Prefabs works with replacements that have no model, such as trigger volumes, sounds and spawners. Before, nothing happened and no message said why. The tool now always says what it did.",
-                  "Prefab brush, scatter, fill, placing along a path, saved groups, Merge Map and the AI assistant no longer leave out prefabs without a model.",
-                  "Double Check Work looks at rail lines, roads and bridge ends: it lists rail lines and roads hanging in the air, ones that run below the deck of their own bridge (what Snap to Terrain does to a line on a bridge), very steep rail and steps between a road bridge and the ground. Click a row to go there. Splash rocks at the water surface are no longer listed as floating. The AI assistant\u0027s validate reports the same, up to 60 rows of each kind, so a long list of terrain holes no longer hides the rest.",
-                  "Double Check Work looks at rocks and rivers from where a player stands: it lists rocks whose hollow inside shows from the ground (rocks and cliffs are open at the back and the bottom, so ground lowered beside a rail line uncovers it, and on a slope their lower side hangs open), cubes with faces in one plane that flicker as the camera moves (z-fighting), rivers whose water hangs in the air over the ground, and rivers without a water map, where nobody can swim or drink.",
-                  "AI assistant: the how-to shows what an assistant can build, with an 8 km New Zealand as the example, and gives the whole prompt for it. New maps can be up to 8000 m (map_new). The guide for assistants has new parts on towns, walk-in buildings, furniture, signs, rocks on slopes, rivers and waterfalls, also as the get_guide topic towns."
+                  "Water map editor: the Terrain Painter has a new layer, Water Map. It draws the water heights stored in the map (cyan inland, blue at sea level, red where they are raised over the sea) and paints them: at a height, a set distance above the terrain for rivers, or flattened to a height such as sea level. View ▸ Overlays ▸ Water Map shows them without the painter.",
+                  "Double Check Work checks the ocean: it lists places where the water map holds water above the sea, which made the sea stand up there in the game. Check + fix all takes it down.",
+                  "No pause after painting: every paint stroke rebuilt all roads and rails of the map a moment later, which stopped the editor for a second or more. They are now rebuilt only where the ground really changed.",
+                  "The frame rate no longer drops while you paint: after the first stroke roads and rails were drawn at full detail across the whole map, and old meshes and pictures kept their video memory.",
+                  "Selecting on big maps: a click soon after a map has loaded no longer waits for every prefab on the map (2.6 s with 86,000 prefabs, now about 0.1 s), and a group with monuments in it no longer slows the editor down after it is selected.",
+                  "Smoother after loading a big map: models and textures are no longer read back from the graphics card one at a time, which stopped the editor again and again when video memory was full.",
+                  "Server Save on the Ferrite client: everything in an opened .sav is drawn with its real model. Before, each entity was a coloured placeholder until it was clicked.",
+                  "Server Save: dropped items show the model of the item that lies there, not one sack for all of them.",
+                  "Server Plugin window ▸ This map: the map extension runs everything it can: for servers with the map extension 2.0.19 or newer. Signs with still pictures, building skins and cargo ship stops are then run by the extension too, next to what it already ran.",
+                  "Server plugin 1.30.0: works together with the map extension 2.0.19 on Ferrite servers and leaves to it what it does. Update the plugin on your server.",
+                  "Server plugin 1.30.0: a map with NPC patrols or protected entity data keeps its IO, vending machines and profile boxes on a server without the extension. Before, they were missing there.",
+                  "Server plugin 1.30.0: map doors keep their locks, skins and door controllers on a server without the extension. Entity sizes use the game\u0027s own scale, so a different width, height and depth is kept."
               ]
 }
