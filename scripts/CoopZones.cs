@@ -542,7 +542,7 @@ public partial class Main
         if (_sculpting || _painting)
             foreach (var (key, get, res, elem) in CoopLayers())
             {
-                bool want = _sculpting ? key == "height" : _paintLayerType switch { 0 => key == "splat", 1 => key == "biome", 2 => key == "alpha", 3 => key == "topo", _ => key.StartsWith("c:") };
+                bool want = _sculpting ? key == "height" : _paintLayerType switch { 0 => key == "splat", 1 => key == "biome", 2 => key == "alpha", 3 => key == "topo", WaterLayer => key == "water", _ => key.StartsWith("c:") };
                 if (want && _coopLayerShadow.TryGetValue(key, out var sh)) CoopZoneClipLayer(key, get(), sh, res, elem);
             }
     }

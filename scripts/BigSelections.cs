@@ -45,13 +45,15 @@ public partial class Main
     }
 
     // Effects that still have to be built start a few per frame (building 48 at once was a 1.5 s frame); the rest next frames.
-    const int FzFxBuildsPerFrame = 6;
+    const int FzFxBuildsPerFrame = 6; const double FzFxBuildMs = 10;
+    readonly System.Diagnostics.Stopwatch _fzFxSw = new();
     int _fzFxBuilds; bool _fzFxMore;
     bool FzFxWant(FxMarker m)
     {
         if (!(_fzFxAllow != null ? _fzFxAllow.Contains(m) : FxUnderSelection(m.Node))) return false;
         if (m.Playing || (m.Gp != null && GodotObject.IsInstanceValid(m.Gp))) return true;
-        if (_fzFxBuilds >= FzFxBuildsPerFrame) { _fzFxMore = true; return m.Playing; }
+        if (_fzFxBuilds == 0) _fzFxSw.Restart();
+        if (_fzFxBuilds >= FzFxBuildsPerFrame || _fzFxSw.Elapsed.TotalMilliseconds > FzFxBuildMs) { _fzFxMore = true; return m.Playing; }
         _fzFxBuilds++;
         return true;
     }

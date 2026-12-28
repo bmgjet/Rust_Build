@@ -995,8 +995,8 @@ void fragment() {
                 _shSplat0[o] = _splat[idx]; _shSplat0[o + 1] = _splat[plane + idx]; _shSplat0[o + 2] = _splat[2 * plane + idx]; _shSplat0[o + 3] = _splat[3 * plane + idx];
                 _shSplat1[o] = _splat[4 * plane + idx]; _shSplat1[o + 1] = _splat[5 * plane + idx]; _shSplat1[o + 2] = _splat[6 * plane + idx]; _shSplat1[o + 3] = _splat[7 * plane + idx];
             }
-        _splatTex0.Update(Image.CreateFromData(sr, sr, false, Image.Format.Rgba8, _shSplat0));
-        _splatTex1.Update(Image.CreateFromData(sr, sr, false, Image.Format.Rgba8, _shSplat1));
+        TexPut(_splatTex0, sr, Image.Format.Rgba8, _shSplat0);
+        TexPut(_splatTex1, sr, Image.Format.Rgba8, _shSplat1);
         if (_biomeMap?.data != null && _biomeRes >= 2 && _biomeTex != null && _shBiome != null && _shBiome.Length == _biomeRes * _biomeRes * 4)
         {
             int br = _biomeRes, bp = br * br, chans = System.Math.Min(4, _biomeChannels);
@@ -1007,11 +1007,19 @@ void fragment() {
                     int idx = row * br + col, o = idx * 4;
                     for (int c = 0; c < chans; c++) _shBiome[o + c] = _biomeMap.data[c * bp + idx];
                 }
-            _biomeTex.Update(Image.CreateFromData(br, br, false, Image.Format.Rgba8, _shBiome));
+            TexPut(_biomeTex, br, Image.Format.Rgba8, _shBiome);
         }
         if (_alphaMap?.data != null && _alphaRes >= 2 && _alphaTex is ImageTexture at)
-            at.Update(Image.CreateFromData(_alphaRes, _alphaRes, false, Image.Format.L8, _alphaMap.data));
+            TexPut(at, _alphaRes, Image.Format.L8, _alphaMap.data);
         return true;
+    }
+
+    // The picture is released at once: a stroke makes ten sets a second (50 to 200 MB each on a big map), and the garbage
+    // collector, which doesn't see their size, left them for minutes.
+    static void TexPut(ImageTexture t, int res, Image.Format f, byte[] data)
+    {
+        using var img = Image.CreateFromData(res, res, false, f, data);
+        if (img != null) t.Update(img);
     }
 
     // Live preview of a held paint stroke: the touched world rect is pushed to the terrain textures a few
@@ -1139,13 +1147,13 @@ void fragment() {
         _albedoTex = img == null ? null : ImageTexture.CreateFromImage(img);
         if (wantNrm)
         {
-            var nimg = Image.CreateFromData(br, br, false, Image.Format.Rgba8, _normalBake);
+            using var nimg = Image.CreateFromData(br, br, false, Image.Format.Rgba8, _normalBake);
             nimg?.GenerateMipmaps();
             _normalTex = nimg == null ? null : ImageTexture.CreateFromImage(nimg);
         }
         if (wantMask)
         {
-            var mimg = Image.CreateFromData(br, br, false, Image.Format.Rgba8, _maskBake);
+            using var mimg = Image.CreateFromData(br, br, false, Image.Format.Rgba8, _maskBake);
             mimg?.GenerateMipmaps();
             _maskTex = mimg == null ? null : ImageTexture.CreateFromImage(mimg);
         }
@@ -1381,12 +1389,12 @@ void fragment() {
         if (img != null) { img.GenerateMipmaps(); _albedoTex.Update(img); }
         if (_normalTex != null && _normalBake != null)
         {
-            var nimg = Image.CreateFromData(br, br, false, Image.Format.Rgba8, _normalBake);
+            using var nimg = Image.CreateFromData(br, br, false, Image.Format.Rgba8, _normalBake);
             if (nimg != null) { nimg.GenerateMipmaps(); _normalTex.Update(nimg); }
         }
         if (_maskTex != null && _maskBake != null)
         {
-            var mimg = Image.CreateFromData(br, br, false, Image.Format.Rgba8, _maskBake);
+            using var mimg = Image.CreateFromData(br, br, false, Image.Format.Rgba8, _maskBake);
             if (mimg != null) { mimg.GenerateMipmaps(); _maskTex.Update(mimg); }
         }
     }

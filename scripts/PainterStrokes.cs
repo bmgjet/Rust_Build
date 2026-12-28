@@ -34,7 +34,7 @@ public partial class Main
                 _psDefer = true;
                 try { for (int k = 1; k <= n; k++) { var q = _psLast.Lerp(p, k / (float)(n + 1)); PaintAt(q.X, q.Y); } }
                 finally { _psDefer = outer; }
-                if (!outer) PsRebuildChunks(_psLast, p);
+                if (!outer && _paintLayerType != WaterLayer) PsRebuildChunks(_psLast, p);
             }
         }
         _psLast = p;

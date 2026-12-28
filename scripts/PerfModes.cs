@@ -145,7 +145,7 @@ public partial class Main
     // One ArrayOccluder3D over the terrain: per-cell minimum height minus 1.5 m (never above the surface), cells with
     // alpha holes (cave / tunnel entrances) left open. Off while the camera is under the terrain or the terrain is hidden.
     OccluderInstance3D _perfOccluder;
-    int _perfOccHash, _perfOccTris;
+    int _perfOccHash, _perfOccTris, _perfOccRev = -1;
     double _perfOccCheck;
 
     int PerfTerrainHash()
@@ -201,7 +201,7 @@ public partial class Main
         _perfOccluder = new OccluderInstance3D { Name = "TerrainOccluder", Occluder = occ };
         world.AddChild(_perfOccluder);
         _perfOccTris = idx.Count / 3;
-        _perfOccHash = PerfTerrainHash();
+        _perfOccHash = PerfTerrainHash(); _perfOccRev = _terrHRev;
         GD.Print($"[occ] terrain occluder {n}x{n} cells of {cell:F0} m, {_perfOccTris} tris ({sw.ElapsedMilliseconds} ms)");
     }
 
@@ -242,6 +242,7 @@ public partial class Main
         if (_perf.Occlusion && _perfOccluder != null && GodotObject.IsInstanceValid(_perfOccluder) && _ikTerrGen != _ikTerrGenSeen)
         {
             _ikTerrGenSeen = _ikTerrGen;
+            if (_terrHRev == _perfOccRev) return;   // painted only
             if (PerfTerrainHash() != _perfOccHash) PerfBuildOccluder();
         }
     }

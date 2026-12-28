@@ -196,7 +196,7 @@ public partial class Main
             else { px[o] = 255; px[o + 1] = 140; px[o + 2] = 30; px[o + 3] = 120; }
         }
         var img = Image.CreateFromData(tr, tr, false, Image.Format.Rgba8, px);   // runtime rows = Godot +Z rows, like the topology overlay
-        if (_bsTex != null && _bsTex.GetWidth() == tr) _bsTex.Update(img); else _bsTex = ImageTexture.CreateFromImage(img);
+        if (_bsTex != null && _bsTex.GetWidth() == tr) _bsTex.Update(img); else _bsTex = ImageTexture.CreateFromImage(img); img.Dispose();
         _ovMat.SetShaderParameter("ctopo_tex", _bsTex);
         _ovCtSig = null; _digOvSig = null;
         BsLegendSync();

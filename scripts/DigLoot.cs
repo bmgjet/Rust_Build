@@ -315,7 +315,7 @@ public partial class Main
             }
         });
         var img = Image.CreateFromData(res, res, false, Image.Format.Rgba8, px);
-        if (_digOvTex != null && _digOvTex.GetWidth() == res) _digOvTex.Update(img); else _digOvTex = ImageTexture.CreateFromImage(img);
+        if (_digOvTex != null && _digOvTex.GetWidth() == res) _digOvTex.Update(img); else _digOvTex = ImageTexture.CreateFromImage(img); img.Dispose();
         _ovMat.SetShaderParameter("ctopo_tex", _digOvTex);
         _ovCtSig = null;   // the custom topology overlay sets its own texture again when it comes back
     }

@@ -8,6 +8,7 @@ The top of the Tools menu switches between the editing modes. Only one mode is a
 
 - [Terrain Tool](#tools-terrain)
 - [Terrain Painter](#tools-painter)
+- [Water Map](#tools-watermap)
 - [Terrain Sampler](#tools-sampler)
 - [Triggers And Colliders](#tools-triggers)
 - [Prefab Brush](#tools-brush)
@@ -76,7 +77,7 @@ Sculpt the height map with a brush: raise, lower, flatten, smooth, erode, stamp 
 Paint the ground textures (splat), biomes, holes (alpha) and topology.
 
 1. Press <kbd>G</kbd>.
-2. Choose the <b>Layer</b>: Splat, Biome, Alpha, Topology or Custom Topology.
+2. Choose the <b>Layer</b>: Splat, Biome, Alpha, Topology, Custom Topology or Water Map (see <a href="tools-modes.md#tools-watermap">Water Map</a>).
 3. Choose the <b>Paint Tool</b> and the <b>Channel</b> (e.g. Grass, Arctic, Road).
 4. Set size, opacity and rotation and paint with the left mouse button; <kbd>Alt</kbd> inverts.
 5. While painting Biome or Topology the terrain shows the layer colours (topology in red) so you see exactly what you paint.
@@ -110,6 +111,47 @@ Paint the ground textures (splat), biomes, holes (alpha) and topology.
 <img src="../help/img/painter.webp" alt="Terrain Painter with Conditions &amp; Layer Ops">
 
 <sub>Terrain Painter with Conditions &amp; Layer Ops</sub>
+
+<a name="tools-watermap"></a>
+
+## Water Map
+
+<b>Tools</b> ▸ <b>Terrain Painter</b> ▸ <b>Layer: Water Map</b>
+
+See and paint the water heights stored in the map: lakes, rivers, and water that stands above the sea by mistake.
+
+A map stores a water height for places with lakes and rivers. The game uses the higher of that height and the sea, so a height left over open sea lifts the water there. Where nothing is stored there is only the sea.
+
+1. Press <kbd>G</kbd> for the Terrain Painter and choose <b>Layer ▸ Water Map</b>. The stored water is drawn at its height: <b>cyan</b> inland, <b>blue</b> at sea level, <b>red</b> where it is raised over the sea.
+2. Choose the <b>Paint Tool</b>, set its height and paint with the left mouse button. <kbd>Alt</kbd> erases.
+3. <b>A river</b>: choose <b>Above Terrain</b>, set how far the water stands above the ground and follow the river bed with the middle of the brush.
+4. <b>Raised sea</b>: click <b>Go to Next Raised Spot</b>, choose <b>Flatten</b>, click <b>Sea Level</b> and paint over the red. Or let <a href="tools-gen-sub.md#gen-double">Double Check Work</a> find and fix all of them.
+
+| Control | What it does |
+| --- | --- |
+| Paint at Height | store water at the <b>Height</b>, for example for a lake |
+| Above Terrain | store water this far above the ground |
+| Flatten | bring stored water to the <b>Height</b>; places without stored water stay empty |
+| Erase | remove stored water |
+| Height / Sea Level / Pick | the height in metres above the sea; <b>Sea Level</b> sets 0; <b>Pick</b> takes it from the next place you click |
+| Level from bank to bank | the ground under the middle of the brush sets the height for its whole width. Off: every point stands the same distance above its own ground |
+| Only where the ground is lower | leave ground that stands above the water alone, so a big brush fills a lake up to its shore |
+
+> **Tip:** <b>View ▸ Overlays ▸ Water Map</b> shows the stored water without the painter.
+
+> **Tip:** The panel shows the stored water and the ground height under the mouse.
+
+> **Tip:** Every stroke is one undo step, and it is sent to your co-op partners.
+
+> **Tip:** This is the water players swim in and drink from. The river you see is drawn from the river path: see <a href="tools-paths-sub.md#tpath-tools">Path Tools</a>.
+
+<img src="../help/img/watermap_river.webp" alt="Painting a river 2 m above the terrain">
+
+<sub>Painting a river 2 m above the terrain</sub>
+
+<img src="../help/img/watermap_raised.webp" alt="Red: water left standing above the sea">
+
+<sub>Red: water left standing above the sea</sub>
 
 <a name="tools-sampler"></a>
 

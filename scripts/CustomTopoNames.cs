@@ -197,7 +197,7 @@ public partial class Main
             }
         });
         var img = Image.CreateFromData(cr, cr, false, Image.Format.Rgba8, px);
-        if (_ovCtTex != null && _ovCtTex.GetWidth() == cr) _ovCtTex.Update(img); else _ovCtTex = ImageTexture.CreateFromImage(img);
+        if (_ovCtTex != null && _ovCtTex.GetWidth() == cr) _ovCtTex.Update(img); else _ovCtTex = ImageTexture.CreateFromImage(img); img.Dispose();
         _ovMat.SetShaderParameter("ctopo_tex", _ovCtTex);
     }
     // names / colours / selected bit: a change re-bakes the overlay

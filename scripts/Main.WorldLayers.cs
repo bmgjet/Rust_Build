@@ -284,11 +284,11 @@ public partial class Main
     };
     static readonly string[] SplatLayerNames = { "Dirt", "Snow", "Sand", "Rock", "Grass", "Forest", "Stones", "Gravel" };
     // paint layer types + channel names
-    static readonly string[] PaintLayerTypeNames = { "Splat", "Biome", "Alpha", "Topology", "Custom Topology" };
+    static readonly string[] PaintLayerTypeNames = { "Splat", "Biome", "Alpha", "Topology", "Custom Topology", "Water Map" };
     static readonly string[] BiomeLayerNames = { "Arid", "Temperate", "Tundra", "Arctic", "Jungle" };
     static readonly string[] TopologyLayerNames = { "Field", "Cliff", "Summit", "Beachside", "Beach", "Forest", "Forestside", "Ocean", "Oceanside", "Decor", "Monument", "Road", "Roadside", "Swamp", "River", "Riverside", "Lake", "Lakeside", "Offshore", "Rail", "Railside", "Building", "Cliffside", "Mountain", "Clutter", "Alt", "Tier0", "Tier1", "Tier2", "Mainland", "Hilltop" };
-    string[] PaintChannelNames(int type) => type switch { 1 => BiomeLayerNames, 2 => new[] { "Alpha" }, 3 => TopologyLayerNames, 4 => (_activeCustomTopo >= 0 && _activeCustomTopo < _customTopo.Count ? _customTopo[_activeCustomTopo].layers : DefaultTopoLayerNames()), _ => SplatLayerNames };
-    int PaintChannelCount(int type) => type switch { 1 => 5, 2 => 1, 3 => 31, 4 => 31, _ => 8 };
+    string[] PaintChannelNames(int type) => type switch { 1 => BiomeLayerNames, 2 => new[] { "Alpha" }, WaterLayer => new[] { "Water" }, 3 => TopologyLayerNames, 4 => (_activeCustomTopo >= 0 && _activeCustomTopo < _customTopo.Count ? _customTopo[_activeCustomTopo].layers : DefaultTopoLayerNames()), _ => SplatLayerNames };
+    int PaintChannelCount(int type) => type switch { 1 => 5, 2 or WaterLayer => 1, 3 => 31, 4 => 31, _ => 8 };
     string PaintChannelLabel() { var n = PaintChannelNames(_paintLayerType); return n[System.Math.Min(_paintLayer, n.Length - 1)]; }
     static readonly string[] SculptOpNames = { "Raise/Lower", "Flatten", "Smooth", "Sharpen", "Terrace", "Erode", "Pinch", "Twist", "Smudge", "SlopeFlatten", "Clone Stamp", "Bridge", "Hydraulic", "RidgeErode", "TerraceErosion", "MeshStamp" };
 
@@ -482,7 +482,7 @@ public partial class Main
         if (!(_sculptMode || _paintMode)) { _brushCursor.Visible = false; return; }
         var mp = GetViewport().GetMousePosition();
         var o = _cam.ProjectRayOrigin(mp); var d = _cam.ProjectRayNormal(mp);
-        if (!RayTerrain(o, d, out var hit)) { _brushCursor.Visible = false; return; }
+        if (!PaintRay(o, d, out var hit)) { _brushCursor.Visible = false; return; }
         float r = _paintMode ? _paintRadius : _sculptRadius;
         _brushCursor.GlobalPosition = hit + Vector3.Up * 0.6f;
         _brushCursor.Scale = new Vector3(r, 1f, r);

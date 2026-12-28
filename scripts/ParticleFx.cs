@@ -875,9 +875,8 @@ void vertex() {{{vtx}}}
 
     bool FxUnderSelection(Node3D n)
     {
-        if (_fxSelRoots.Count > 8) return FxUnderSelSet(n);   // PerfEdit.cs: parent walk + set (was roots × IsAncestorOf)
-        foreach (var r in _fxSelRoots) if (GodotObject.IsInstanceValid(r) && (r == n || r.IsAncestorOf(n))) return true;
-        return false;
+        if (_fxUnder.TryGetValue(n, out bool under)) return under;   // PerfEdit.cs: kept while the selection stays
+        return _fxUnder[n] = FxUnderSelSet(n);   // parent walk + set (was roots × IsAncestorOf)
     }
 
     // Cinematic Mode (CinemaPlay.cs "Animate effects" / "Sound effects"): effects and looping sounds near the camera play

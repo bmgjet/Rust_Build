@@ -756,6 +756,7 @@ public partial class Main
             }
             if (_paintMode)
             {
+                if (lb.Pressed && WmPickClick(lb.Position)) return;   // WaterMapEditor.cs
                 if (lb.Pressed && CustopBlockStroke()) return;   // CustomTopoNames.cs: an unnamed custom topology bit gets its name + colour first
                 _painting = lb.Pressed;
                 if (lb.Pressed) { _paintTouchedType = _paintLayerType; if (_paintTouchedType == 3) _topoTouched = new(); else if (_paintTouchedType == 4) _customTopoTouched = new(); else { _paintTouched = new(); if (_paintTool == CliffToolId) { _topoTouched = new(); _cliffMask = _topoRes > 1 ? new bool[_topoRes * _topoRes] : null; } } PaintAtScreen(lb.Position); }

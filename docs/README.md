@@ -131,6 +131,7 @@ The same pages are built into the editor: press <kbd>Shift</kbd>+<kbd>F1</kbd>, 
 
 - [Terrain Tool](tools-modes.md#tools-terrain)
 - [Terrain Painter](tools-modes.md#tools-painter)
+- [Water Map](tools-modes.md#tools-watermap)
 - [Terrain Sampler](tools-modes.md#tools-sampler)
 - [Triggers And Colliders](tools-modes.md#tools-triggers)
 - [Prefab Brush](tools-modes.md#tools-brush)

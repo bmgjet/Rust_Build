@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using GAABB = Godot.Aabb;
 
 namespace RustBuild;
 
@@ -82,7 +83,26 @@ public partial class Main
 
     static void PathDropPieces(MeshInstance3D mi)
     {
-        foreach (var c in mi.GetChildren()) if (c is MeshInstance3D p && p.HasMeta(PathPieceMeta)) { p.Visible = false; p.QueueFree(); }
+        foreach (var c in mi.GetChildren()) if (c is MeshInstance3D p && p.HasMeta(PathPieceMeta)) { var m = p.Mesh; p.Visible = false; p.Mesh = null; m?.Dispose(); mi.RemoveChild(p); p.QueueFree(); }
+    }
+
+    // A road or railway rebuilt while it isn't selected is cut into pieces again, as at map load: left whole it was drawn whole
+    // from then on, and the more was edited, the slower the view got. False: the caller builds the whole mesh.
+    bool PathRecut(PathViz pv)
+    {
+        if (pv == _selPath || pv.BlobKind != 0 || pv.Data == null || IsTrailPath(pv.Data) || PathMeshKind(pv.Data) is not (1 or 2)) return false;
+        _pathPieces = null; _pathPiecesOn = true;
+        GAABB bounds; Godot.Material mat;
+        try { if (BuildPathMesh(pv.Data, out bounds, out mat) == null) return false; } finally { _pathPiecesOn = false; }
+        var geom = _pathPieces; _pathPieces = null;
+        if (geom == null) return false;
+        if (mat != null) pv.Mesh.MaterialOverride = mat;
+        PathDropPieces(pv.Mesh);
+        var whole = pv.Mesh.Mesh;
+        if (PathCut(pv.Mesh, geom, PathMeshKind(pv.Data)) == 0) return false;
+        whole?.Dispose();
+        pv.Bounds = bounds;
+        return true;
     }
 
     // SelectPath: the path as one mesh again (highlight overlay, live editing).

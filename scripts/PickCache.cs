@@ -28,7 +28,17 @@ public partial class Main
     int _igBuilds, _triGens; double _triMs;   // counters for DebugSelProf
 
     void InstGeoDirty(Inst ins) { if (ins != null) _instGeo.Remove(ins); }
-    void InstGeoClear() => _instGeo.Clear();
+    void InstGeoClear() { _instGeo.Clear(); _igPathBox.Clear(); _igWarmIx = 0; }
+
+    // Box round the models of each prefab path, in the prefab's own space. A click soon after a map has loaded needed the mesh
+    // list of every prefab on the map before it could test one (2.6 s with 86,000 prefabs): those not listed yet are now left
+    // out by this box, taken generously, and only the ones the ray comes near are listed.
+    readonly Dictionary<string, GAABB> _igPathBox = new();
+    bool InstGeoFar(Inst ins, Vector3 from, Vector3 dir)
+    {
+        if (_instGeo.ContainsKey(ins) || PathOf(ins) is not { } p || !_igPathBox.TryGetValue(p, out var b)) return false;
+        return !RayAabb(from, dir, XfAabb(ins.Node.GlobalTransform, b.Grow(1f + b.Size.Length() * 0.25f)), out _);
+    }
 
     InstGeo InstGeoOf(Inst ins, bool checkMeshes = false)
     {
@@ -85,6 +95,12 @@ public partial class Main
         }
         var g = new InstGeo { Node = n, Kids = n.GetChildCount(), Meshes = ms.ToArray(), Local = loc.ToArray(), LocalBox = lb.ToArray(), Overlay = ov.ToArray(), NoPick = np.ToArray(), Box = new GAABB[ms.Count] };
         InstGeoRebox(g, xf);
+        if (PathOf(ins) is { } p)
+        {
+            bool any = _igPathBox.TryGetValue(p, out var pb); if (!any) pb = default;
+            for (int i = 0; i < g.Meshes.Length; i++) { var b = XfAabb(g.Local[i], g.LocalBox[i]); pb = any ? pb.Merge(b) : b; any = true; }
+            _igPathBox[p] = pb;
+        }
         return g;
     }
 
@@ -154,7 +170,7 @@ public partial class Main
         {
             if (ins.Deleted) continue;
             if (_hiddenByFilter.Contains(ins) || SelBlocked(ins)) continue;
-            if (ins.Node == null || !ins.Node.IsInsideTree()) continue;
+            if (ins.Node == null || !ins.Node.IsInsideTree() || InstGeoFar(ins, from, dir)) continue;
             var g = InstGeoOf(ins);
             if (g == null) { if (InstanceAabbSlow(ins, out var sb) && RayAabb(from, dir, sb, out float ts)) cands.Add((ins, ts)); continue; }
             if (g.Any && RayAabb(from, dir, g.All, out float t)) cands.Add((ins, t));
@@ -187,6 +203,9 @@ public partial class Main
         if (order.Count == 0) return false;
         order.Sort((a, b) => a.ta.CompareTo(b.ta));
         float best = float.MaxValue;
+        var first = new List<Mesh>();   // SelCache.cs: read side by side
+        for (int k = 0; k < order.Count && first.Count < 48; k++) { var q = g.Meshes[order[k].i]; if (q.Mesh != null && q.CastShadow != GeometryInstance3D.ShadowCastingSetting.ShadowsOnly && q.IsVisibleInTree()) first.Add(q.Mesh); }
+        SelTriPrepare(first);
         foreach (var (i, ta) in order)
         {
             if (Mathf.Max(ta, 0f) > best) break;

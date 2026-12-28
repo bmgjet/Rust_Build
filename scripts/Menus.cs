@@ -183,6 +183,7 @@ public partial class Main
                 MC("Labels on Prefabs Without Models", () => _gizmoLabels, () => OnMenuView(18), Key.None, 18),
                 MC("Monument Marker Names", () => _ovMarkerNames, () => SetMarkerNamesShown(!_ovMarkerNames)),   // TextOverlays.cs
                 WithTip(MC("Beach Spawn Areas", () => _bsOn, () => SetBeachSpawnOverlay(!_bsOn)), "Tints the beaches where a vanilla server spawns new players (no sleeping bag or bed) and shows how much spawn area the map has."),   // BeachSpawnAreas.cs
+                WithTip(MC("Water Map", () => _wmOn, () => _wmOn = !_wmOn), "Shows the water heights stored in the map: cyan inland, blue at sea level, red where they are raised over the sea. Terrain Painter ▸ Layer: Water Map edits them."),   // WaterMapEditor.cs
                 MC("NPC Spawner Labels", () => _ovNpcLabels, () => SetNpcLabelsShown(!_ovNpcLabels)),
                 MS("Relay / Demo Player Labels",   // DemoLabels.cs
                     MC("Players", () => _dlOn[DlPlayers], () => SetDemoLabelShown(DlPlayers, !_dlOn[DlPlayers])),

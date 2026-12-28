@@ -44,6 +44,8 @@ public partial class Main
         new GenField("dc.flicker", "Check for z-fighting", GenKind.Bool, "true", Tip: "Lists cubes whose faces lie in one plane and look the same way (closer than 0.01 m): they flicker as the camera moves. Also prefabs placed twice in the same spot. They are listed, not fixed."),
         new GenField("dc.rivers", "Check rivers", GenKind.Bool, "true", Tip: "Lists rivers whose water hangs in the air over their bed or banks, and rivers without a water map (nobody can swim in them or drink from them). They are listed, not fixed."),
         new GenField("dc.riverabove", "Flying river tolerance (m)", GenKind.Float, "0.5", 0.1, 20, 0.1, Unbounded: true),
+        new GenField("dc.ocean", "Check the ocean", GenKind.Bool, "true", Tip: "Lists places where the water map holds water above the sea: the sea stands up there in the game."),
+        new GenField("dc.oceanabove", "Raised sea tolerance (m)", GenKind.Float, "0.3", 0.05, 20, 0.05, Unbounded: true),
         new GenField("dc.alpha", "Check the alpha (terrain hole) map", GenKind.Bool, "true"),
         new GenField("dc.filluser", "Fill holes no prefab stamp explains (else keep them as user holes)", GenKind.Bool, "false"),
         new GenField("dc.ignore", "Ignore prefabs whose path contains (comma separated)", GenKind.Text, "bridge,tunnel,/cave,underwater,oilrig,dungeon,bunker,iceberg,ice_sheet,shore_ice,unique_environment,buoy,ladder,wire,cable,zipline,water_treatment_pipe,powerline,/sound/,/effect"),
@@ -54,6 +56,7 @@ public partial class Main
         public string Kind;          // floating / buried / alpha-res / alpha-missing / alpha-misplaced / alpha-user
         public Inst Ins; public float Amount; public Vector3 At; public string Name; public bool Fixed;
         public int Texels;
+        public int[] Cells;   // raised sea: water map cells
         public override string ToString() => Kind.StartsWith("alpha") || Kind == "spawn" ? $"[{Kind}] {Name}{(Fixed ? "  ✓ fixed" : "")}" : $"[{Kind} {Amount:F1} m] {Name}  ({At.X:F0}, {-At.Z:F0}){(Fixed ? "  ✓ fixed" : "")}";
     }
     readonly List<DcIssue> _dcIssues = new();
@@ -379,9 +382,10 @@ public partial class Main
             DoubleCheckMemoryMem("cargo");
             DoubleCheckPaths();   // DoubleCheckPaths.cs: flying rails / roads, paths under their bridge, steps at bridge ends
             DoubleCheckOpen();   // DoubleCheckOpen.cs: hollow rocks, flying and dry rivers
+            OceanDoubleCheck(fix, ref fixedN);   // WaterMapEditor.cs: water map above the sea
             RoadEndsDoubleCheck(fix, ref fixedN);   // RoadEnds.cs: road ends not joined, poles / roads in river water
             UndoFold(mark, "double check fixes");
-            _dcLast = $"double check: {floating} floating, {buried} buried prefab(s){DcPathsSummary()}{DcOpenSummary()}{(alphaMsg.Length > 0 ? "; " + alphaMsg : "")}{(fix ? $"; {fixedN} fixed (one undo step)" : "")}";
+            _dcLast = $"double check: {floating} floating, {buried} buried prefab(s){DcPathsSummary()}{DcOpenSummary()}{DcOceanSummary()}{(alphaMsg.Length > 0 ? "; " + alphaMsg : "")}{(fix ? $"; {fixedN} fixed (one undo step)" : "")}";
             GD.Print("[doublecheck] " + _dcLast);
             await DoubleCheckMemoryFree();   // DoubleCheckMemory.cs: prefab data loaded for the check freed, heap compacted
             if (show) DcShowWindow();
@@ -399,7 +403,7 @@ public partial class Main
             var vs = GetViewport().GetVisibleRect().Size;
             _dcPanel = new PanelContainer { Name = "DoubleCheckPanel", Position = new Vector2(Mathf.Max(300f, vs.X - 820f), 110), Size = new Vector2(520, 460) };
             var box = new VBoxContainer();
-            box.AddChild(new Label { Text = "Flying / buried prefabs and the alpha (terrain hole) map. Click a row to go there.", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(500, 0) });
+            box.AddChild(new Label { Text = "Flying / buried prefabs, the alpha (terrain hole) map, paths, rivers and the ocean. Click a row to go there.", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(500, 0) });
             _dcList = new ItemList { CustomMinimumSize = new Vector2(500, 300), SizeFlagsVertical = Control.SizeFlags.ExpandFill, SelectMode = ItemList.SelectModeEnum.Multi };
             _dcList.ItemSelected += i => DcFocus((int)i);
             _dcList.MultiSelected += (i, sel) => { if (sel) DcFocus((int)i); };
@@ -409,7 +413,7 @@ public partial class Main
             var row = new HBoxContainer();
             var check = new Button { Text = "Check" }; check.Pressed += () => _ = DcRunAsync(false, true); row.AddChild(check);
             var fixAll = new Button { Text = "Check + fix all" }; fixAll.Pressed += () => _ = DcRunAsync(true, true); row.AddChild(fixAll);
-            var fixSel = new Button { Text = "Fix selected prefabs" }; fixSel.Pressed += DcFixSelected; row.AddChild(fixSel);
+            var fixSel = new Button { Text = "Fix selected" }; fixSel.Pressed += DcFixSelected; row.AddChild(fixSel);
             var opts = new Button { Text = "Settings…", Flat = true }; opts.Pressed += () => GenShowTab("Double Check"); row.AddChild(opts);
             box.AddChild(row);
             box.AddChild(DcRocksRow());   // DoubleCheckRocks.cs
@@ -440,8 +444,9 @@ public partial class Main
     {
         int mark = _undoTop, n = 0;
         foreach (int k in _dcList.GetSelectedItems()) if (k < _dcIssues.Count && _dcIssues[k].Ins != null && !_dcIssues[k].Fixed) n += DcFixPrefab(_dcIssues[k]);
+        n += DcFixOcean(_dcList.GetSelectedItems().Where(k => k < _dcIssues.Count).Select(k => _dcIssues[k]).ToList());   // WaterMapEditor.cs
         UndoFold(mark, "double check fixes");
-        _dcLast = $"fixed {n} prefab(s) (one undo step)";
+        _dcLast = $"fixed {n} (one undo step)";
         DcShowWindow();
     }
 

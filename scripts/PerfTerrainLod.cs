@@ -25,8 +25,12 @@ public partial class Main
     int _ikTerrGen;
 
     // Hook at the end of RebuildChunk.
-    void TerrLodQueue(int cx, int cz)
+    // The chunk's arrays are kept until its levels are made: read back from the graphics card, every chunk under a stroke
+    // stopped the editor until the card had finished its frames.
+    readonly Dictionary<(int, int), (ArrayMesh am, Godot.Collections.Array arr)> _tlodArr = new();
+    void TerrLodQueue(int cx, int cz, ArrayMesh made = null, Godot.Collections.Array arrays = null)
     {
+        if (!_tlodOff && arrays != null) _tlodArr[(cx, cz)] = (made, arrays);
         _ikTerrGen++;
         TerrainLayerHeightDirty();   // TerrainLayerMat.cs
         PathTerrainDirty(cx, cz);   // PathTerrainFollow.cs
@@ -62,8 +66,8 @@ public partial class Main
         var work = new List<(int, int, ArrayMesh, Godot.Collections.Array)>();
         foreach (var (cx, cz) in _tlodDirty)
             if (cx < _chunks.GetLength(0) && cz < _chunks.GetLength(1) && _chunks[cx, cz]?.Mesh is ArrayMesh am && am.GetSurfaceCount() == 1)
-                work.Add((cx, cz, am, am.SurfaceGetArrays(0)));
-        _tlodDirty.Clear();
+                work.Add((cx, cz, am, _tlodArr.TryGetValue((cx, cz), out var kept) && kept.am == am ? kept.arr : am.SurfaceGetArrays(0)));
+        _tlodDirty.Clear(); _tlodArr.Clear();
         if (work.Count == 0) return;
         _tlodTask = Task.Run(() =>
         {

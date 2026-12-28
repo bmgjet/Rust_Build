@@ -293,12 +293,19 @@ public partial class Main
     void FxSelRebuild()
     {
         _fxSelRoots.Clear();
+        _fxUnderWas.Clear(); _fxUnderWas.AddRange(_fxUnderRoots); _fxUnderRoots.Clear();
         if (_selection.Count > 0) { foreach (var i in _selection) if (InstAlive(i)) _fxSelRoots.Add(i.Node); }
         else if (InstAlive(_selected)) _fxSelRoots.Add(_selected.Node);
         _fxSelRoots.AddRange(_ioFxRoots);
         if (_fxTestRoot != null && GodotObject.IsInstanceValid(_fxTestRoot)) _fxSelRoots.Add(_fxTestRoot);   // FxTester.cs
         _fxSelSet.Clear(); foreach (var r in _fxSelRoots) _fxSelSet.Add(r);
+        _fxUnderRoots.AddRange(_fxSelRoots);
+        if (!_fxUnderRoots.SequenceEqual(_fxUnderWas)) _fxUnder.Clear();
     }
+    // Which markers are under the selection, kept while the selection stays: a map has tens of thousands of effect and sound
+    // markers, and starting a group's effects a few per frame asked for every one of them again each time.
+    readonly Dictionary<Node3D, bool> _fxUnder = new(ReferenceEqualityComparer.Instance);
+    readonly List<Node3D> _fxUnderRoots = new(), _fxUnderWas = new();
     // Same answer as "some root is n or an ancestor of n": walk n's parents once instead of one IsAncestorOf per root
     // (every effect / sound marker × every selected prefab on each selection change: select-all froze for seconds).
     bool FxUnderSelSet(Node3D n)

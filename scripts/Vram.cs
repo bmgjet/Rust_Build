@@ -471,22 +471,60 @@ public partial class Main
         var cands = all.Where(t => Math.Max(t.GetWidth(), t.GetHeight()) > floor).Select(t => (t, b: VramTexBytes(t))).OrderByDescending(x => x.b).ToList();
         long saved = 0; int n = 0;
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        foreach (var (t, b) in cands)
+        VramReadAhead(cands, 0);
+        for (int ci = 0; ci < cands.Count; ci++)
         {
+            var (t, b) = cands[ci];
             if (saved >= need) break;
             if (levels <= 1 && total - saved < small8) break;
-            if (!GodotObject.IsInstanceValid(t)) continue;
+            if (!GodotObject.IsInstanceValid(t)) { _vramRead.Remove(t); continue; }
             int lv = levels;
             while (lv > 1 && Math.Max(t.GetWidth(), t.GetHeight()) >> (lv - 1) <= floor) lv--;
-            var img = t.GetImage();
+            if (ci % 8 == 0) VramReadAhead(cands, ci);
+            if (_vramRead.TryGetValue(t, out var rd))
+                for (int w = 0; w < 60 && !rd.Done; w++) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); sw.Restart(); }
+            _vramRead.Remove(t);
+            if (!GodotObject.IsInstanceValid(t)) continue;
+            using var img = rd?.Take(t) ?? t.GetImage();
             var small = VramDropLevels(img, lv);
             if (small == null) continue;
-            t.SetImage(small);
+            t.SetImage(small); if (!ReferenceEquals(small, img)) small.Dispose();
             saved += b - VramTexBytes(t); n++;
             if (sw.ElapsedMilliseconds > 8) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); sw.Restart(); }
         }
+        _vramRead.Clear();
         _vramTexSmall = total - saved < small8;
         return (n, saved);
+    }
+
+    // Textures read back without waiting: ImageTexture.GetImage stops the editor until the card has finished its frames (150 to
+    // 300 ms each when video memory is full, for minutes after a big map's load). The rendering device hands the bytes over a few
+    // frames later instead; the next 32 textures (at most 64 MB) are always on their way.
+    sealed class VramReadJob
+    {
+        public bool Done; public byte[] Data; public int W, H; public Image.Format F;
+        public Image Take(ImageTexture t)
+        {
+            if (Data == null || t.GetWidth() != W || t.GetHeight() != H || t.GetFormat() != F || Data.Length != VramTexBytes(W, H, F, true, true)) return null;
+            var i = Image.CreateFromData(W, H, true, F, Data); Data = null;
+            return i == null || i.IsEmpty() ? null : i;
+        }
+    }
+    readonly Dictionary<ImageTexture, VramReadJob> _vramRead = new();
+    void VramReadAhead(List<(ImageTexture t, long b)> cands, int from)
+    {
+        var rd = RenderingServer.GetRenderingDevice();
+        if (rd == null) return;   // OpenGL
+        long bytes = 0;
+        for (int k = from; k < Math.Min(cands.Count, from + 32) && bytes < (64L << 20); k++)
+        {
+            var (t, b) = cands[k]; bytes += b;
+            if (!GodotObject.IsInstanceValid(t) || _vramRead.ContainsKey(t)) continue;
+            var job = new VramReadJob { W = t.GetWidth(), H = t.GetHeight(), F = t.GetFormat() };
+            var tex = RenderingServer.TextureGetRdTexture(t.GetRid());
+            if (!tex.IsValid || rd.TextureGetDataAsync(tex, 0, Callable.From((byte[] d) => { job.Data = d; job.Done = true; })) != Error.Ok) job.Done = true;
+            _vramRead[t] = job;
+        }
     }
 
     // Tail of ApplyGraphics2 (and the monitor): render-target reductions on top of the settings, never stored.

@@ -793,6 +793,7 @@ public partial class Main
     void RebuildPathViz(PathViz pv)
     {
         ArrayMesh am; GAABB bounds;
+        if (PathRecut(pv)) return;   // PathPieces.cs
         if (pv.BlobKind == 1) { am = BuildBlobRibbon(OceanLoopPts(pv.Data), 6f, false, 0.6f, out bounds); }   // cargo ship loops back to node 0
         else if (pv.BlobKind == 2) { am = BuildBlobRibbon(BlobPts(pv.Data), 3f, true, 0f, out bounds); }
         else if (pv.BlobKind == 3) { am = Ch47RouteMesh(pv, out bounds); }   // Ch47Route.cs
@@ -803,7 +804,7 @@ public partial class Main
             am = BuildPathMesh(pv.Data, out bounds, out var pmat);
             if (am != null) pv.Mesh.MaterialOverride = pmat ?? (pv.Mesh.MaterialOverride is ShaderMaterial || IsPathMeshMaterial(pv.Mesh.MaterialOverride) ? RibbonMaterial(pv.Data) : pv.Mesh.MaterialOverride);
         }
-        if (am != null) { pv.Mesh.Mesh = am; pv.Bounds = bounds; PathDropPieces(pv.Mesh); }
+        if (am != null) { MeshSwap(pv.Mesh, am); pv.Bounds = bounds; PathDropPieces(pv.Mesh); }
     }
 
     static List<Vector3> BlobPts(RustBuild.MapIO.PathData pd)
@@ -862,7 +863,9 @@ public partial class Main
         if (_selPath != null && GodotObject.IsInstanceValid(_selPath.Mesh)) _selPath.Mesh.MaterialOverlay = null;
         if (_handleMM != null) { _handleMM.QueueFree(); _handleMM = null; }
         _nodeWorld.Clear();
+        var was = _selPath;
         _selPath = null; _selNode = -1; _nodeDragging = false;
+        if (was?.Mesh != null && GodotObject.IsInstanceValid(was.Mesh) && was.Mesh.IsInsideTree() && was.Mesh.Mesh != null) PathRecut(was);   // PathPieces.cs: drawn in pieces again
         UpdatePathStatus();
     }
 

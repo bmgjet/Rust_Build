@@ -25,13 +25,14 @@ public partial class Main
     void PerfSliceFlush() => PerfSliceRunFor(double.MaxValue);
     void PerfSliceRun() { if (_perfSliceQ.Count > 0) PerfSliceRunFor(PerfSliceMs); else InstGeoWarm(); SelCacheTick(); }   // SelCache.cs
 
-    // Idle frames build the picking cache (PickCache.cs) ahead of the first click: ~2 ms per frame.
+    // Idle frames build the picking cache (PickCache.cs) ahead of the first click: ~2 ms per frame, more of a long frame.
     int _igWarmIx;
     void InstGeoWarm()
     {
         if (_igWarmIx >= instances.Count) return;
+        double ms = Math.Clamp(GetProcessDeltaTime() * 60.0, 2.0, 15.0);
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        while (_igWarmIx < instances.Count && sw.Elapsed.TotalMilliseconds < 2.0)
+        while (_igWarmIx < instances.Count && sw.Elapsed.TotalMilliseconds < ms)
         {
             var ins = instances[_igWarmIx++];
             if (InstAlive(ins) && ins.Node.IsInsideTree() && !_instGeo.ContainsKey(ins)) InstGeoOf(ins);

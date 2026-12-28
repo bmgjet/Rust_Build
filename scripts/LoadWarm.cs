@@ -233,9 +233,16 @@ public partial class Main
     void PerfWarmMesh(ASM m)
     {
         var key = (m.assetsFile, m.m_PathID);
-        if (!_perfWarmed.TryAdd(key, 0) || meshCache.ContainsKey(key)) return;
+        if (!_perfWarmed.TryAdd(key, 0) || meshCache.ContainsKey(key) || PerfMeshConvert(m) is not { } pm) return;
+        _perfPreMesh[key] = pm;
+        m.ReleaseGeometry();   // LoadMem.cs: the converted copy is what the build uses
+    }
+
+    // Bundle mesh -> Godot arrays, one entry per surface. Any thread.
+    PerfPreMesh PerfMeshConvert(ASM m)
+    {
         int n = m.m_VertexCount;
-        if (m.m_Vertices == null || n == 0 || m.m_Vertices.Length < n * 3 || m.m_SubMeshes == null) return;
+        if (m.m_Vertices == null || n == 0 || m.m_Vertices.Length < n * 3 || m.m_SubMeshes == null) return null;
         var pm = new PerfPreMesh { Name = m.m_Name ?? "" };
         var srcV = m.m_Vertices;
         var verts = new Vector3[n];
@@ -318,8 +325,7 @@ public partial class Main
             pm.VertsOut += sv.Length;
             pm.Surfaces.Add((sv, sn, st, su, idx, sc, uv2s));
         }
-        _perfPreMesh[key] = pm;
-        m.ReleaseGeometry();   // LoadMem.cs: the converted copy is what the build uses
+        return pm;
     }
 
     // Hook in GetArrayMesh (shared meshes): upload a mesh converted on a load thread.

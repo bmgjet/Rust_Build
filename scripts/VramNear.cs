@@ -69,7 +69,13 @@ public partial class Main
             if (seenSet.Contains(kv.Key) && used < limit * 85 / 100) continue;
             int cur = Math.Max(kv.Key.GetWidth(), kv.Key.GetHeight()), n = 0;
             while ((cur >> n) > kv.Value.baseMax) n++;
-            var small = n > 0 ? VramDropLevels(kv.Key.GetImage(), n) : null;
+            Image small = null;
+            if (n > 0)   // from the client's files: read back from the graphics card it stopped the editor for a frame or more
+            {
+                if (_vnFKey.TryGetValue(kv.Key, out var fk)) small = FerriteTexAt(fk, kv.Value.baseMax, 0);
+                else if (_vnKey.TryGetValue(kv.Key, out var uk) && uk.sf != null && bundles.Manager.LoadObjectByPathID(uk.sf, uk.id) is ASM2D ut) small = VnDecode(ut, kv.Value.baseMax);
+                if (small == null || Math.Max(small.GetWidth(), small.GetHeight()) > kv.Value.baseMax) small = VramDropLevels(kv.Key.GetImage(), n);
+            }
             if (small != null) { long b0 = VramTexBytes(kv.Key); kv.Key.SetImage(small); used -= b0 - VramTexBytes(kv.Key); _vnDowngrades++; }
             _vnUp.Remove(kv.Key);
             if (sw.ElapsedMilliseconds > 12) return;

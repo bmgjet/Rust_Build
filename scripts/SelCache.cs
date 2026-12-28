@@ -25,7 +25,7 @@ public partial class Main
     int _selRevN = -1;
     readonly ConcurrentDictionary<Mesh, TriangleMesh> _selTriReady = new();
     readonly HashSet<Mesh> _selTriQueued = new();
-    readonly ConcurrentQueue<(Mesh mesh, ASM src)> _selTriQ = new();
+    readonly ConcurrentQueue<(Mesh mesh, ASM src, string fkey)> _selTriQ = new();
     int _selTriWorking;
     int _selCpuTris, _selGpuTris, _selWarmHits, _selWarmBuilt;
     readonly List<(string path, Mesh[] meshes)> _selRecent = new();   // most recent first
@@ -51,9 +51,22 @@ public partial class Main
         if (_selTriReady.TryRemove(m, out var tm)) { _selWarmHits++; _selTriQueued.Remove(m); return tm; }
         var src = SelTriSource(m);
         if (src != null && (tm = SelTriFromAsm(src)) != null) { _selCpuTris++; return tm; }
+        if (SelTriFerrite(m) is { } fk && (tm = SelTriFromFerrite(fk)) != null) { _selCpuTris++; return tm; }
         if (m is ArrayMesh am && (tm = SelTriFromMesh(am)) != null) { _selCpuTris++; return tm; }
         _selGpuTris++;
         return m.GenerateTriangleMesh();
+    }
+
+    // A click on something the mouse did not rest on first: the meshes it crosses are read side by side, not one by one
+    // (a monument's 60 took 300 ms). Ferrite only: the bundle reader works on one thread at a time.
+    void SelTriPrepare(List<Mesh> ms)
+    {
+        if (_selCacheOff || !FerriteReady) return;
+        var todo = new List<(Mesh m, string key)>(); var seen = new HashSet<Mesh>();
+        foreach (var m in ms)
+            if (!_pickTri.ContainsKey(m) && !_pickNoTri.Contains(m) && !_selTriReady.ContainsKey(m) && seen.Add(m) && SelTriFerrite(m) is { } k) todo.Add((m, k));
+        if (todo.Count < 2) return;
+        Parallel.ForEach(todo, j => { try { if (SelTriFromFerrite(j.key) is { } tm) _selTriReady[j.m] = tm; } catch { } });
     }
 
     bool SelPinned(Mesh m) => !_selCacheOff && _selPinned.Contains(m);
@@ -62,14 +75,47 @@ public partial class Main
     ASM SelTriSource(Mesh m)
     {
         if (m is not ArrayMesh) return null;
-        if (meshCache.Count != _selRevN)
-        {
-            _selRev.Clear();
-            foreach (var kv in meshCache) if (kv.Value != null) _selRev[kv.Value] = kv.Key;
-            _selRevN = meshCache.Count;
-        }
+        SelRevSync();
         if (!_selRev.TryGetValue(m, out var key) || key.Item1 == null) return null;
         return key.Item1.ObjectsDic.TryGetValue(key.Item2, out var o) ? o as ASM : null;
+    }
+
+    // Ferrite client: the mesh's key in the content packs. Its geometry is read from there again, on any thread: reading the
+    // uploaded mesh back stops the editor until the graphics card has finished its frames (100 to 400 ms for each mesh on a
+    // big map), and a click on a monument crosses a dozen meshes.
+    readonly Dictionary<Mesh, string> _selRevF = new();
+    string SelTriFerrite(Mesh m)
+    {
+        if (m is not ArrayMesh || !FerriteReady) return null;
+        SelRevSync();
+        return _selRevF.GetValueOrDefault(m);
+    }
+
+    TriangleMesh SelTriFromFerrite(string key)
+    {
+        if (SelFerriteRaw(key) is not { } raw) return null;
+        var faces = new List<Vector3>();
+        foreach (var ix in raw.Subs) foreach (int i in ix) { if ((uint)i >= (uint)raw.Pos.Length) return null; faces.Add(raw.Pos[i]); }
+        if (faces.Count < 3) return null;
+        var tm = new TriangleMesh();
+        return tm.CreateFromFaces(faces.ToArray()) ? tm : null;
+    }
+    FerriteMeshRaw SelFerriteRaw(string key)
+    {
+        int c = key.LastIndexOf(':');
+        return c > 0 && Ferrite.Content.AssetGuid.TryParse(key[..c], out var g) && long.TryParse(key.AsSpan(c + 1), out long id) ? DecodeFerriteMeshFor(g, id) : null;
+    }
+
+    void SelRevSync()
+    {
+        int count = meshCache.Count + _ferriteMeshes.Count;
+        if (count != _selRevN)
+        {
+            _selRev.Clear(); _selRevF.Clear();
+            foreach (var kv in _ferriteMeshes) if (kv.Value != null) _selRevF[kv.Value] = kv.Key;
+            foreach (var kv in meshCache) if (kv.Value != null) _selRev[kv.Value] = kv.Key;
+            _selRevN = count;
+        }
     }
 
     // Same triangles GetArrayMesh / PerfWarmMesh upload (z negated, submesh base vertex, bad submeshes skipped).
@@ -143,9 +189,10 @@ public partial class Main
     {
         if (m == null || _selTriReady.Count >= SelReadyMax || _pickTri.ContainsKey(m) || _pickNoTri.Contains(m) || _selTriQueued.Contains(m)) return;
         var src = SelTriSource(m);
-        if (src == null) return;
+        var fkey = src == null ? SelTriFerrite(m) : null;
+        if (src == null && fkey == null) return;
         _selTriQueued.Add(m);
-        _selTriQ.Enqueue((m, src));
+        _selTriQ.Enqueue((m, src, fkey));
         if (Interlocked.CompareExchange(ref _selTriWorking, 1, 0) != 0) return;
         Task.Run(() =>
         {
@@ -154,8 +201,8 @@ public partial class Main
                 while (_selTriQ.TryDequeue(out var job))
                 {
                     TriangleMesh tm = null;
-                    bool released = job.src.GeometryReleased;
-                    try { tm = SelTriFromAsm(job.src); } catch { }
+                    bool released = job.src?.GeometryReleased ?? false;
+                    try { tm = job.src != null ? SelTriFromAsm(job.src) : SelTriFromFerrite(job.fkey); } catch { }
                     if (released) job.src.ReleaseGeometry();   // perfload: arrays re-read only for this; the triangle mesh has them now
                     if (tm != null) { _selTriReady[job.mesh] = tm; Interlocked.Increment(ref _selWarmBuilt); }
                 }

@@ -150,8 +150,11 @@ public partial class Main
     }
     int _pf2ScLeft, _pf2ScBuilt = -1, _pf2ScGroups = -1, _pf2ScUndo, _pf2ScUndoN; Vector3 _pf2ScCam; ulong _pf2ScMs;
 
-    // Shadow proxies: LOD levels in the background. One step a frame: swap in what the worker finished, or read the next
-    // meshes back (about 3 ms) and hand them to the worker.
+    // Shadow proxies: LOD levels in the background. One step a frame: swap in what the worker finished, or hand it the next
+    // meshes. The worker reads their geometry from the client's files again: read back from the graphics card, each mesh
+    // stopped the editor until the card had finished its frames (130 to 370 ms a frame for half a minute after a big map).
+    // Meshes made by the editor itself have no such source and stay as they are.
+    readonly HashSet<ulong> _scpMade = new();   // has its levels already (a mesh lives on into the next map)
     void ScProxyTick()
     {
         if (_scpTask != null)
@@ -163,6 +166,7 @@ public partial class Main
             {
                 _scpDone++;
                 if (!GodotObject.IsInstanceValid(am) || am.GetSurfaceCount() != surf.Count || !surf.Exists(x => x.lods != null)) continue;
+                _scpMade.Add(am.GetInstanceId());
                 am.ClearSurfaces();
                 foreach (var (arr, lods, fmt, mat, name) in surf)
                 {
@@ -180,38 +184,49 @@ public partial class Main
             return;
         }
         if (_scpQueue.Count == 0) return;
-        var work = new List<(ArrayMesh am, List<(Godot.Collections.Array arr, Mesh.ArrayFormat fmt, Material mat, string name)> surf)>();
-        long until = System.Diagnostics.Stopwatch.GetTimestamp() + System.Diagnostics.Stopwatch.Frequency * 3 / 1000;
-        while (_scpQueue.Count > 0 && work.Count < 8 && System.Diagnostics.Stopwatch.GetTimestamp() < until)
+        var work = new List<(ArrayMesh am, AssetStudio.Mesh src, string fkey, Mesh.ArrayFormat fmt, Material mat, string name)>();
+        while (_scpQueue.Count > 0 && work.Count < 8)
         {
             var am = _scpQueue.Dequeue();
-            if (!GodotObject.IsInstanceValid(am) || am.GetBlendShapeCount() > 0) { _scpDone++; continue; }
             // One surface only: swapping the surfaces makes every node that draws this mesh drop its material overrides past
             // the first (a proxy is often also a lower LOD of the model, which then drew white: Bandit Town's dredge).
-            int sc = am.GetSurfaceCount(); long tris = 0; bool ok = sc == 1;
-            var surf = new List<(Godot.Collections.Array, Mesh.ArrayFormat, Material, string)>();
-            for (int s = 0; s < sc && ok; s++)
-            {
-                if (am.SurfaceGetPrimitiveType(s) != Mesh.PrimitiveType.Triangles) { ok = false; break; }
-                if (RenderingServer.MeshGetSurface(am.GetRid(), s).TryGetValue("lods", out var lv) && lv.AsGodotArray().Count > 0) { ok = false; break; }   // has levels already
-                tris += am.SurfaceGetArrayIndexLen(s) / 3;
-            }
-            if (!ok || tris < MeshLodMinTris || GpuReadUnsafe) { _scpDone++; continue; }   // (Vram.cs MeshArrays: no read-back after the GPU refused buffers)
-            for (int s = 0; s < sc; s++) surf.Add((am.SurfaceGetArrays(s), am.SurfaceGetFormat(s), am.SurfaceGetMaterial(s), am.SurfaceGetName(s)));
-            work.Add((am, surf));
+            if (!GodotObject.IsInstanceValid(am) || am.GetBlendShapeCount() > 0 || am.GetSurfaceCount() != 1 || am.SurfaceGetPrimitiveType(0) != Mesh.PrimitiveType.Triangles
+                || am.SurfaceGetArrayIndexLen(0) / 3 < MeshLodMinTris || _scpMade.Contains(am.GetInstanceId())) { _scpDone++; continue; }
+            var src = SelTriSource(am); var fkey = src == null ? SelTriFerrite(am) : null;   // SelCache.cs
+            if (src == null && fkey == null) { _scpDone++; continue; }
+            work.Add((am, src, fkey, am.SurfaceGetFormat(0), am.SurfaceGetMaterial(0), am.SurfaceGetName(0)));
         }
         if (work.Count == 0) return;
+        var sizes = work.ConvertAll(w => (w.am.SurfaceGetArrayLen(0), w.am.SurfaceGetArrayIndexLen(0)));
         _scpTask = System.Threading.Tasks.Task.Run(() =>
         {
             var res = new List<(ArrayMesh, List<(Godot.Collections.Array, Godot.Collections.Dictionary, Mesh.ArrayFormat, Material, string)>)>();
-            foreach (var (am, surf) in work)
+            for (int i = 0; i < work.Count; i++)
             {
-                var o = new List<(Godot.Collections.Array, Godot.Collections.Dictionary, Mesh.ArrayFormat, Material, string)>();
-                foreach (var (arr, fmt, mat, name) in surf) o.Add((arr, MeshLods(arr), fmt, mat, name));
-                res.Add((am, o));
+                var (am, src, fkey, fmt, mat, name) = work[i];
+                Godot.Collections.Array arr = null;
+                try { arr = ScProxyArrays(src, fkey); } catch { }
+                // the same mesh as the uploaded one, or it is left alone
+                bool same = arr != null && arr[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.PackedInt32Array
+                    && arr[(int)Mesh.ArrayType.Vertex].AsVector3Array().Length == sizes[i].Item1 && arr[(int)Mesh.ArrayType.Index].AsInt32Array().Length == sizes[i].Item2;
+                res.Add((am, new() { (arr, same ? MeshLods(arr) : null, fmt, mat, name) }));
             }
             return res;
         });
     }
 
+    Godot.Collections.Array ScProxyArrays(AssetStudio.Mesh src, string fkey)
+    {
+        if (src != null)
+        {
+            bool released = src.GeometryReleased;
+            var pm = PerfMeshConvert(src);
+            if (released) src.ReleaseGeometry();
+            if (pm == null || pm.Surfaces.Count != 1) return null;
+            var s = pm.Surfaces[0];
+            return MeshSurfaceArrays(s.v, s.n, s.t, s.uv, s.idx, s.col, s.uv2);
+        }
+        var raw = SelFerriteRaw(fkey);
+        return raw == null || raw.Subs.Count != 1 ? null : MeshSurfaceArrays(raw.Pos, raw.Nrm ?? FlatNormals(raw.Pos.Length), raw.Tan, raw.Uv, raw.Subs[0], raw.Col, raw.Uv2);
+    }
 }

@@ -163,6 +163,15 @@ public partial class Main
             }
         }
         _meshVertsOut += n;
+        var arrays = MeshSurfaceArrays(verts, normals, tangents, uvs, idx, cols, uv2);
+        var flags = MeshCompressOn && tangents != null ? Mesh.ArrayFormat.FlagCompressAttributes : 0;
+        am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, null, null, flags);
+        MeshCpuNote(am, arrays);   // PlaceWarm.cs: foliage normals without a GPU read-back
+    }
+
+    // The arrays a surface is uploaded from. Any thread.
+    Godot.Collections.Array MeshSurfaceArrays(Vector3[] verts, Vector3[] normals, float[] tangents, Vector2[] uvs, int[] idx, Color[] cols, Vector2[] uv2)
+    {
         MeshDeindex(ref verts, ref normals, ref tangents, ref uvs, ref cols, ref uv2, ref idx);   // LoadMem.cs: small surfaces without an index buffer
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
@@ -173,9 +182,7 @@ public partial class Main
         if (cols != null) arrays[(int)Mesh.ArrayType.Color] = cols;
         if (uv2 != null) arrays[(int)Mesh.ArrayType.TexUV2] = uv2;
         if (idx != null) arrays[(int)Mesh.ArrayType.Index] = idx;
-        var flags = MeshCompressOn && tangents != null ? Mesh.ArrayFormat.FlagCompressAttributes : 0;
-        am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, null, null, flags);
-        MeshCpuNote(am, arrays);   // PlaceWarm.cs: foliage normals without a GPU read-back
+        return arrays;
     }
 
 

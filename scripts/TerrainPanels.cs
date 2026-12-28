@@ -18,7 +18,7 @@ namespace RustBuild;
 //   • Alpha is binary in the game (terrain shown or cut away): Paint cuts the terrain away, Erase restores it.
 public partial class Main
 {
-    static readonly string[] PaintToolNames = { "Paint Brush", "Erase", "Blend", "Replace", "Cond. Paint", "Cond. Erase", "Cliff" };
+    static readonly string[] PaintToolNames = { "Paint Brush", "Erase", "Blend", "Replace", "Cond. Paint", "Cond. Erase", "Cliff", "Above Terrain", "Flatten" };   // the last two: water map
     static readonly string[] SculptOpHelp =
     {
         "Raise the terrain height using the brush shape as a stencil.\nHold ALT to invert the brush and lower the terrain.",
@@ -61,6 +61,7 @@ public partial class Main
     {
         1 => _biomeRes > 0 ? _heightSize / (float)_biomeRes : 1f,
         2 => _alphaRes > 0 ? _heightSize / (float)_alphaRes : 1f,
+        WaterLayer => WaterTexel(),   // WaterMapEditor.cs
         3 or 4 => _topoRes > 0 ? _heightSize / (float)_topoRes : 1f,
         _ => _splatRes > 0 ? _splatSize / (float)_splatRes : 1f,
     };
@@ -173,6 +174,7 @@ public partial class Main
         _tpCap.Toggled += on => _capOpacity = on;
         box.AddChild(_tpCap);
         box.AddChild(CliffBrushOptions());   // CliffBrush.cs
+        box.AddChild(WaterMapOptions());   // WaterMapEditor.cs
         box.AddChild(Header("BRUSH OPTIONS"));
         (_tpSize, _tpSizeBox) = SliderRow(box, "Size", 1, MaxBrushTex, 1, _paintSizeTex, v => { _paintSizeTex = (int)v; ApplyPaintSize(); });
         _tpSize.ExpEdit = true;
@@ -191,8 +193,9 @@ public partial class Main
     }
 
     // Erase: alpha + topology; Blend / Replace: splat + biome; Paint: everything.
-    static bool PaintToolAllowed(int tool, int layerType) => tool switch
+    static bool PaintToolAllowed(int tool, int layerType) => layerType == WaterLayer ? tool is 0 or 1 or WaterToolAbove or WaterToolFlatten : tool switch
     {
+        WaterToolAbove or WaterToolFlatten => false,
         1 or 5 => layerType == 2 || layerType == 3 || layerType == 4,
         2 or 3 => layerType == 0 || layerType == 1,
         CliffToolId => layerType == 0,   // CliffBrush.cs
@@ -211,7 +214,7 @@ public partial class Main
         {
             _tpLayer.Selected = _paintLayerType;
             _tpTool.Clear();
-            for (int t = 0; t < PaintToolNames.Length; t++) if (PaintToolAllowed(t, _paintLayerType)) _tpTool.AddItem(PaintToolNames[t], t);
+            for (int t = 0; t < PaintToolNames.Length; t++) if (PaintToolAllowed(t, _paintLayerType)) _tpTool.AddItem(t == 0 && _paintLayerType == WaterLayer ? "Paint at Height" : PaintToolNames[t], t);
             if (!PaintToolAllowed(_paintTool, _paintLayerType)) _paintTool = 0;
             _tpTool.Selected = _tpTool.GetItemIndex(_paintTool);
             _paintReplace = _paintTool == 3;
@@ -238,6 +241,7 @@ public partial class Main
                 _ => $"Paint '{ch}' onto the {PaintLayerTypeNames[_paintLayerType].ToLowerInvariant()} layer.",
             };
             SyncPaintTools2();
+            WaterMapSync(_tpHelp);   // WaterMapEditor.cs
         }
     }
 

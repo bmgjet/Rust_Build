@@ -1339,7 +1339,7 @@
       {
        "id": "new-latest",
        "t": "New in version 1.0.3",
-       "body": "[indent]• [b]Updating from 0.x[/b]: a lot of the rendering has changed. If anything doesn't look right, use [b]Help ▸ Clear All Data and Settings…[/b] once (see [url=#help-clear]Clear All Data and Settings[/url]). Your saved maps, presets and custom prefabs stay.[/indent]\n[indent]• [b]Server Save[/b] on the Ferrite client draws everything in an opened .sav with its real model, and dropped items show the item that lies there.[/indent]\n[indent]• [b]Server Plugin window[/b]: tick [b]This map: the map extension runs everything it can[/b] for servers with the map extension 2.0.19 or newer. Signs with still pictures, building skins and cargo ship stops then run there too (see [url=#te-plugin]Server plugin[/url]).[/indent]\n[indent]• [b]Server plugin 1.30.0[/b] works together with that extension on Ferrite servers. On servers without it, IO, vending machines and profile boxes of maps with NPC patrols are no longer missing, and map doors keep their locks, skins and door controllers. Update the plugin on your server.[/indent]\n\nAll versions: [url=https://github.com/bmgjet/Rust_Build/blob/main/CHANGELOG.md]change log[/url].",
+       "body": "[indent]• [b]Updating from 0.x[/b]: a lot of the rendering has changed. If anything doesn't look right, use [b]Help ▸ Clear All Data and Settings…[/b] once (see [url=#help-clear]Clear All Data and Settings[/url]). Your saved maps, presets and custom prefabs stay.[/indent]\n[indent]• [b]Water map editor[/b]: the Terrain Painter has a new layer that shows the water stored in the map and paints it at a height, above the terrain for rivers, or flattens it to sea level (see [url=#tools-watermap]Water Map[/url]).[/indent]\n[indent]• [b]Double Check Work[/b] checks the ocean: it lists and fixes places where the water stands above the sea.[/indent]\n[indent]• [b]Faster on big maps[/b]: no more pause after a paint stroke or a click on a prefab group, and the frame rate no longer drops while you paint.[/indent]\n[indent]• [b]Server Save[/b] on the Ferrite client draws everything in an opened .sav with its real model, and dropped items show the item that lies there.[/indent]\n[indent]• [b]Server Plugin window[/b]: tick [b]This map: the map extension runs everything it can[/b] for servers with the map extension 2.0.19 or newer. Signs with still pictures, building skins and cargo ship stops then run there too (see [url=#te-plugin]Server plugin[/url]).[/indent]\n[indent]• [b]Server plugin 1.30.0[/b] works together with that extension on Ferrite servers. On servers without it, IO, vending machines and profile boxes of maps with NPC patrols are no longer missing, and map doors keep their locks, skins and door controllers. Update the plugin on your server.[/indent]\n\nAll versions: [url=https://github.com/bmgjet/Rust_Build/blob/main/CHANGELOG.md]change log[/url].",
        "nav": 0
       }
      ]
@@ -3507,7 +3507,7 @@
        "keys": "G",
        "steps": [
         "Press {{k:G}}.",
-        "Choose the [b]Layer[/b]: Splat, Biome, Alpha, Topology or Custom Topology.",
+        "Choose the [b]Layer[/b]: Splat, Biome, Alpha, Topology, Custom Topology or Water Map (see [url=#tools-watermap]Water Map[/url]).",
         "Choose the [b]Paint Tool[/b] and the [b]Channel[/b] (e.g. Grass, Arctic, Road).",
         "Set size, opacity and rotation and paint with the left mouse button; {{k:Alt}} inverts.",
         "While painting Biome or Topology the terrain shows the layer colours (topology in red) so you see exactly what you paint.",
@@ -3577,6 +3577,69 @@
         {
          "p": "img/painter.webp",
          "cap": "Terrain Painter with Conditions & Layer Ops"
+        }
+       ]
+      },
+      {
+       "id": "tools-watermap",
+       "t": "Water Map",
+       "what": "See and paint the water heights stored in the map: lakes, rivers, and water that stands above the sea by mistake.",
+       "body": "A map stores a water height for places with lakes and rivers. The game uses the higher of that height and the sea, so a height left over open sea lifts the water there. Where nothing is stored there is only the sea.",
+       "path": [
+        "Tools",
+        "Terrain Painter",
+        "Layer: Water Map"
+       ],
+       "steps": [
+        "Press {{k:G}} for the Terrain Painter and choose [b]Layer ▸ Water Map[/b]. The stored water is drawn at its height: [b]cyan[/b] inland, [b]blue[/b] at sea level, [b]red[/b] where it is raised over the sea.",
+        "Choose the [b]Paint Tool[/b], set its height and paint with the left mouse button. {{k:Alt}} erases.",
+        "[b]A river[/b]: choose [b]Above Terrain[/b], set how far the water stands above the ground and follow the river bed with the middle of the brush.",
+        "[b]Raised sea[/b]: click [b]Go to Next Raised Spot[/b], choose [b]Flatten[/b], click [b]Sea Level[/b] and paint over the red. Or let [url=#gen-double]Double Check Work[/url] find and fix all of them."
+       ],
+       "tips": [
+        "[b]View ▸ Overlays ▸ Water Map[/b] shows the stored water without the painter.",
+        "The panel shows the stored water and the ground height under the mouse.",
+        "Every stroke is one undo step, and it is sent to your co-op partners.",
+        "This is the water players swim in and drink from. The river you see is drawn from the river path: see [url=#tpath-tools]Path Tools[/url]."
+       ],
+       "ctl": [
+        [
+         "Paint at Height",
+         "store water at the [b]Height[/b], for example for a lake"
+        ],
+        [
+         "Above Terrain",
+         "store water this far above the ground"
+        ],
+        [
+         "Flatten",
+         "bring stored water to the [b]Height[/b]; places without stored water stay empty"
+        ],
+        [
+         "Erase",
+         "remove stored water"
+        ],
+        [
+         "Height / Sea Level / Pick",
+         "the height in metres above the sea; [b]Sea Level[/b] sets 0; [b]Pick[/b] takes it from the next place you click"
+        ],
+        [
+         "Level from bank to bank",
+         "the ground under the middle of the brush sets the height for its whole width. Off: every point stands the same distance above its own ground"
+        ],
+        [
+         "Only where the ground is lower",
+         "leave ground that stands above the water alone, so a big brush fills a lake up to its shore"
+        ]
+       ],
+       "media": [
+        {
+         "p": "img/watermap_river.webp",
+         "cap": "Painting a river 2 m above the terrain"
+        },
+        {
+         "p": "img/watermap_raised.webp",
+         "cap": "Red: water left standing above the sea"
         }
        ]
       },
@@ -6682,9 +6745,9 @@
        ],
        "steps": [
         "Open the window: a check runs straight away.",
-        "The list shows each problem: floating / buried prefabs (monuments by their terrain anchors, rocks and other prefabs by their mesh), monuments saved before Rust moved their origin ([i]moved origin[/i], see [url=#gen-moved]Fix moved monument origins[/url]), alpha problems (wrong resolution, missing or misplaced monument holes) and [i]spawn[/i] when the map has too little beach for new players (see [url=#view-beachspawn]Beach Spawn Areas[/url]; [b]Check + fix all[/b] paints spawn beach), [i]open rock[/i] where the hollow inside of a rock or cliff shows from the ground (they are open at the back and the bottom, so ground lowered beside a rail line uncovers it, and on a slope the lower side of a rock hangs open), [i]z-fighting[/i] where faces of two cubes lie in one plane, or less than 1 cm apart, and flicker as the camera moves, or a prefab stands twice in one spot (move one of them 0.01 m or more), [i]flying river[/i] where the water hangs in the air over the ground, [i]dry river[/i] where a river has no water map and nobody can swim in it or drink from it, [i]cargo[/i] where the cargo ship path passes through or right next to an iceberg, oil rig, rock or land (generate the path again in [url=#tpath-tools]Path Tools[/url]), [i]road end[/i] where a road stops beside the road it meets instead of on it ([b]Check + fix all[/b] moves the end onto that road at its height and flattens and paints the joined stretch), and [i]river[/i] where a power pole, road sign or box stands in a river or hangs over it (fixed by moving it to dry ground beside the road) or a road or rail runs under river water. Rail lines and roads are checked too: [i]flying path[/i] where one is in the air with no bridge under it, [i]under bridge[/i] where one runs along below the deck of its own bridge (after [b]Snap to Terrain[/b]), [i]steep rail[/i], and [i]bridge step[/i] where the ground at the end of a road bridge is lower or higher than the deck. These four are listed, not fixed: move the path or the ground yourself.",
+        "The list shows each problem: floating / buried prefabs (monuments by their terrain anchors, rocks and other prefabs by their mesh), monuments saved before Rust moved their origin ([i]moved origin[/i], see [url=#gen-moved]Fix moved monument origins[/url]), [i]raised sea[/i] where the water map holds water above the sea ([b]Check + fix all[/b] takes it down, see [url=#tools-watermap]Water Map[/url]), alpha problems (wrong resolution, missing or misplaced monument holes) and [i]spawn[/i] when the map has too little beach for new players (see [url=#view-beachspawn]Beach Spawn Areas[/url]; [b]Check + fix all[/b] paints spawn beach), [i]open rock[/i] where the hollow inside of a rock or cliff shows from the ground (they are open at the back and the bottom, so ground lowered beside a rail line uncovers it, and on a slope the lower side of a rock hangs open), [i]z-fighting[/i] where faces of two cubes lie in one plane, or less than 1 cm apart, and flicker as the camera moves, or a prefab stands twice in one spot (move one of them 0.01 m or more), [i]flying river[/i] where the water hangs in the air over the ground, [i]dry river[/i] where a river has no water map and nobody can swim in it or drink from it, [i]cargo[/i] where the cargo ship path passes through or right next to an iceberg, oil rig, rock or land (generate the path again in [url=#tpath-tools]Path Tools[/url]), [i]road end[/i] where a road stops beside the road it meets instead of on it ([b]Check + fix all[/b] moves the end onto that road at its height and flattens and paints the joined stretch), and [i]river[/i] where a power pole, road sign or box stands in a river or hangs over it (fixed by moving it to dry ground beside the road) or a road or rail runs under river water. Rail lines and roads are checked too: [i]flying path[/i] where one is in the air with no bridge under it, [i]under bridge[/i] where one runs along below the deck of its own bridge (after [b]Snap to Terrain[/b]), [i]steep rail[/i], and [i]bridge step[/i] where the ground at the end of a road bridge is lower or higher than the deck. These four are listed, not fixed: move the path or the ground yourself.",
         "Click a row to fly there.",
-        "[b]Check + fix all[/b], or select rows and [b]Fix selected prefabs[/b]. Fixes are one undo step.",
+        "[b]Check + fix all[/b], or select rows and [b]Fix selected[/b]. Fixes are one undo step.",
         "[b]Settings…[/b] opens the generator's [i]Double Check[/i] tab (tolerances, what to check, fix monuments by fitting the terrain, run automatically after Generate)."
        ],
        "tips": [
@@ -9515,7 +9578,8 @@
          "401 / wrong or missing token",
          "the token changed (New token) or was not pasted completely: copy the setup again"
         ],
-        ["The assistant shows no tools",
+        [
+         "The assistant shows no tools",
          "install Node.js, check the JSON (commas and brackets), restart the assistant; its log names the problem"
         ],
         [

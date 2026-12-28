@@ -252,7 +252,11 @@ public partial class Main
             for (int j = 0; j < samples; j++)
                 _terrH[i * samples + j] = YOff + _heightRaw[srcRow * res + j * Step] / 32766f * MaxH;
         }
+        _terrHRev++;
     }
+    // Counts the height grid's rebuilds. Paint strokes rebuild chunk meshes too, without it: what depends on the heights alone
+    // (road and rail meshes, the terrain occluder, the height texture) compares this and leaves paint strokes alone.
+    int _terrHRev;
 
     // Regenerate one terrain chunk mesh from _terrH. Creates the MeshInstance3D on first call.
     void RebuildChunk(int cx, int cz)
@@ -296,9 +300,9 @@ public partial class Main
         am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
         if (_chunks[cx, cz] == null)
             _chunks[cx, cz] = new MeshInstance3D { MaterialOverride = (Godot.Material)_terrainSplatMat ?? _terrainMat, Name = $"TChunk_{cx}_{cz}" };
-        _chunks[cx, cz].Mesh = am;
+        MeshSwap(_chunks[cx, cz], am);
         if (_chunks[cx, cz].GetParent() == null) _terrainRoot.AddChild(_chunks[cx, cz]);
-        TerrLodQueue(cx, cz);   // PerfTerrainLod.cs
+        TerrLodQueue(cx, cz, am, arr);   // PerfTerrainLod.cs
     }
 
     // Brush falloff sampled in rotated stamp space.
@@ -773,6 +777,7 @@ public partial class Main
     // Paint the selected splat layer into _splat with a Gaussian brush, preserving each texel's total weight.
     void PaintAt(float wx, float wz)
     {
+        if (_paintLayerType == WaterLayer) { PaintWaterAt(wx, wz); return; }   // WaterMapEditor.cs
         if (_paintTool == CliffToolId) { if (_paintLayerType == 0 && !_cliffRunning) { PaintCliffAt(wx, wz); RebuildChunksAround(wx, wz); MarkLivePaint(wx, wz, _paintRadius + 2f); } return; }   // CliffBrush.cs
         if (_paintTool >= 4 && !_condActive) { CondPaintAt(wx, wz); return; }   // Cond. Paint / Erase (PainterExtras.cs)
         if (_paintTool == 2 && (_paintLayerType == 0 || _paintLayerType == 1)) { PaintBlendAt(wx, wz); RebuildChunksAround(wx, wz); MarkLivePaint(wx, wz, _paintRadius + 2f); return; }
@@ -1122,7 +1127,7 @@ public partial class Main
     {
         var from = _cam.ProjectRayOrigin(mouse);
         var dir = _cam.ProjectRayNormal(mouse);
-        if (!RayTerrain(from, dir, out var hit)) return;
+        if (!PaintRay(from, dir, out var hit)) return;
         _strokeK = Mathf.Clamp(_strokeDt * 12f, 0.01f, 1f);
         PaintStrokeTo(hit.X, hit.Z);   // PainterStrokes.cs: dabs along the cursor path
         _strokeK = 1f;

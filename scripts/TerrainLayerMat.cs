@@ -211,9 +211,11 @@ void fragment() {
     // ≤ 2k² floats) as an Rf texture, refreshed 0.5 s after terrain chunks stop being rebuilt (hook in TerrLodQueue/TerrLodTick).
     ImageTexture _tlHeightTex; int _tlHeightSamples; bool _tlHeightDirty; ulong _tlHeightEditMs;
     void TerrainLayerHeightDirty() { _tlHeightDirty = true; _tlHeightEditMs = Time.GetTicksMsec(); }
+    int _tlHeightRev = -1; float[] _tlHeightOf;
     void TerrainLayerHeightTick()
     {
         UnderwaterSortTick();   // LookTestScenes.cs
+        if (_tlHeightDirty && _tlHeightTex != null && _tlHeightRev == _terrHRev && ReferenceEquals(_tlHeightOf, _terrH)) _tlHeightDirty = false;   // painted, not sculpted
         if (!_tlHeightDirty || Time.GetTicksMsec() - _tlHeightEditMs < 500) return;
         bool had = _tlHeightTex != null;
         TerrainLayerHeightUpdate();
@@ -221,12 +223,12 @@ void fragment() {
     }
     void TerrainLayerHeightUpdate()
     {
-        _tlHeightDirty = false;
+        _tlHeightDirty = false; _tlHeightRev = _terrHRev; _tlHeightOf = _terrH;
         int n = _terrSamples;
         if (_terrH == null || n < 2 || _terrH.Length < n * n) return;
         var bytes = new byte[n * n * 4];
         System.Buffer.BlockCopy(_terrH, 0, bytes, 0, bytes.Length);
-        var img = Image.CreateFromData(n, n, false, Image.Format.Rf, bytes);
+        using var img = Image.CreateFromData(n, n, false, Image.Format.Rf, bytes);
         if (_tlHeightTex != null && _tlHeightSamples == n) { _tlHeightTex.Update(img); return; }
         _tlHeightTex = ImageTexture.CreateFromImage(img); _tlHeightSamples = n;
         var grid = new Vector3(_terrHalf, _terrScale, n);

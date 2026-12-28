@@ -3,6 +3,12 @@
 ## 1.0.3
 
 - <b>Updating from 0.x</b>: a lot of the rendering has changed. If anything doesn't look right, use <b>Help ▸ Clear All Data and Settings…</b> once. It deletes the settings and cached files and restarts Rust Build like a first start; your saved maps, presets and custom prefabs stay.
+- <b>Water map editor</b>: the Terrain Painter has a new layer, <b>Water Map</b>. It draws the water heights stored in the map (cyan inland, blue at sea level, red where they are raised over the sea) and paints them: at a height, a set distance above the terrain for rivers, or flattened to a height such as sea level. <b>View ▸ Overlays ▸ Water Map</b> shows them without the painter.
+- <b>Double Check Work checks the ocean</b>: it lists places where the water map holds water above the sea, which made the sea stand up there in the game. <b>Check + fix all</b> takes it down.
+- <b>No pause after painting</b>: every paint stroke rebuilt all roads and rails of the map a moment later, which stopped the editor for a second or more. They are now rebuilt only where the ground really changed.
+- <b>The frame rate no longer drops while you paint</b>: after the first stroke roads and rails were drawn at full detail across the whole map, and old meshes and pictures kept their video memory.
+- <b>Selecting on big maps</b>: a click soon after a map has loaded no longer waits for every prefab on the map (2.6 s with 86,000 prefabs, now about 0.1 s), and a group with monuments in it no longer slows the editor down after it is selected.
+- <b>Smoother after loading a big map</b>: models and textures are no longer read back from the graphics card one at a time, which stopped the editor again and again when video memory was full.
 - <b>Server Save on the Ferrite client</b>: everything in an opened .sav is drawn with its real model. Before, each entity was a coloured placeholder until it was clicked.
 - <b>Server Save</b>: dropped items show the model of the item that lies there, not one sack for all of them.
 - <b>Server Plugin window ▸ This map: the map extension runs everything it can</b>: for servers with the map extension 2.0.19 or newer. Signs with still pictures, building skins and cargo ship stops are then run by the extension too, next to what it already ran.

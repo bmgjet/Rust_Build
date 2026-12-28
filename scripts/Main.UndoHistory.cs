@@ -204,6 +204,7 @@ public partial class Main
             case 2: CommitPlanePaint(_paintTouched, _alphaMap, _alphaRes, "alpha paint"); _paintTouched = null; break;
             case 3: CommitTopoPaint(); break;
             case 4: CommitCustomTopo(); break;
+            case WaterLayer: CommitWaterPaint(); break;   // WaterMapEditor.cs
             default: if (_paintTool == CliffToolId) CommitCliffPaint(); else CommitSplatPaint(); break;
         }
     }

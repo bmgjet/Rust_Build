@@ -50,6 +50,7 @@ public partial class Main
         public int Cx, Cz, Gen, Biome;
         public float[][] Inst;   // per placement: x, y, z, yaw, scale, rank (6 floats each)
         public float Y0 = float.MaxValue, Y1 = float.MinValue;   // height range of the plants
+        public NeCellData Was; public bool Same;   // the cell's data before, and whether this is the same
     }
 
     sealed class NeCellNode
@@ -65,7 +66,7 @@ public partial class Main
     int _neGen;                    // bumps when the terrain changed: cells re-grow
     string _neDataKey;
     object _neWorldRef;
-    int _neFrame, _neTasks;
+    int _neTasks; ulong _neLookMs;
     bool _neTried;
     readonly Dictionary<(int, int), NeCellNode> _neCells = new();
     readonly ConcurrentQueue<NeCellData> _neDone = new();
@@ -259,8 +260,9 @@ public partial class Main
             world.AddChild(_neRoot);
         }
         // terrain changes (sculpt, paint, undo, a new map): re-grow, keeping the old cells until the new ones are ready
-        if (++_neFrame % 20 == 0 && !_sculpting && !_painting)
+        if (Time.GetTicksMsec() - _neLookMs > 250 && !_sculpting && !_painting)
         {
+            _neLookMs = Time.GetTicksMsec();
             string dk = $"{_editRev}:{_undoTop}:{_undoStack.Count}:{_heightSize}:{_splatRes}:{_topoRes}:{_tropic}";
             if (!ReferenceEquals(_neWorldRef, world)) { _neWorldRef = world; NeLoadPlaces(); dk += ":new"; NeClearNodes(); }
             if (dk != _neDataKey) { if (_neDataKey != null) _neGen++; _neDataKey = dk; }
@@ -294,7 +296,7 @@ public partial class Main
         while (_neDone.TryDequeue(out var cd))
         {
             _neTasks--;
-            if (_neCells.TryGetValue((cd.Cx, cd.Cz), out var cn)) { cn.Pending = false; if (cd.Gen == _neGen) cn.Data = cd; }
+            if (_neCells.TryGetValue((cd.Cx, cd.Cz), out var cn)) { cn.Pending = false; if (cd.Gen == _neGen) { if (cd.Same && ReferenceEquals(cd.Was, cn.Data) && cn.Gen == cn.Data.Gen) cn.Gen = cd.Gen; cd.Was = null; cn.Data = cd; } }
         }
         order.Sort((a, b) => a.d.CompareTo(b.d));
         int builds = 0;
@@ -306,7 +308,8 @@ public partial class Main
                 cn.Pending = true; _neTasks++;
                 int gen = _neGen, cx = key.Item1, cz = key.Item2;
                 float dens = Mathf.Clamp(_gfx.Vegetation, 0f, 1f);
-                Task.Run(() => _neDone.Enqueue(NeGrow(cx, cz, gen, dens)));
+                var was = cn.Data;
+                Task.Run(() => { var g = NeGrow(cx, cz, gen, dens); g.Was = was; g.Same = NeSame(was, g); _neDone.Enqueue(g); });
             }
             if (cn.Data == null || builds >= 3) continue;
             int lod = d < 22f ? 0 : d < 50f ? 1 : 2;
@@ -316,6 +319,14 @@ public partial class Main
             NeBuildNode(cn, lod, kk);
             builds++;
         }
+    }
+
+    // Most edits (a moved prefab, a stroke elsewhere) leave a cell's plants as they were: its MultiMeshes stay.
+    static bool NeSame(NeCellData a, NeCellData b)
+    {
+        if (a == null || a.Biome != b.Biome || a.Inst.Length != b.Inst.Length) return false;
+        for (int i = 0; i < a.Inst.Length; i++) if (!a.Inst[i].AsSpan().SequenceEqual(b.Inst[i])) return false;
+        return true;
     }
 
     // ---------------------------------------------------------------- growing (worker thread)

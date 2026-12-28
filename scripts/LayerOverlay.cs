@@ -67,6 +67,7 @@ void fragment() {
     {
         UpdateLayerOverlay();
         VolumeViewsTick();
+        WaterMapTick();   // WaterMapEditor.cs
         DeepSeaZoneTick();   // DeepSeaZone.cs: View ▸ Overlays ▸ DeepSea Zone
         SyncWaterBodyVisibility();
     }
@@ -150,7 +151,7 @@ void fragment() {
         var bd = new byte[bp * 4];
         for (int c = 0; c < chans; c++) { int o = c * bp; for (int i = 0; i < bp; i++) bd[i * 4 + c] = data[o + i]; }
         var img = Image.CreateFromData(br, br, false, Image.Format.Rgba8, bd);
-        if (_ovBiomeTex != null && _ovBiomeTex.GetWidth() == br) _ovBiomeTex.Update(img); else _ovBiomeTex = ImageTexture.CreateFromImage(img);
+        if (_ovBiomeTex != null && _ovBiomeTex.GetWidth() == br) _ovBiomeTex.Update(img); else _ovBiomeTex = ImageTexture.CreateFromImage(img); img.Dispose();
         _ovMat.SetShaderParameter("biome_tex", _ovBiomeTex);
     }
 
@@ -161,7 +162,7 @@ void fragment() {
         var bytes = new byte[tr * tr * 4];
         System.Buffer.BlockCopy(_topo, 0, bytes, 0, bytes.Length);   // little-endian: R = bits 0-7, G = 8-15, B = 16-23, A = 24-31
         var img = Image.CreateFromData(tr, tr, false, Image.Format.Rgba8, bytes);
-        if (_ovTopoTex != null && _ovTopoTex.GetWidth() == tr) _ovTopoTex.Update(img); else _ovTopoTex = ImageTexture.CreateFromImage(img);
+        if (_ovTopoTex != null && _ovTopoTex.GetWidth() == tr) _ovTopoTex.Update(img); else _ovTopoTex = ImageTexture.CreateFromImage(img); img.Dispose();
         _ovMat.SetShaderParameter("topo_tex", _ovTopoTex);
     }
 
