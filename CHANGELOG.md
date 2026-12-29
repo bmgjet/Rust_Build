@@ -1,7 +1,8 @@
 # Change log
 
-## Next version
+## 1.0.4
 
+- <b>Updating from 0.x</b>: a lot of the rendering has changed. If anything doesn't look right, use <b>Help ▸ Clear All Data and Settings…</b> once. It deletes the settings and cached files and restarts Rust Build like a first start; your saved maps, presets and custom prefabs stay.
 - <b>Ice lakes are ice again</b>: no water is drawn over the frozen lakes any more. Placing, moving, copying or deleting an ice lake updates the water around it.
 - <b>No pause after painting water topology</b>: letting go of the mouse after painting Lake, River or Ocean topology stopped the editor for up to two seconds on big maps. The water is now worked out in the background, several times faster, and only when water topology really changed.
 - <b>Terrain Painter</b>: painting is much smoother on every layer, on big maps and with big brushes too. Only the painted patch is sent to the graphics card, where every step of a stroke used to send the whole map. Undo and redo of a stroke are immediate.

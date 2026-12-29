@@ -906,15 +906,15 @@
        "t": "Download and install",
        "short": "Download",
        "what": "One zip with one exe. No installer, nothing written outside the folder you put it in. It is the whole editor: every tool and window in this how-to.",
-       "body": "[b][font_size=15]Windows 64-bit[/font_size][/b]\n\nFile: [code]RustBuildEditor-1.0.3-win64.zip[/code]\n\n[b][font_size=15]Windows on ARM (64-bit)[/font_size][/b]\n\nFile: [code]RustBuildEditor-1.0.3-winarm64.zip[/code]\n\nFor Windows laptops with an ARM processor (Snapdragon X and similar). Runs natively, so it is faster than the 64-bit version under emulation. Procedural generation needs a 64-bit Intel/AMD PC.\n\n[b][font_size=15]Linux x86_64[/font_size][/b]\n\nFile: [code]RustBuild-linux-x86_64.tar.gz[/code]\n\n[b][font_size=15]Linux ARM64[/font_size][/b]\n\nFile: [code]RustBuild-linux-arm64.tar.gz[/code]\n\nFor 64-bit ARM Linux: Raspberry Pi 5-class boards (8 GB RAM recommended), ARM laptops and ARM servers/desktops with a Vulkan or OpenGL driver. Procedural generation needs a 64-bit Intel/AMD PC.\n\n[b][font_size=15]Android arm64[/font_size][/b]\n\nFile: [code]RustBuild-arm64.apk[/code]",
+       "body": "[b][font_size=15]Windows 64-bit[/font_size][/b]\n\nFile: [code]RustBuildEditor-1.0.4-win64.zip[/code]\n\n[b][font_size=15]Windows on ARM (64-bit)[/font_size][/b]\n\nFile: [code]RustBuildEditor-1.0.4-winarm64.zip[/code]\n\nFor Windows laptops with an ARM processor (Snapdragon X and similar). Runs natively, so it is faster than the 64-bit version under emulation. Procedural generation needs a 64-bit Intel/AMD PC.\n\n[b][font_size=15]Linux x86_64[/font_size][/b]\n\nFile: [code]RustBuild-linux-x86_64.tar.gz[/code]\n\n[b][font_size=15]Linux ARM64[/font_size][/b]\n\nFile: [code]RustBuild-linux-arm64.tar.gz[/code]\n\nFor 64-bit ARM Linux: Raspberry Pi 5-class boards (8 GB RAM recommended), ARM laptops and ARM servers/desktops with a Vulkan or OpenGL driver. Procedural generation needs a 64-bit Intel/AMD PC.\n\n[b][font_size=15]Android arm64[/font_size][/b]\n\nFile: [code]RustBuild-arm64.apk[/code]",
        "steps": [
-        "Open the [url=https://github.com/bmgjet/Rust_Build/releases]releases page[/url] and download [code]RustBuildEditor-1.0.3-win64.zip[/code] (under [b]Assets[/b]).",
+        "Open the [url=https://github.com/bmgjet/Rust_Build/releases]releases page[/url] and download [code]RustBuildEditor-1.0.4-win64.zip[/code] (under [b]Assets[/b]).",
         "Make a folder you can write to, for example [code]Documents\\RustBuild[/code], and extract the zip there. [b]Avoid Program Files[/b]: the editor keeps its settings next to the exe.",
         "Make sure Rust is installed through Steam (the client is enough; no server needed). A Ferrite client (Rust's new engine, with [code]data\\content\\[/code] instead of [code]Bundles\\[/code]) works too, as a prototype.",
         "Double-click [code]RustBuildEditor.exe[/code]."
        ],
        "tips": [
-        "The release notes list the SHA-256 of every file, so you can check the download: [code]certutil -hashfile RustBuildEditor-1.0.3-win64.zip SHA256[/code] in a command prompt."
+        "The release notes list the SHA-256 of every file, so you can check the download: [code]certutil -hashfile RustBuildEditor-1.0.4-win64.zip SHA256[/code] in a command prompt."
        ],
        "warn": [
         "Windows SmartScreen may warn about an unknown publisher the first time (the exe is not code-signed). Click [i]More info[/i] then [i]Run anyway[/i]."
@@ -1303,7 +1303,7 @@
        "tips": [
         "Each start adds to the same log (a line [code]=== RustBuild start <date> ===[/code] marks every start), so the newest session is at the end.",
         "If the exe folder is read-only the log goes to [code]%TEMP%[/code] instead; Help ▸ About RustBuild shows the real path.",
-        "The version is in the title bar and in Help ▸ About RustBuild ([b]RustBuild 1.0.3[/b])."
+        "The version is in the title bar and in Help ▸ About RustBuild ([b]RustBuild 1.0.4[/b])."
        ]
       },
       {
@@ -1343,8 +1343,8 @@
      "f": [
       {
        "id": "new-latest",
-       "t": "New in version 1.0.3",
-       "body": "[indent]• [b]Updating from 0.x[/b]: a lot of the rendering has changed. If anything doesn't look right, use [b]Help ▸ Clear All Data and Settings…[/b] once (see [url=#help-clear]Clear All Data and Settings[/url]). Your saved maps, presets and custom prefabs stay.[/indent]\n[indent]• [b]Water map editor[/b]: the Terrain Painter has a new layer that shows the water stored in the map and paints it at a height, above the terrain for rivers, or flattens it to sea level (see [url=#tools-watermap]Water Map[/url]).[/indent]\n[indent]• [b]Double Check Work[/b] checks the ocean: it lists and fixes places where the water stands above the sea.[/indent]\n[indent]• [b]Faster on big maps[/b]: no more pause after a paint stroke or a click on a prefab group, and the frame rate no longer drops while you paint.[/indent]\n[indent]• [b]Server Save[/b] on the Ferrite client draws everything in an opened .sav with its real model, and dropped items show the item that lies there.[/indent]\n[indent]• [b]Server Plugin window[/b]: tick [b]This map: the map extension runs everything it can[/b] for servers with the map extension 2.0.19 or newer. Signs with still pictures, building skins and cargo ship stops then run there too (see [url=#te-plugin]Server plugin[/url]).[/indent]\n[indent]• [b]Server plugin 1.30.0[/b] works together with that extension on Ferrite servers. On servers without it, IO, vending machines and profile boxes of maps with NPC patrols are no longer missing, and map doors keep their locks, skins and door controllers. Update the plugin on your server.[/indent]\n\nAll versions: [url=https://github.com/bmgjet/Rust_Build/blob/main/CHANGELOG.md]change log[/url].",
+       "t": "New in version 1.0.4",
+       "body": "[indent]• [b]Updating from 0.x[/b]: a lot of the rendering has changed. If anything doesn't look right, use [b]Help ▸ Clear All Data and Settings…[/b] once (see [url=#help-clear]Clear All Data and Settings[/url]). Your saved maps, presets and custom prefabs stay.[/indent]\n[indent]• [b]Scene Creator[/b]: makes cut scenes for Rust Royale and plays them on the open map, with actors, voice clips with lip sync, faces, paths, shooting and cameras (see [url=#te-scenes]Scene Creator[/url]).[/indent]\n[indent]• [b]Ice lakes[/b] are ice again: no water is drawn over the frozen lakes.[/indent]\n[indent]• [b]No pause after painting water topology[/b]: the water is worked out in the background when you let go of the mouse.[/indent]\n[indent]• [b]Terrain Painter and Terrain Tool[/b] are much smoother, on big maps and with big brushes too, and undo of a stroke is immediate. Undo of biome painting puts the colour of the ground back at once.[/indent]\n[indent]• [b]Less memory[/b]: a map with 86,000 prefabs needs about 2.5 GB less on the Ferrite client.[/indent]\n\nAll versions: [url=https://github.com/bmgjet/Rust_Build/blob/main/CHANGELOG.md]change log[/url].",
        "nav": 0
       }
      ]
@@ -5074,7 +5074,7 @@
        "steps": [
         "Fly to where the scene plays and look at the spot. Open [b]Tools ▸ Entities ▸ Scene Creator (Rust Royale)…[/b]. [b]New ▾[/b] starts an empty scene there, or one that is ready to change: two people talking, a jump, a flight, or a gun fight on a space station.",
         "[b]Cast[/b] in the tree on the left: give everybody a name, clothes, a gun and a look (head, hair, beard). Every part you select shows its settings on the right; [b]Add ▾[/b] adds a part to it.",
-        "Select a shot and click [b]+ Person[/b]. With the person selected, [b]Click its path on the map[/b] and click the points where they go; [kbd]Esc[/kbd] ends it. [b]Path clicks[/b] sets how fast they go, which gives each point its second. Drag a point to move it, with [kbd]Shift[/kbd] to move it up or down.",
+        "Select a shot and click [b]+ Person[/b]. With the person selected, [b]Click its path on the map[/b] and click the points where they go; {{k:Esc}} ends it. [b]Path clicks[/b] sets how fast they go, which gives each point its second. Drag a point to move it, with {{k:Shift}} to move it up or down.",
         "[b]+ Voice[/b]: choose a .wav, .ogg or .mp3 and write out its [b]Words[/b]. The lips follow the sound and the words, and the words are the subtitle. For a narrator or somebody on the radio set how it sounds to [code]over[/code] or [code]radio[/code]: they need not be in the shot.",
         "[b]+ Face[/b], [b]+ Look[/b], [b]+ Move[/b] and [b]+ Hand[/b] set the expression, where eyes and head turn, what the body does and what a hand reaches for, each from a second on. [b]+ Shooting[/b] makes them shoot at a person, a thing or a spot.",
         "[b]+ Voice / action[/b] on the shot adds anything else that happens: explosions, fire, somebody dies, a title, music, the weather or the hour. [b]Waits for[/b] starts it when something else has happened, such as [code]dead:ben[/code] or [code]broken:barrel[/code].",
@@ -8285,7 +8285,7 @@
       {
        "id": "help-about",
        "t": "About, bug reports and third-party notices",
-       "what": "The version (for example [i]Rust Build 1.0.3[/i]), renderer, .NET, the Rust install in use (bundle and prefab counts) and the open map's statistics, the credits, plus where to find the log for a bug report.",
+       "what": "The version (for example [i]Rust Build 1.0.4[/i]), renderer, .NET, the Rust install in use (bundle and prefab counts) and the open map's statistics, the credits, plus where to find the log for a bug report.",
        "path": [
         "Help",
         "About RustBuild"
@@ -10105,7 +10105,7 @@
        "t": "Windows on ARM (64-bit)",
        "what": "A native build for Windows laptops and PCs with an ARM processor (Snapdragon X and similar). The normal 64-bit version also runs on them under emulation, but this one is faster.",
        "steps": [
-        "Download [code]RustBuildEditor-1.0.3-winarm64.zip[/code] from the [url=https://github.com/bmgjet/Rust_Build/releases]releases page[/url].",
+        "Download [code]RustBuildEditor-1.0.4-winarm64.zip[/code] from the [url=https://github.com/bmgjet/Rust_Build/releases]releases page[/url].",
         "Extract it to a folder you can write to and double-click [code]RustBuildEditor.exe[/code], the same as the 64-bit version.",
         "Point it at the Rust client folder (the one with [code]Bundles\\[/code]) on first run."
        ],
