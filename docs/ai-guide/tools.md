@@ -129,6 +129,16 @@ Arguments and examples: `help` {tool}, or `get_guide` {topic: "commands"}. **Bol
 | `entity_info` | Per-entity settings of placed prefabs, as the Entity Data window and the IO panel show them: skin (workshop skin id), code (code locks), respawn_min / respawn_max (minutes; loot containers and vending machines; 0 = the game's time), sign (paintable signs: kind, texture size, slots, and the images per slot with fit, rotation and url or bytes), io (IO entities: timer length, RF frequency, branch amount, door controller action… for its class), and settable (the entity_set fields that apply) | ids |
 | `entity_set` | Change per-entity settings (one undo step), as the Entity Data window and the IO panel do: skin (workshop skin id or link; 0 = default), code (code locks: 4 digits, "" = no code, unlocked), respawn_min / respawn_max (minutes, loot containers and vending machines; 0 = the game's time), images (signs: per slot an image_path to a local picture or an image_url, with fit and rotation, or remove true), io {…} (IO entities: timer_length, frequency, branch_amount, door_effect, access_level, counter_target, … — entity_info lists the ones a prefab takes) | items, ids, skin, code, respawn_min, respawn_max, images, io |
 
+## Cut scenes (Rust Royale)
+
+| Command | What it does | Arguments |
+| --- | --- | --- |
+| `scene_open` | Open a cut scene (.json) in the Scene Creator, or start a new one at what the view shows; returns the shots and what is wrong in the file | path, new |
+| `scene_get` | The JSON of the open scene, the shot and second that are shown, and its problems | none |
+| `scene_set` | Replace the whole scene, or the part at a JSON path ($.shots[0].camera); one undo step | path, **value** |
+| `scene_preview` | Show a shot at a second, through the scene's camera or not, or play it; then take a `screenshot` | shot, second, camera, play, select |
+| `scene_save` | Write the scene and copy its sounds beside it | path, overwrite |
+
 ## Checks and pictures
 
 | Command | What it does | Arguments |

@@ -182,6 +182,7 @@ The same pages are built into the editor: press <kbd>Shift</kbd>+<kbd>F1</kbd>, 
 - [Teleport doors](tools-entities-sub.md#te-tpdoor)
 - [AI zones](tools-entities-sub.md#te-aizones)
 - [Mission Creator](tools-entities-sub.md#te-missions)
+- [Scene Creator](tools-entities-sub.md#te-scenes)
 - [Dig loot areas](tools-entities-sub.md#te-dig)
 - [Spray decals](tools-entities-sub.md#te-sprays)
 - [Skin Creator](tools-entities-sub.md#tools-skineditor)

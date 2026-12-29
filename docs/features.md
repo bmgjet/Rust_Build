@@ -121,6 +121,7 @@ Rust's own world generator, play mode, server simulations, live co-op with voice
 - <a href="tools-entities-sub.md#te-dig">Dig loot areas</a>: give metal detector finds their own loot table per area.
 - <a href="tools-entities-sub.md#te-aizones">AI zones</a>: draw where scientists walk, take cover and sleep.
 - <a href="tools-entities-sub.md#te-missions">Mission Creator</a>: make PVE missions for Rust Royale: points on monuments, stages, checks.
+- <a href="tools-entities-sub.md#te-scenes">Scene Creator</a>: make cut scenes for Rust Royale: actors, voice clips with lip sync, faces, paths, shooting, cameras.
 - <a href="tools-entities-sub.md#te-boombox">Boombox stations</a>: built-in radio stations or your own stream, with or without electricity.
 - <a href="tools-entities-sub.md#te-data">Sign pictures and skins</a>: pictures and animated GIFs on signs, workshop skins with their picture, and scaled entities.
 - <a href="tools-entities-sub.md#tools-tattoo">Tattoo Editor</a>: paint the player's head and body with brush, eraser, PNG cover or a rotating PNG stamp, on a male or female model with its face, hair and beard.

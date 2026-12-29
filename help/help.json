@@ -412,6 +412,11 @@
           "make PVE missions for Rust Royale: points on monuments, stages, checks."
          ],
          [
+          "te-scenes",
+          "Scene Creator",
+          "make cut scenes for Rust Royale: actors, voice clips with lip sync, faces, paths, shooting, cameras."
+         ],
+         [
           "te-boombox",
           "Boombox stations",
           "built-in radio stations or your own stream, with or without electricity."
@@ -5053,6 +5058,71 @@
         {
          "p": "img/mission_stages.webp",
          "cap": "A stage: its actions, the condition that ends it, and the menus that add them"
+        }
+       ]
+      },
+      {
+       "id": "te-scenes",
+       "t": "Scene Creator (Rust Royale cut scenes)",
+       "short": "Scene Creator",
+       "what": "Makes cut scenes for Rust Royale, and plays them on the open map while you work. A scene is one JSON file: a cast, named places on the map, and a list of shots. A shot has a camera, people with their paths, faces, looks and moves, machines, things, lights, animals, zombies, and a list of what happens and when. Nothing in the game has to change for a new scene.",
+       "path": [
+        "Tools",
+        "Entities",
+        "Scene Creator (Rust Royale)…"
+       ],
+       "steps": [
+        "Fly to where the scene plays and look at the spot. Open [b]Tools ▸ Entities ▸ Scene Creator (Rust Royale)…[/b]. [b]New ▾[/b] starts an empty scene there, or one that is ready to change: two people talking, a jump, a flight, or a gun fight on a space station.",
+        "[b]Cast[/b] in the tree on the left: give everybody a name, clothes, a gun and a look (head, hair, beard). Every part you select shows its settings on the right; [b]Add ▾[/b] adds a part to it.",
+        "Select a shot and click [b]+ Person[/b]. With the person selected, [b]Click its path on the map[/b] and click the points where they go; [kbd]Esc[/kbd] ends it. [b]Path clicks[/b] sets how fast they go, which gives each point its second. Drag a point to move it, with [kbd]Shift[/kbd] to move it up or down.",
+        "[b]+ Voice[/b]: choose a .wav, .ogg or .mp3 and write out its [b]Words[/b]. The lips follow the sound and the words, and the words are the subtitle. For a narrator or somebody on the radio set how it sounds to [code]over[/code] or [code]radio[/code]: they need not be in the shot.",
+        "[b]+ Face[/b], [b]+ Look[/b], [b]+ Move[/b] and [b]+ Hand[/b] set the expression, where eyes and head turn, what the body does and what a hand reaches for, each from a second on. [b]+ Shooting[/b] makes them shoot at a person, a thing or a spot.",
+        "[b]+ Voice / action[/b] on the shot adds anything else that happens: explosions, fire, somebody dies, a title, music, the weather or the hour. [b]Waits for[/b] starts it when something else has happened, such as [code]dead:ben[/code] or [code]broken:barrel[/code].",
+        "[b]+ Camera key[/b] adds where the camera is and what it looks at. [b]Camera rides on[/b] lets it go along with somebody or a machine; [b]Sharp[/b] keeps one of them sharp and the rest soft.",
+        "Press [b]Play[/b]. [b]Through the camera[/b] shows what the film shows; without it you fly round the scene. Drag the bars and points in the timeline to change when things happen.",
+        "The button at the top right says [b]OK[/b], or how many problems there are; click it for the list. [b]Save[/b] writes the scene and copies its sounds beside it. Drop the file on the game's [code]play_cutscene.bat[/code] to play it."
+       ],
+       "ctl": [
+        [
+         "⌖",
+         "flies to the stage of the shot"
+        ],
+        [
+         "Place",
+         "where a shot plays. All positions in the shot are metres from it: forward, right, up"
+        ],
+        [
+         "Scenery sets",
+         "a group of things (walls, floors, crates) that several shots use"
+        ],
+        [
+         "Sky",
+         "the game's sky, or space with stars and a planet"
+        ],
+        [
+         "Sits in / Goes with",
+         "puts somebody in a seat of a machine, or lets them move along with somebody or something"
+        ],
+        [
+         "All shots",
+         "goes on with the next shot instead of repeating this one"
+        ]
+       ],
+       "tips": [
+        "A scene can be anywhere: give the place a height and build the floor out of boxes in a scenery set. The space station does that.",
+        "The preview shows at most 12 zombies and simple effects. The game shows all of them, its own explosions and its own sound.",
+        "The scene is not part of the map. It has its own undo buttons, and stays open when you open another map.",
+        "A new scene needs a version of Rust Royale that knows free scenes; its cutscene.md describes every word of the file.",
+        "An AI assistant can write scenes too: [code]scene_open[/code], [code]scene_get[/code], [code]scene_set[/code], [code]scene_preview[/code], [code]scene_save[/code]."
+       ],
+       "media": [
+        {
+         "p": "img/scene_creator.webp",
+         "cap": "Two people talking: the cast and shots on the left, the selected person on the right, the timeline below"
+        },
+        {
+         "p": "img/scene_faces.webp",
+         "cap": "Through the camera: the lips follow the voice clip and its words"
         }
        ]
       },

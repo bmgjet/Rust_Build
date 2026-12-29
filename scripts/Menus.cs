@@ -297,6 +297,7 @@ public partial class Main
                 MC("Dig Loot Areas…", () => _digWin?.Visible == true, ToggleDigWindow),   // DigLoot.cs
                 MC("AI Zones…", () => _azWin?.Visible == true, ToggleAiZones),   // AiZones.cs
                 MC("Mission Creator (Rust Royale)…", () => _misWin?.Visible == true, ToggleMissionCreator),   // MissionCreator.cs
+                MC("Scene Creator (Rust Royale)…", () => _sceWin?.Visible == true, ToggleSceneCreator),   // SceneCreator.cs
                 MI("Add Locks Automatically…", () => LocksAutoOpen(null)),   // AutoLocks.cs
                 MC("Player Spawn Loadout…", () => _loWin?.Visible == true, ToggleLoadoutWindow),   // SpawnLoadout.cs
                 MC("Spray Decals…", () => _sprWin?.Visible == true, ToggleSprayWindow),   // SprayDecals.cs

@@ -36,7 +36,7 @@ public partial class Main
     sealed class FaClip { public string Name; public float Length; public bool Loop; public List<(string path, int attr, float[] v)> Tracks = new(); }
 
     /// <summary>Clips by name from the packs.</summary>
-    unsafe Dictionary<string, FaClip> FaRead(IEnumerable<string> names)
+    unsafe Dictionary<string, FaClip> FaRead(IEnumerable<string> names, bool everywhere = false)   // everywhere: in any of the player's files, not only those known here
     {
         var res = new Dictionary<string, FaClip>(StringComparer.Ordinal);
         var guids = new HashSet<AssetGuid>(); var want = new HashSet<string>(StringComparer.Ordinal);
@@ -51,7 +51,7 @@ public partial class Main
             var entries = p.Entries;
             for (int i = 0; i < entries.Length; i++)
             {
-                if (entries[i].Kind != CookedKind.Clip || entries[i].IsTombstone || !guids.Contains(entries[i].Id.Guid)) continue;
+                if (entries[i].Kind != CookedKind.Clip || entries[i].IsTombstone || !guids.Contains(entries[i].Id.Guid) && !(everywhere && (_ferrite.PathOf(p, i) ?? "").Contains("/Player/", StringComparison.OrdinalIgnoreCase))) continue;
                 var blob = _ferrite.ReadBlob(p, i);
                 if (blob == null) continue;
                 using var pin = _ferrite.Pin(blob);

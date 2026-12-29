@@ -219,6 +219,7 @@ public partial class Main
         McpToolsDuplicate(); // McpToolsDuplicate.cs
         McpToolsBlockSockets(); // McpToolsBlockSockets.cs
         McpToolsMarkers();  // McpToolsMarkers.cs
+        McpToolsScene();    // McpToolsScene.cs: cut scenes
         McpToolsJobs();
         _mcpToolMap = _mcpTools.ToDictionary(t => t.Name);
     }

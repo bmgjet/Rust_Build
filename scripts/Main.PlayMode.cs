@@ -490,6 +490,7 @@ public partial class Main
         CustomPrefabCreateTick((float)delta); PpLap(22);   // CustomPrefabCreateUi.cs / PrefabBrush.cs: region drawing, placement window, brush ring
         RelayTick(delta); PpLap(23);   // RelayServer.cs: relay receiver / RCON / live world (before DemoTick: sets the live view time)
         if (CinemaTick(delta)) return;   // CinemaPlay.cs: cinematic preview / recording drives the camera
+        if (SceneCamTick()) return;   // SceneCreatorPlay.cs: seeing through the camera of a cut scene
         if (DemoTick(delta)) return;   // DemoPlayer.cs: demo playback camera
         PpLap(36);
         if (_playMode) { PlayProcess((float)delta); return; }
