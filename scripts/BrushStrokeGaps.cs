@@ -66,13 +66,7 @@ public partial class Main
         finally { _skDefer = outer; _smudgeDelta = smudge; }
         _skLast = p;
         if (outer || _skI0 > _skI1) return;
-        RecomputeDecimated();
-        int sc = Step * Chunk, m = 3 * Step;
-        int jmin = System.Math.Max(0, (_skJ0 - m) / sc), jmax = System.Math.Min(_chunksX - 1, System.Math.Max(0, _skJ1 + m) / sc);
-        int imin = System.Math.Max(0, (_skI0 - m) / sc), imax = System.Math.Min(_chunksX - 1, System.Math.Max(0, _skI1 + m) / sc);
-        for (int cz = imin; cz <= imax; cz++)
-            for (int cx = jmin; cx <= jmax; cx++)
-                RebuildChunk(cx, cz);
+        SculptedRect(_skI0, _skI1, _skJ0, _skJ1);   // TerrainStrokeMesh.cs
     }
 
 

@@ -1022,6 +1022,7 @@ public partial class Main
         _status.Text = "placed " + System.IO.Path.GetFileName(_placePath) + $" at ({rootXf.Origin.X:F0},{rootXf.Origin.Y:F0},{-rootXf.Origin.Z:F0})  total new={_newPlacements.Count}";
         GD.Print($"[place] PLACED {_placePath} at ({rootXf.Origin.X:F1},{rootXf.Origin.Y:F1},{rootXf.Origin.Z:F1}) yaw={yawOut:F1} totalNew={_newPlacements.Count}");
         Push(new PlaceOp(this, ins, world));
+        if (IceLakePath(ins.NewPath)) BuildWaterMeshSoon();   // WaterBuild.cs
         PrefabTerrainAfterPlace(ins);   // optional monument terrain stamp (pref), merged into this undo step
     }
 

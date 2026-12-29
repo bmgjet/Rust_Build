@@ -50,7 +50,6 @@ public partial class Main
     Godot.Environment.ReflectionSource _envBaseRefl = Godot.Environment.ReflectionSource.Bg;
     float _envBaseSkyAmb = 1f;
     string _efWaterKind;
-    float[] _envInlandSurf;   // WaterFixes hook: inland water surface per topology texel (before the +0.25 m offset)
     bool _envBaseOk; float _envBaseSunE, _envBaseAmbE, _envBaseFogD, _envBaseSky; Color _envBaseSunC, _envBaseFogC;
     (float, float, float, float, float, float, Color, Color) _envApplied;
     CanvasLayer _uwLayer; ColorRect _uwRect; ShaderMaterial _uwMat;
@@ -212,10 +211,10 @@ public partial class Main
             {
                 int i = Math.Clamp((int)((p.Z + half) / mps), 0, tr - 1) * tr + Math.Clamp((int)((p.X + half) / mps), 0, tr - 1);
                 if (p.Y < 0f && _oceanFinal != null && _oceanFinal.Length == tr * tr && _oceanFinal[i]) { kind = "ocean"; return -p.Y; }
-                if (_inlandFinal != null && _envInlandSurf != null && _inlandFinal.Length == tr * tr && _envInlandSurf.Length == tr * tr && _inlandFinal[i]
+                if (_inlandFinal != null && _envSurfRow?.Length == tr + 1 && _inlandFinal.Length == tr * tr && _inlandFinal[i]
                     && GodotObject.IsInstanceValid(_inlandWaterNode) && _inlandWaterNode.Visible)
                 {
-                    float s = _envInlandSurf[i] + 0.25f;
+                    float s = EnvInlandSurf(i) + 0.25f;   // WaterBuild.cs
                     if (p.Y < s && p.Y > SampleTerrain(p.X, p.Z) - 1f) { kind = (_topo[i] & LakeBit) != 0 ? "lake" : "river"; return s - p.Y; }
                 }
             }

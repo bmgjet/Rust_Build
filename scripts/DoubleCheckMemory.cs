@@ -165,7 +165,7 @@ public partial class Main
                     if (d[r * n + k] < 128 && new Vector2(x - c.X, z - c.Z).Length() < 150f) { d[r * n + k] = 255; filled++; }
                 }
             for (int q = 0; q < 3; q++) { int r0 = n / 4 + q * n / 5, k0 = n / 3 + q * 7; for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++) { d[(r0 + a) * n + k0 + b] = 0; cut++; } }
-            _alphaTex = null; UpdateShaderTerrainTextures();
+            UpdateShaderTerrainTextures();
         }
         return $"ok rocks={rocks.Count} props={props.Count} monument={(mons.Count > 0 ? InstPath(mons[0]) : "-")} filled={filled} near {(mons.Count > 1 ? InstPath(mons[1]) : "-")} cut={cut}";
     }

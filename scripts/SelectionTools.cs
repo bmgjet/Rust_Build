@@ -404,11 +404,11 @@ public partial class Main
             ins.Node.GlobalTransform = after;
             ins.Modified = true;
             ops.Add(new TransformOp(this, ins, before, after));
-            if (IsTriggerVolume(PathOf(ins))) trig = true;
+            if (WaterPrefab(PathOf(ins))) trig = true;
         }
         if (ops.Count == 0) return 0;
         Push(ops.Count == 1 && !label.StartsWith("AI: ") ? ops[0] : new CompositeOp(label, ops));   // AI edits keep their "AI: …" label in the undo history
-        if (trig) { RebuildWaterCullVolumes(); BuildWaterMesh(); }
+        if (trig) { RebuildWaterCullVolumes(); BuildWaterMeshSoon(); }
         if (_selected != null) SetPrimaryBox(_selected);
         _inspPopulatedFor = null;   // re-read the numeric fields next frame
         return ops.Count;

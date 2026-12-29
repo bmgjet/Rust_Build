@@ -281,34 +281,25 @@ public partial class Main
         float rTex = _paintRadius / mps;
         int cc = (int)System.Math.Floor((wx + size * 0.5f) / mps), cr = (int)System.Math.Floor((wz + size * 0.5f) / mps);
         int r = (int)System.Math.Ceiling(rTex);
-        var src = new Dictionary<int, byte>();
-        byte Get(int idx) => src.TryGetValue(idx, out var b) ? b : data[idx];
-        var writes = new List<(int idx, byte v)>();
-        for (int row = cr - r; row <= cr + r; row++)
+        // every cell reads the weights from before the dab
+        int r0 = System.Math.Max(1, cr - r), r1 = System.Math.Min(res - 2, cr + r), c0 = System.Math.Max(1, cc - r), c1 = System.Math.Min(res - 2, cc + r), w = c1 - c0 + 1;
+        if (r0 > r1 || c0 > c1) return;
+        if (_paintTouched != null) { if (biome) StkCapturePlane(data, res, chans, r0, r1, c0, c1); else StkCaptureSplat(r0, r1, c0, c1); }   // TerrainFast.cs: stroke undo snapshot
+        var fall = new float[(r1 - r0 + 1) * w]; var next = new byte[fall.Length * chans];
+        System.Threading.Tasks.Parallel.For(r0, r1 + 1, row =>
         {
-            if (row < 1 || row >= res - 1) continue;
-            for (int col = cc - r; col <= cc + r; col++)
-            {
-                if (col < 1 || col >= res - 1) continue;
-                float fall = BrushFalloff(col - cc, row - cr, rTex) * _paintOpacity * _strokeK;
-                if (fall <= 1e-4f) continue;
-                for (int j = 0; j < chans; j++)
+            int f = (row - r0) * w;
+            for (int col = c0; col <= c1; col++) fall[f + col - c0] = BrushFalloff(col - cc, row - cr, rTex) * _paintOpacity * _strokeK;
+            for (int j = 0; j < chans; j++)
+                for (int col = c0; col <= c1; col++)
                 {
-                    int b0 = j * plane;
-                    float avg = 0f;
-                    for (int a = -1; a <= 1; a++) for (int c = -1; c <= 1; c++) avg += Get(b0 + (row + a) * res + col + c);
-                    avg /= 9f;
-                    int idx = b0 + row * res + col;
-                    float cur = Get(idx);
-                    byte nv = (byte)System.Math.Clamp(Mathf.Round(cur + (avg - cur) * fall), 0f, 255f);
-                    if (nv != data[idx]) writes.Add((idx, nv));
+                    int idx = j * plane + row * res + col; float k = fall[f + col - c0], cur = data[idx];
+                    if (k <= 1e-4f) { next[j * fall.Length + f + col - c0] = data[idx]; continue; }
+                    int sum = 0;
+                    for (int a = -res; a <= res; a += res) sum += data[idx + a - 1] + data[idx + a] + data[idx + a + 1];
+                    next[j * fall.Length + f + col - c0] = (byte)System.Math.Clamp(Mathf.Round(cur + (sum / 9f - cur) * k), 0f, 255f);
                 }
-            }
-        }
-        foreach (var (idx, v) in writes)
-        {
-            if (_paintTouched != null && !_paintTouched.ContainsKey(idx)) _paintTouched[idx] = data[idx];
-            data[idx] = v;
-        }
+        });
+        for (int j = 0; j < chans; j++) for (int row = r0; row <= r1; row++) System.Buffer.BlockCopy(next, j * fall.Length + (row - r0) * w, data, j * plane + row * res + c0, w);
     }
 }

@@ -156,6 +156,7 @@ public partial class Main
         if (_topoMap?.data != null)
         {
             int r0 = Math.Max(0, cr - r - 1), r1 = Math.Min(tr - 1, cr + r + 1), c0 = Math.Max(0, cc - r - 1), c1 = Math.Min(tr - 1, cc + r + 1);
+            OverlayTouched(r0, r1, c0, c1);   // LayerOverlay.cs
             for (int row = r0; row <= r1; row++) Buffer.BlockCopy(_topo, (row * tr + c0) * 4, _topoMap.data, (row * tr + c0) * 4, (c1 - c0 + 1) * 4);
         }
     }

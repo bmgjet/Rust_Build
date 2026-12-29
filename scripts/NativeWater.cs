@@ -194,11 +194,11 @@ public partial class Main
     }
 
     // Hook (end of BuildWaterMesh): the sea mask and inland shore follow every water rebuild.
-    void NativeWaterRebuilt()
+    void NativeWaterRebuilt(byte[] mask = null, int maskRes = 0)
     {
         if (!_nwActive) return;
         if (_nwWaterOf != _waterNode) { NativeWaterApply(); return; }
-        _nwMask = NwBakeMask();
+        _nwMask = mask != null ? WtTex(_nwMask, maskRes, Image.Format.Rgh, mask) : NwBakeMask();
         _nwOceanMat?.SetShaderParameter("mask_tex", _nwMask);
         _nwRiverMat?.SetShaderParameter("sea_tex", _nwMask);
         _nwInlandMat?.SetShaderParameter("sea_tex", _nwMask);
@@ -412,9 +412,15 @@ public partial class Main
     ImageTexture NwBakeMask()
     {
         if (_heightSize <= 0) return null;
-        int tr = _topoRes;
-        bool haveMask = _oceanFinal != null && tr >= 2 && _oceanFinal.Length == tr * tr;
-        int res = haveMask ? Math.Min(tr, 1024) : 256;
+        var data = NwMaskData(_oceanFinal, _topoRes, out int res);
+        return WtTex(_nwMask, res, Image.Format.Rgh, data);
+    }
+
+    // Any thread (WaterBuild.cs).
+    byte[] NwMaskData(bool[] ocean, int tr, out int side)
+    {
+        bool haveMask = ocean != null && tr >= 2 && ocean.Length == tr * tr;
+        int res = side = haveMask ? Math.Min(tr, 1024) : 256;
         float half = _heightSize * 0.5f, mps = (float)_heightSize / Math.Max(tr, 1), pxm = _heightSize / (float)res;
         int n = res * res;
         // per pixel: the ocean topology mask, low ground (any corner below ~sea level), water-cull volumes
@@ -432,7 +438,7 @@ public partial class Main
                 low[i] = lo < 0.25f;
                 depth[i] = Math.Clamp(-h, 0f, NwDepthRange);
                 int col = Math.Clamp((int)((wx + half) / _heightSize * tr), 0, tr - 1);
-                if (haveMask) { sea[i] = _oceanFinal[row * tr + col]; cull[i] = InsideCull((col + 0.5f) * mps - half, 0f, (row + 0.5f) * mps - half); }
+                if (haveMask) { sea[i] = ocean[row * tr + col]; cull[i] = InsideCull((col + 0.5f) * mps - half, 0f, (row + 0.5f) * mps - half); }
                 else sea[i] = px == 0 || py == 0 || px == res - 1 || py == res - 1 ? low[i] : false;   // no topology: low ground reached from the map edge
             }
         });
@@ -459,8 +465,7 @@ public partial class Main
             BitConverter.TryWriteBytes(new Span<byte>(data, i * 4, 2), (System.Half)depth[i]);
             BitConverter.TryWriteBytes(new Span<byte>(data, i * 4 + 2, 2), (System.Half)(dist[i] >= 0 ? 1f : 0f));
         }
-        var img = Image.CreateFromData(res, res, false, Image.Format.Rgh, data);
-        return img == null ? null : ImageTexture.CreateFromImage(img);
+        return data;
     }
 
     // One tensor grid: the same 1-D coordinate list on both axes (uniform near 0, geometric to the horizon), so

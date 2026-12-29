@@ -113,7 +113,7 @@ public partial class Main
                     // one next to the bank would pull the edge of the water down
                     float g = HeightBilinear(x, z);
                     for (int a = -1; a <= 1 && g >= setH; a++) for (int b = -1; b <= 1; b++) g = Math.Min(g, HeightBilinear(Math.Clamp(x + a * mps, -half, half), Math.Clamp(z + b * mps, -half, half)));
-                    if (g >= setH) { if (level) live[k] = _wmSnap.Snap[k]; continue; }   // not the level an earlier, farther dab left here
+                    if (g >= setH) { if (level) live[k] = _wmSnap[k]; continue; }   // not the level an earlier, farther dab left here
                 }
                 live[k] = v;
             }
@@ -126,7 +126,7 @@ public partial class Main
     {
         _paintTouched = null; _wmStroke = null;
         var st = _wmSnap;
-        if (!st.On || _wmLive == null || st.Snap.Length != _wmLive.Length) { st.Reset(); return; }
+        if (!st.On || _wmLive == null || st.Length != _wmLive.Length) { st.Reset(); return; }
         int n = StkDiff(st, _wmLive, out var idx, out var olds, out var news, out _, out _, out _, out _);
         st.Reset();
         if (n > 0) Push(new WaterMapOp(this, "water map paint", idx, olds, news));
@@ -163,7 +163,7 @@ public partial class Main
             if (data == null) return top;
             float mps = _heightSize / (res - 1f);
             int c = (int)MathF.Round((x + half) / mps), r = (int)MathF.Round((half - z) / mps), k = r * res + c;
-            short v = stroke && r >= _wmSnap.R0 && r <= _wmSnap.R1 && c >= _wmSnap.C0 && c <= _wmSnap.C1 ? _wmSnap.Snap[k] : WmS(data)[k];
+            short v = stroke && r >= _wmSnap.R0 && r <= _wmSnap.R1 && c >= _wmSnap.C0 && c <= _wmSnap.C1 ? _wmSnap[k] : WmS(data)[k];
             return v == 0 ? top : Math.Max(top, WmH(v));
         }
         if (o.Y <= Top(o.X, o.Z)) return ok;   // looking up from under water

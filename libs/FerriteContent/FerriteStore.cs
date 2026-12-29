@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Runtime.InteropServices;
 using System.Text;
 using Ferrite.Content.Format;
@@ -191,6 +192,13 @@ public sealed class FerriteStore : IDisposable
     /// <summary>Pin a blob so ref-struct views (StringPoolView, CookedAsset, ...) can point into it safely.</summary>
     public PinnedBlob Pin(byte[] data) => data == null ? null : new PinnedBlob(data);
 
+    // A blob that lets its bytes go when it is disposed and reads the entry again if something still asks for them.
+    public PinnedBlob PinEntry(ContentPack pack, int entry)
+    {
+        var data = ReadBlob(pack, entry);
+        return data == null ? null : new PinnedBlob(data, () => ReadBlob(pack, entry));
+    }
+
     /// <summary>Walk every live entry of every pack (client first).</summary>
     public void ForEachEntry(Action<ContentPack, int, string, CookedKind> action)
     {
@@ -227,33 +235,55 @@ public sealed class PinnedBlob : IDisposable
 {
     GCHandle _handle;   // not readonly: Free() must clear this field, not a defensive copy (double Dispose threw)
 
-    public byte[] Data { get; }
+    byte[] _data;                    // null while disposed and re-readable
+    readonly System.Func<byte[]> _again;
+    long _len;
+    public bool Released { get; private set; }   // disposed at least once: whoever makes it read again lets it go again
 
-    public long Length => Data.Length;
+    public byte[] Data { get { lock (_lock) { Load(); return _data; } } }
+
+    public long Length => Volatile.Read(ref _len);
 
     // A disposed blob that is still referenced (lazy readers such as sound / particle markers kept by placed prefabs)
     // pins itself again on first use instead of throwing "Handle is not initialized"; the finalizer unpins it later.
+    // One made by PinEntry reads its bytes again first: the markers of a big map kept 450 MB of prefab files in memory.
     public unsafe byte* Pointer
     {
         get
         {
-            if (!_handle.IsAllocated)
-                lock (_lock)
-                    if (!_handle.IsAllocated) { _handle = GCHandle.Alloc(Data, GCHandleType.Pinned); GC.ReRegisterForFinalize(this); }
-            return (byte*)_handle.AddrOfPinnedObject();
+            lock (_lock)
+            {
+                if (!_handle.IsAllocated) { Load(); _handle = GCHandle.Alloc(_data, GCHandleType.Pinned); GC.ReRegisterForFinalize(this); }
+                return (byte*)_handle.AddrOfPinnedObject();
+            }
         }
     }
     readonly object _lock = new();
 
-    internal PinnedBlob(byte[] data)
+    // Readers take Pointer before Length: bytes that cannot be read again (or are another build's) give an empty blob.
+    void Load()
     {
-        Data = data;
+        if (_data != null) return;
+        byte[] d = null;
+        try { d = _again(); } catch (System.Exception) { }
+        if (d == null || d.Length != _len) { d = System.Array.Empty<byte>(); Volatile.Write(ref _len, 0); }
+        _data = d;
+    }
+
+    internal PinnedBlob(byte[] data, System.Func<byte[]> again = null)
+    {
+        _data = data; _len = data.Length; _again = again;
         _handle = GCHandle.Alloc(data, GCHandleType.Pinned);
     }
 
     public void Dispose()
     {
-        lock (_lock) if (_handle.IsAllocated) _handle.Free();
+        lock (_lock)
+        {
+            if (_handle.IsAllocated) _handle.Free();
+            Released = true;
+            if (_again != null && _len > 0) _data = null;
+        }
         GC.SuppressFinalize(this);
     }
 

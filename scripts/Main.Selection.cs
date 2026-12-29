@@ -1166,6 +1166,7 @@ public partial class Main
         }
         GD.Print($"deleted {ops.Count} prefab(s)");
         Select(null);
+        if (targets.Exists(i => WaterPrefab(PathOf(i)))) { RebuildWaterCullVolumes(); BuildWaterMeshSoon(); }   // WaterBuild.cs
         if (ops.Count > 0) Push(ops.Count == 1 ? ops[0] : new CompositeOp("delete", ops));
     }
 

@@ -44,7 +44,7 @@ public partial class Main
     // Chunks under the segment a→b grown by the brush radius (RebuildChunksAround for a whole segment, each chunk once).
     void PsRebuildChunks(Vector2 a, Vector2 b)
     {
-        if (_chunks == null || _heightRes < 2) return;
+        if (_chunks == null || _heightRes < 2 || !ChunkColours) return;
         float mpsH = _heightSize / (float)(_heightRes - 1), half = _heightSize * 0.5f;
         int rH = (int)System.Math.Ceiling(_paintRadius / mpsH) + 3 * Step, sc = Step * Chunk;
         int j0 = (int)System.Math.Round((Mathf.Min(a.X, b.X) + half) / mpsH) - rH, j1 = (int)System.Math.Round((Mathf.Max(a.X, b.X) + half) / mpsH) + rH;

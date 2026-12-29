@@ -23,7 +23,7 @@ public partial class Main
     float _condHMin = 0f, _condHMax = 500f, _condSMin = 0f, _condSMax = 90f, _condSplatThr = 0.5f;
     int _condSplatLimit, _condSplatBlock, _condBiomeLimit, _condBiomeBlock, _condTopoLimit, _condTopoBlock;   // bitmasks
     bool _condActive;                      // set while a conditional stroke runs the base Paint / Erase code
-    Dictionary<int, bool> _condCache; object _condOwner;   // per-stroke predicate cache, keyed by the stroke's touched dict
+    byte[] _condCache; object _condOwner;   // per-stroke predicate cache, keyed by the stroke's touched dict
 
     // ---- UI ----
     VBoxContainer _painterExtrasBody, _painterExtrasTopoBox, _painterExtrasReplBox;
@@ -54,17 +54,23 @@ public partial class Main
         finally { _condActive = false; _paintTool = saved; }
     }
 
+    readonly object _condLock = new();   // painter rows run on all cores
     // Per-texel stroke weight multiplier (1 = paint, 0 = skip). type = paint layer type, (col,row) a texel of that map.
     float CondMask(int type, int col, int row, int res)
     {
         if (!_condActive) return 1f;
         object owner = type == 3 ? _topoTouched : type == 4 ? _customTopoTouched : _paintTouched;
-        if (_condCache == null || !ReferenceEquals(owner, _condOwner)) { _condCache = new(); _condOwner = owner; }
+        byte[] cache = null;
+        if (owner != null) lock (_condLock)
+        {
+            if (_condCache == null || !ReferenceEquals(owner, _condOwner) || _condCache.Length != res * res) { _condCache = new byte[res * res]; _condOwner = owner; }
+            cache = _condCache;
+        }
         int idx = row * res + col;
-        if (owner != null && _condCache.TryGetValue(idx, out bool ok)) return ok ? 1f : 0f;
+        if (owner != null && cache[idx] != 0) return cache[idx] - 1f;   // 1 = skip, 2 = paint
         float size = type == 0 ? _splatSize : _heightSize, mps = size / res;
-        ok = CondPassWorld((col + 0.5f) * mps - size * 0.5f, (row + 0.5f) * mps - size * 0.5f);   // brush25: texel centre
-        if (owner != null) _condCache[idx] = ok;
+        bool ok = CondPassWorld((col + 0.5f) * mps - size * 0.5f, (row + 0.5f) * mps - size * 0.5f);   // brush25: texel centre
+        if (owner != null) cache[idx] = ok ? (byte)2 : (byte)1;
         return ok ? 1f : 0f;
     }
 
@@ -355,20 +361,20 @@ public partial class Main
                     {
                         int jmin = System.Math.Clamp(c0 * num / res / sc, 0, m._chunksX - 1), jmax = System.Math.Clamp(c1 * num / res / sc, 0, m._chunksX - 1);
                         int imin = System.Math.Clamp(r0 * num / res / sc, 0, m._chunksX - 1), imax = System.Math.Clamp(r1 * num / res / sc, 0, m._chunksX - 1);
-                        m.RebuildChunkRect(imin, imax, jmin, jmax);
+                        m.PaintedChunks(imin, imax, jmin, jmax);
                     }
                     float mps = m._splatSize / (float)res, h0 = m._splatSize * 0.5f;
-                    m.RebakeAlbedoRect(-h0 + c0 * mps, -h0 + (c1 + 1) * mps, -h0 + r0 * mps, -h0 + (r1 + 1) * mps);
+                    m.RebakeAlbedoRect(-h0 + c0 * mps, -h0 + (c1 + 1) * mps, -h0 + r0 * mps, -h0 + (r1 + 1) * mps, 1);
                     break;
                 }
                 case 1:
                 case 2:
                 {
                     float mps = m._heightSize / (float)res, h0 = m._heightSize * 0.5f;
-                    m.RebakeAlbedoRect(-h0 + c0 * mps, -h0 + (c1 + 1) * mps, -h0 + r0 * mps, -h0 + (r1 + 1) * mps);
+                    m.RebakeAlbedoRect(-h0 + c0 * mps, -h0 + (c1 + 1) * mps, -h0 + r0 * mps, -h0 + (r1 + 1) * mps, kind == 1 ? 2 : 4);
                     break;
                 }
-                case 3: m.BuildWaterMesh(); break;   // ocean mask follows topology
+                case 3: m.BuildWaterMeshSoon(); break;   // ocean mask follows topology
                 default: m._customTopoDirty = true; break;
             }
             if (m._layerViewOn && m._layerViewMode == kind + 1) m.SetLayerView(m._layerViewMode);   // refresh the false-colour overlay

@@ -268,6 +268,7 @@ public partial class Main
                     if (it.Has("grade") || it.Has("skin") || it.Has("colour"))
                         try { McpBlockEdit(ins, it, blockOps, errs, $"item {k}"); } catch (McpArgException e) { errs.Add((JsonNode)$"item {k}: {e.Message}"); }
                     if (path.Contains("/monument/")) mons.Add(ins);
+                    if (IceLakePath(path)) vol = true;   // WaterBuild.cs
                 }
                 if (placed.Count > 0) Push(new CompositeOp("AI: place prefabs", new List<IUndoable> { new ScatterOp(this, placed, world) }.Concat(blockOps).ToList()));
                 if (vol) { RebuildWaterCullVolumes(); BuildWaterMesh(); }
@@ -390,7 +391,7 @@ public partial class Main
                     if (_selected == ins || _selection.Contains(ins)) Select(null);
                 }
                 if (ops.Count > 0) Push(new CompositeOp($"AI: delete ({ops.Count})", ops));
-                if (targets.Any(i => IsTriggerVolume(InstPath(i)))) { RebuildWaterCullVolumes(); BuildWaterMesh(); }
+                if (targets.Any(i => WaterPrefab(InstPath(i)))) { RebuildWaterCullVolumes(); BuildWaterMesh(); }
                 var o = new JsonObject { ["deleted"] = ops.Count };
                 if (skipped > 0) o["skipped_hidden_or_locked"] = skipped;
                 if (errs.Count > 0) o["errors"] = errs;

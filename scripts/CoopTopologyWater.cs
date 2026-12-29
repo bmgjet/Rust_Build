@@ -25,7 +25,7 @@ public partial class Main
     void CoopTopologyWaterSnap()
     {
         var t = _topo;
-        if (t == null) { _coopFixesWater = null; return; }
+        if (t == null || !CoopActive) { _coopFixesWater = null; return; }   // the first co-op change then rebuilds once
         if (_coopFixesWater == null || _coopFixesWater.Length != t.Length) _coopFixesWater = new byte[t.Length];
         for (int i = 0; i < t.Length; i++) _coopFixesWater[i] = CoopTopologyWaterBits(t[i]);
     }

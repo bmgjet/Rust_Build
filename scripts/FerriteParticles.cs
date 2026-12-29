@@ -189,6 +189,16 @@ public partial class Main
 
     // ---- spec (FxParse parity with ferrite resolution seams) ----
 
+    // Markers read their prefab's file now and then (main thread). Once the load has let the files go, only the last few read
+    // again are kept (one prefab's effects are read one after the other).
+    readonly Queue<PinnedBlob> _fMarkerBlobs = new();
+    void FerriteMarkerBlobDone(PinnedBlob b)
+    {
+        if (b == null || !b.Released || _fMarkerBlobs.Contains(b)) return;
+        _fMarkerBlobs.Enqueue(b);
+        while (_fMarkerBlobs.Count > 8) _fMarkerBlobs.Dequeue().Dispose();
+    }
+
     unsafe FxSpec FxSpecForFerrite(FxMarker m)
     {
         var key = (m.FBlob, m.FPSIdx);
@@ -200,6 +210,7 @@ public partial class Main
             FxParseFerrite(s, ca, m);
         }
         catch (System.Exception ex) { s.Ok = false; s.Why = "parse: " + ex.Message; }
+        FerriteMarkerBlobDone(m.FBlob);
         return _fxSpecsF[key] = s;
     }
 

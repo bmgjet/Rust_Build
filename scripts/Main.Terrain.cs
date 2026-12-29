@@ -278,70 +278,6 @@ public partial class Main
         return ImageTexture.CreateFromImage(img);
     }
 
-    // Bake a world-space ocean-depth texture (R = clamp(floorDepth/fade,0,1)) from the
-    // topology mask + terrain height, so the water shader can tint shallow→deep per pixel
-    // on the cheap run-merged plane. World→texel mapping matches the shader's world→uv.
-    ImageTexture WaterDepthTex()
-    {
-        if (_waterDepthTex != null) return _waterDepthTex;
-        if (_topo == null || _topoRes < 2 || _heightSize <= 0) return null;
-        int res = 512, tr = _topoRes;
-        float half = _heightSize * 0.5f;
-        const float fade = 30f;
-        var img = Image.CreateEmpty(res, res, false, Image.Format.R8);
-        for (int py = 0; py < res; py++)
-        {
-            float wz = -half + (py + 0.5f) / res * _heightSize;
-            int trr = System.Math.Clamp((int)((wz + half) / _heightSize * tr), 0, tr - 1);
-            for (int px = 0; px < res; px++)
-            {
-                float wx = -half + (px + 0.5f) / res * _heightSize;
-                int tc = System.Math.Clamp((int)((wx + half) / _heightSize * tr), 0, tr - 1);
-                if ((_topo[trr * tr + tc] & OceanMask) == 0) continue;   // R stays 0
-                float floorH = SampleTerrain(wx, wz);
-                float d01 = Mathf.Clamp(Mathf.Max(0f, -floorH) / fade, 0f, 1f);
-                img.SetPixel(px, py, new Color(d01, 0, 0, 1));
-            }
-        }
-        _waterDepthTex = ImageTexture.CreateFromImage(img);
-        GD.Print($"[water] depth tex baked {res}² (fade={fade}m)");
-        return _waterDepthTex;
-    }
-
-    // Bake an inland-water shoreline mask (G = interior: 0 at the land boundary, 1 one+ texels in)
-    // at topology resolution, world-mapped like the depth tex. The shader multiplies alpha by it
-    // (shore_fade=1 for inland) to soften the per-texel stair-step silhouette. A boundary texel gets
-    // 0.5 so even a 1-texel pond stays visible; bilinear sampling smooths the ramp.
-    ImageTexture InlandShoreTex()
-    {
-        if (_inlandShoreTex != null) return _inlandShoreTex;
-        if (_topo == null || _topoRes < 2) return null;
-        int tr = _topoRes;
-        bool Inland(int r, int c) => r >= 0 && c >= 0 && r < tr && c < tr && (_topo[r * tr + c] & InlandMask) != 0;
-        bool Ring(int r, int c, int rad)
-        {
-            for (int dr = -rad; dr <= rad; dr++) for (int dc = -rad; dc <= rad; dc++)
-                if (!Inland(r + dr, c + dc)) return false;
-            return true;
-        }
-        var img = Image.CreateEmpty(tr, tr, false, Image.Format.Rgba8);
-        int nIn = 0;
-        for (int r = 0; r < tr; r++)
-            for (int c = 0; c < tr; c++)
-            {
-                if (!Inland(r, c)) continue;
-                nIn++;
-                // Distance-to-boundary ramp over ~3 texels (12m): boundary 0.3, 1-in 0.55, 2-in 0.8,
-                // 3+-in 1.0. A wider soft band hides the 4m per-texel stair-step silhouette better than
-                // a 1-texel feather while keeping the pool interior fully opaque.
-                float shore = Ring(r, c, 3) ? 1f : (Ring(r, c, 2) ? 0.8f : (Ring(r, c, 1) ? 0.55f : 0.3f));
-                img.SetPixel(c, r, new Color(0, shore, 0, 1));
-            }
-        _inlandShoreTex = ImageTexture.CreateFromImage(img);
-        GD.Print($"[water] inland shore mask baked {tr}² (inland texels={nIn})");
-        return _inlandShoreTex;
-    }
-
     // ShaderMaterial from res://shaders/water.gdshader with ocean- vs inland-tuned uniforms.
     Godot.Material MakeWaterMaterial(bool ocean)
     {
@@ -360,7 +296,7 @@ public partial class Main
         var m = new ShaderMaterial { Shader = sh };
         m.SetShaderParameter("map_half", _heightSize * 0.5f);
         m.SetShaderParameter("map_size", _heightSize);
-        m.SetShaderParameter("water_depth", ocean ? (WaterDepthTex() ?? BlackTex()) : (InlandShoreTex() ?? BlackTex()));
+        m.SetShaderParameter("water_depth", (Godot.Texture2D)(ocean ? _waterDepthTex : _inlandShoreTex) ?? BlackTex());
         m.SetShaderParameter("shore_fade", ocean ? 0.0 : 1.0);
         if (ocean)
         {
@@ -425,11 +361,11 @@ public partial class Main
         GD.Print($"[cull] water-cull volumes={_waterCullVolumes.Count}");
     }
 
-    // Re-cut water only when the affected instance is a trigger volume (cheap guard so ordinary
-    // prefab place/move/delete does not pay the ~100ms water rebuild).
+    // Re-cut water only when the affected instance is a trigger volume or a frozen lake (WaterBuild.cs), so an ordinary
+    // prefab place / move / delete does not start a water rebuild.
     void RebuildWaterFor(Inst ins)
     {
-        if (ins != null && IsTriggerVolume(PathOf(ins))) { if (_waterDefer > 0) { _waterPending = true; return; } RebuildWaterCullVolumes(); BuildWaterMesh(); }
+        if (ins != null && WaterPrefab(PathOf(ins))) { if (_waterDefer > 0) { _waterPending = true; return; } RebuildWaterCullVolumes(); BuildWaterMeshSoon(); }
     }
 
     // Unit-cube trigger volume at Unity-space center c, euler rot (YXZ deg), scale s → half-extents s/2.
@@ -705,7 +641,7 @@ public partial class Main
     // plus Rust's per-layer distance UV mix (TerrainConfig UVMixMult/Start/Dist) and blended per-layer normal
     // maps. Layer textures are raw Unity data (row 0 = Unity v 0), sampled at Unity (x, z) = Godot (x, -z).
     ShaderMaterial _terrainSplatMat;
-    ImageTexture _splatTex0, _splatTex1, _biomeTex, _alphaTex;
+    LiveTex _splatTex0, _splatTex1, _biomeTex, _alphaTex;   // LiveTex.cs: a stroke sends the painted rectangle only
 
     const string TerrainSplatShader = @"
 shader_type spatial;
@@ -928,98 +864,62 @@ void fragment() {
         catch (Exception e) { GD.Print($"[splat] shader build failed: {e.Message}"); _terrainSplatMat = null; return false; }
     }
 
-    // Re-pack splat (2×RGBA8), biome (RGBA8) and alpha (L8) planar byte maps into shader uniforms.
-    // Called at build and after every paint/region op (cheap: ~100 ms at 2048²).
+    // The planar byte maps as shader textures: splat 2×RGBA8, biome RGBA8 (planar Arid, Temperate, Tundra, Arctic; Jungle =
+    // 1 - sum, worked out in the shader), alpha L8. Whole maps: at build and after region ops.
+    void PackPlanes(byte[] d, int res, int first, int n, int row, int c0, int c1, Span<byte> to)
+    {
+        int plane = res * res; to.Clear();
+        for (int j = 0; j < n; j++)
+        {
+            var src = d.AsSpan((first + j) * plane + row * res + c0, c1 - c0 + 1);
+            for (int k = 0, o = j; k < src.Length; k++, o += 4) to[o] = src[k];
+        }
+    }
+
+    // t is kept while the size fits (its picture is sent again), else made new and the old one let go.
+    bool LivePut(ref LiveTex t, int res, int bpp, LiveTex.PackRow pack, string uniform)
+    {
+        if (t?.Tex != null && t.Res == res && t.Bpp == bpp) t.Update();
+        else { t?.Drop(); t = new LiveTex(res, bpp, pack); }
+        if (uniform != null && t.Tex != null) _terrainSplatMat.SetShaderParameter(uniform, t.Tex);
+        return t.Tex != null;
+    }
+
     bool UpdateShaderTerrainTextures()
     {
         if (_terrainSplatMat == null || _splat == null || _splatRes < 2) return false;
-        int sr = _splatRes, plane = sr * sr;
-        var d0 = new byte[plane * 4]; var d1 = new byte[plane * 4];
-        for (int idx = 0; idx < plane; idx++)
-        {
-            int o = idx * 4;
-            d0[o] = _splat[idx]; d0[o + 1] = _splat[plane + idx]; d0[o + 2] = _splat[2 * plane + idx]; d0[o + 3] = _splat[3 * plane + idx];
-            d1[o] = _splat[4 * plane + idx]; d1[o + 1] = _splat[5 * plane + idx]; d1[o + 2] = _splat[6 * plane + idx]; d1[o + 3] = _splat[7 * plane + idx];
-        }
-        _shSplat0 = d0; _shSplat1 = d1; _shBiome = null;
-        var t0 = ImageTexture.CreateFromImage(Image.CreateFromData(sr, sr, false, Image.Format.Rgba8, d0));
-        var t1 = ImageTexture.CreateFromImage(Image.CreateFromData(sr, sr, false, Image.Format.Rgba8, d1));
-        if (t0 == null || t1 == null) return false;
-        _terrainSplatMat.SetShaderParameter("splat0", t0); _splatTex0 = t0;
-        _terrainSplatMat.SetShaderParameter("splat1", t1); _splatTex1 = t1;
+        if (!LivePut(ref _splatTex0, _splatRes, 4, (r, c0, c1, to) => PackPlanes(_splat, _splatRes, 0, 4, r, c0, c1, to), "splat0")) return false;
+        if (!LivePut(ref _splatTex1, _splatRes, 4, (r, c0, c1, to) => PackPlanes(_splat, _splatRes, 4, 4, r, c0, c1, to), "splat1")) return false;
         if (_biomeMap?.data != null && _biomeRes >= 2)
         {
-            int br = _biomeRes, bp = br * br; var bd = new byte[bp * 4];
-            int chans = System.Math.Min(4, _biomeChannels); // planar Arid,Temperate,Tundra,Arctic (Jungle ch4 = 1-sum, computed in shader)
-            for (int idx = 0; idx < bp; idx++)
-            {
-                int o = idx * 4;
-                for (int c = 0; c < chans; c++) bd[o + c] = _biomeMap.data[c * bp + idx];
-            }
-            var bt = ImageTexture.CreateFromImage(Image.CreateFromData(br, br, false, Image.Format.Rgba8, bd));
-            if (bt != null) { _terrainSplatMat.SetShaderParameter("biome_map", bt); _biomeTex = bt; _shBiome = bd; }
+            LivePut(ref _biomeTex, _biomeRes, 4, (r, c0, c1, to) => PackPlanes(_biomeMap.data, _biomeRes, 0, Math.Min(4, _biomeChannels), r, c0, c1, to), "biome_map");
             _terrainSplatMat.SetShaderParameter("jungle_ch", _biomeChannels >= 5);   // WhitesHelpers.cs: pure-Jungle texels were drawn as Temperate
         }
         if (_alphaMap?.data != null && _alphaRes >= 2)
-        {
-            var at = ImageTexture.CreateFromImage(Image.CreateFromData(_alphaRes, _alphaRes, false, Image.Format.L8, (byte[])_alphaMap.data.Clone()));
-            if (at != null) { _terrainSplatMat.SetShaderParameter("alpha_map", at); _alphaTex = at; }
-        }
+            LivePut(ref _alphaTex, _alphaRes, 1, (r, c0, c1, to) => _alphaMap.data.AsSpan(r * _alphaRes + c0, c1 - c0 + 1).CopyTo(to), "alpha_map");
         SyncTerrainLayerMats();   // cliff/rock terrain-layer passes share these textures
         return true;
     }
 
-    // Packed copies of the shader textures, so a brush stroke only re-packs the texels it touched.
-    byte[] _shSplat0, _shSplat1, _shBiome;
+    void LiveTexturesDrop() { _splatTex0?.Drop(); _splatTex1?.Drop(); _biomeTex?.Drop(); _alphaTex?.Drop(); _splatTex0 = _splatTex1 = _biomeTex = _alphaTex = null; }
 
-    // Re-pack the world rect [wx0,wx1]×[wz0,wz1] of the splat / biome / alpha maps into the shader textures.
-    // Falls back to the full re-pack when the cached copies don't match the current maps.
-    bool UpdateShaderTerrainTexturesRect(float wx0, float wx1, float wz0, float wz1)
+    // Send the world rect [wx0,wx1]×[wz0,wz1] of the maps in `maps` (1 splat, 2 biome, 4 alpha) to the shader textures.
+    bool UpdateShaderTerrainTexturesRect(float wx0, float wx1, float wz0, float wz1, int maps = 7)
     {
         if (_terrainSplatMat == null || _splat == null || _splatRes < 2) return false;
-        int sr = _splatRes, plane = sr * sr;
-        if (_shSplat0 == null || _shSplat0.Length != plane * 4 || _splatTex0 == null || _splatTex1 == null) return UpdateShaderTerrainTextures();
-        float half = _heightSize * 0.5f;
-        void Rect(int res, float size, out int c0, out int c1, out int r0, out int r1)
+        bool Fits(LiveTex t, int res) => t?.Tex != null && t.Res == res;
+        if (!Fits(_splatTex0, _splatRes) || !Fits(_splatTex1, _splatRes)
+            || _biomeMap?.data != null && _biomeRes >= 2 && !Fits(_biomeTex, _biomeRes)
+            || _alphaMap?.data != null && _alphaRes >= 2 && !Fits(_alphaTex, _alphaRes)) return UpdateShaderTerrainTextures();
+        void Rect(LiveTex t, float size)
         {
-            float mps = size / res, h = size * 0.5f;
-            c0 = System.Math.Clamp((int)((wx0 + h) / mps) - 1, 0, res - 1); c1 = System.Math.Clamp((int)((wx1 + h) / mps) + 1, 0, res - 1);
-            r0 = System.Math.Clamp((int)((wz0 + h) / mps) - 1, 0, res - 1); r1 = System.Math.Clamp((int)((wz1 + h) / mps) + 1, 0, res - 1);
+            float mps = size / t.Res, h = size * 0.5f;
+            t.Update((int)Math.Floor((wz0 + h) / mps) - 1, (int)Math.Floor((wz1 + h) / mps) + 1, (int)Math.Floor((wx0 + h) / mps) - 1, (int)Math.Floor((wx1 + h) / mps) + 1);
         }
-        Rect(sr, _splatSize, out int sc0, out int sc1, out int sr0, out int sr1);
-        if (sc1 < sc0 || sr1 < sr0) return true;
-        for (int row = sr0; row <= sr1; row++)
-            for (int col = sc0; col <= sc1; col++)
-            {
-                int idx = row * sr + col, o = idx * 4;
-                _shSplat0[o] = _splat[idx]; _shSplat0[o + 1] = _splat[plane + idx]; _shSplat0[o + 2] = _splat[2 * plane + idx]; _shSplat0[o + 3] = _splat[3 * plane + idx];
-                _shSplat1[o] = _splat[4 * plane + idx]; _shSplat1[o + 1] = _splat[5 * plane + idx]; _shSplat1[o + 2] = _splat[6 * plane + idx]; _shSplat1[o + 3] = _splat[7 * plane + idx];
-            }
-        TexPut(_splatTex0, sr, Image.Format.Rgba8, _shSplat0);
-        TexPut(_splatTex1, sr, Image.Format.Rgba8, _shSplat1);
-        if (_biomeMap?.data != null && _biomeRes >= 2 && _biomeTex != null && _shBiome != null && _shBiome.Length == _biomeRes * _biomeRes * 4)
-        {
-            int br = _biomeRes, bp = br * br, chans = System.Math.Min(4, _biomeChannels);
-            Rect(br, _heightSize, out int bc0, out int bc1, out int br0, out int br1);
-            for (int row = br0; row <= br1; row++)
-                for (int col = bc0; col <= bc1; col++)
-                {
-                    int idx = row * br + col, o = idx * 4;
-                    for (int c = 0; c < chans; c++) _shBiome[o + c] = _biomeMap.data[c * bp + idx];
-                }
-            TexPut(_biomeTex, br, Image.Format.Rgba8, _shBiome);
-        }
-        if (_alphaMap?.data != null && _alphaRes >= 2 && _alphaTex is ImageTexture at)
-            TexPut(at, _alphaRes, Image.Format.L8, _alphaMap.data);
+        if ((maps & 1) != 0) { Rect(_splatTex0, _splatSize); Rect(_splatTex1, _splatSize); }
+        if ((maps & 2) != 0 && _biomeTex != null) Rect(_biomeTex, _heightSize);
+        if ((maps & 4) != 0 && _alphaTex != null) Rect(_alphaTex, _heightSize);
         return true;
-    }
-
-    // The picture is released at once: a stroke makes ten sets a second (50 to 200 MB each on a big map), and the garbage
-    // collector, which doesn't see their size, left them for minutes.
-    static void TexPut(ImageTexture t, int res, Image.Format f, byte[] data)
-    {
-        using var img = Image.CreateFromData(res, res, false, f, data);
-        if (img != null) t.Update(img);
     }
 
     // Live preview of a held paint stroke: the touched world rect is pushed to the terrain textures a few
@@ -1036,10 +936,10 @@ void fragment() {
         if (_lpX0 > _lpX1) return;
         double now = Time.GetTicksMsec() / 1000.0;
         if (!force && now < _lpNext) return;
-        _lpNext = now + 0.1;
+        _lpNext = now + (_terrainSplatMat != null ? 0.03 : 0.1);
         float x0 = _lpX0, x1 = _lpX1, z0 = _lpZ0, z1 = _lpZ1;
         _lpX0 = _lpZ0 = float.MaxValue; _lpX1 = _lpZ1 = float.MinValue;
-        RebakeAlbedoRect(x0, x1, z0, z1);
+        RebakeAlbedoRect(x0, x1, z0, z1, _paintLayerType switch { 0 => 1, 1 => 2, 2 => 4, _ => 7 });
     }
 
     void ApplyTerrainChunkMaterial()
@@ -1373,9 +1273,9 @@ void fragment() {
     void RebakeAlbedoWorld(float wx, float wz, float radius)
         => RebakeAlbedoRect(wx - radius, wx + radius, wz - radius, wz + radius);
 
-    void RebakeAlbedoRect(float wx0, float wx1, float wz0, float wz1)
+    void RebakeAlbedoRect(float wx0, float wx1, float wz0, float wz1, int maps = 7)
     {
-        if (_terrainSplatMat != null) { UpdateShaderTerrainTexturesRect(wx0, wx1, wz0, wz1); return; } // shader reads live byte maps — re-pack the touched rect
+        if (_terrainSplatMat != null) { UpdateShaderTerrainTexturesRect(wx0, wx1, wz0, wz1, maps); return; } // shader reads live byte maps — send the touched rect
         if (!_realTerrainTex || _albedoTex == null) return;
         int br = _bakeRes; float half = _heightSize * 0.5f;
         int bi0 = (int)((wx0 + half) / _heightSize * br), bi1 = (int)((wx1 + half) / _heightSize * br);

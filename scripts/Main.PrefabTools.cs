@@ -877,7 +877,7 @@ public partial class Main
                     }
                     if (ops.Count == 1) Push(ops[0]);
                     else if (ops.Count > 1) Push(new CompositeOp("move", ops));
-                    foreach (var kv in _dragBefore) if (IsTriggerVolume(PathOf(kv.Key))) { RebuildWaterCullVolumes(); BuildWaterMesh(); break; }
+                    foreach (var kv in _dragBefore) if (WaterPrefab(PathOf(kv.Key))) { RebuildWaterCullVolumes(); BuildWaterMeshSoon(); break; }
                     _dragBefore.Clear();
                     GzClickRelease();
                 }

@@ -15,33 +15,45 @@ namespace RustBuild;
 public partial class Main
 {
     // Stroke snapshot of one terrain array (planes × res²): Capture() copies each part of the stroke's bounding rect once, before
-    // the first write there; the snapshot belongs to one stroke (Owner = that stroke's touched-dictionary object).
+    // the first write there; the snapshot belongs to one stroke (Owner = that stroke's touched-dictionary object). Only the rect
+    // (with some room to grow) is held, and let go with the stroke: copies the size of the whole map stayed in memory.
     sealed class StrokeSnap<T> where T : unmanaged
     {
-        public T[] Snap; public object Owner; public bool On; public int R0, R1, C0, C1, Res, Planes;
-        public void Reset() { On = false; Owner = null; }
+        public object Owner; public bool On; public int R0, R1, C0, C1, Res, Planes, Length;   // Length = of the array it was taken from
+        T[] _s; int _r, _c, _h, _w;   // the block held: rows _r.., columns _c.., _h × _w
+        public void Reset() { On = false; Owner = null; if (_s != null && (long)_s.Length * System.Runtime.CompilerServices.Unsafe.SizeOf<T>() > 4 << 20) _s = null; }
+        public T this[int k] { get { int p = k / (Res * Res), q = k - p * Res * Res, r = q / Res; return _s[(p * _h + r - _r) * _w + (q - r * Res) - _c]; } }
+        public System.ReadOnlySpan<T> Row(int plane, int row, int c0, int n) => new(_s, (plane * _h + row - _r) * _w + c0 - _c, n);
         public void Capture(T[] live, int res, int planes, object owner, int r0, int r1, int c0, int c1)
         {
             r0 = System.Math.Max(0, r0); c0 = System.Math.Max(0, c0); r1 = System.Math.Min(res - 1, r1); c1 = System.Math.Min(res - 1, c1);
             if (r0 > r1 || c0 > c1 || live == null) return;
-            if (!ReferenceEquals(owner, Owner) || Snap == null || Snap.Length != live.Length || Res != res)
-            {
-                Owner = owner; On = false; Res = res; Planes = planes;
-                if (Snap == null || Snap.Length != live.Length) Snap = new T[live.Length];
-            }
+            if (!ReferenceEquals(owner, Owner) || Length != live.Length || Res != res) { Owner = owner; On = false; Res = res; Planes = planes; Length = live.Length; }
             int o0 = R0, o1 = R1, p0 = C0, p1 = C1; bool had = On;
             int n0 = had ? System.Math.Min(o0, r0) : r0, n1 = had ? System.Math.Max(o1, r1) : r1, m0 = had ? System.Math.Min(p0, c0) : c0, m1 = had ? System.Math.Max(p1, c1) : c1;
             if (had && n0 == o0 && n1 == o1 && m0 == p0 && m1 == p1) return;
-            var snap = Snap; int plane = res * res, pl = planes;
-            void Seg(int off, int a, int b) { if (b >= a) System.Array.Copy(live, off + a, snap, off + a, b - a + 1); }
+            int plane = res * res, pl = planes;
+            if (!had || n0 < _r || n1 >= _r + _h || m0 < _c || m1 >= _c + _w)
+            {
+                // half as much again on every side: a long stroke moves its block a few times, not every frame
+                int gr = 32 + (n1 - n0) / 2, gc = 32 + (m1 - m0) / 2;
+                int a0 = System.Math.Max(0, n0 - gr), a1 = System.Math.Min(res - 1, n1 + gr), b0 = System.Math.Max(0, m0 - gc), b1 = System.Math.Min(res - 1, m1 + gc);
+                int h = a1 - a0 + 1, w = b1 - b0 + 1, need = pl * h * w;
+                var old = _s; int or = _r, oc = _c, oh = _h, ow = _w;
+                var s = had || old == null || old.Length < need ? System.GC.AllocateUninitializedArray<T>(need) : old;
+                if (had) Parallel.For(o0, o1 + 1, row => { for (int p = 0; p < pl; p++) System.Array.Copy(old, (p * oh + row - or) * ow + p0 - oc, s, (p * h + row - a0) * w + p0 - b0, p1 - p0 + 1); });
+                _s = s; _r = a0; _c = b0; _h = h; _w = w;
+            }
+            var snap = _s; int br = _r, bc = _c, bh = _h, bw = _w;
             Parallel.For(n0, n1 + 1, row =>
             {
                 bool inOld = had && row >= o0 && row <= o1;
                 for (int p = 0; p < pl; p++)
                 {
-                    int off = p * plane + row * res;
-                    if (!inOld) Seg(off, m0, m1);
-                    else { Seg(off, m0, p0 - 1); Seg(off, p1 + 1, m1); }
+                    int off = p * plane + row * res, to = (p * bh + row - br) * bw - bc;
+                    void Seg(int a, int b) { if (b >= a) System.Array.Copy(live, off + a, snap, to + a, b - a + 1); }
+                    if (!inOld) Seg(m0, m1);
+                    else { Seg(m0, p0 - 1); Seg(p1 + 1, m1); }
                 }
             });
             R0 = n0; R1 = n1; C0 = m0; C1 = m1; On = true;
@@ -59,15 +71,15 @@ public partial class Main
     static int StkDiff<T>(StrokeSnap<T> st, T[] live, out int[] idx, out T[] olds, out T[] news, out int minr, out int maxr, out int minc, out int maxc) where T : unmanaged, System.IEquatable<T>
     {
         int res = st.Res, plane = res * res, rows = st.R1 - st.R0 + 1, pl = st.Planes, c0 = st.C0, c1 = st.C1, r0 = st.R0;
-        var snap = st.Snap;
+        int cw = c1 - c0 + 1;
         var cnt = new int[rows * pl]; var rmin = new int[rows]; var rmax = new int[rows];
         Parallel.For(0, rows, k =>
         {
             int lo = int.MaxValue, hi = -1;
             for (int p = 0; p < pl; p++)
             {
-                int off = p * plane + (r0 + k) * res, c = 0;
-                for (int col = c0; col <= c1; col++) if (!snap[off + col].Equals(live[off + col])) { c++; if (col < lo) lo = col; if (col > hi) hi = col; }
+                var old = st.Row(p, r0 + k, c0, cw); var now = new System.ReadOnlySpan<T>(live, p * plane + (r0 + k) * res + c0, cw); int c = 0;
+                if (!old.SequenceEqual(now)) for (int x = 0; x < cw; x++) if (!old[x].Equals(now[x])) { c++; int col = c0 + x; if (col < lo) lo = col; if (col > hi) hi = col; }
                 cnt[p * rows + k] = c;
             }
             rmin[k] = lo; rmax[k] = hi;
@@ -81,8 +93,9 @@ public partial class Main
         {
             for (int p = 0; p < pl; p++)
             {
-                int off = p * plane + (r0 + k) * res, w = start[p * rows + k];
-                for (int col = c0; col <= c1; col++) if (!snap[off + col].Equals(live[off + col])) { I[w] = off + col; O[w] = snap[off + col]; N[w] = live[off + col]; w++; }
+                if (cnt[p * rows + k] == 0) continue;
+                int off = p * plane + (r0 + k) * res + c0, w = start[p * rows + k]; var old = st.Row(p, r0 + k, c0, cw); var now = new System.ReadOnlySpan<T>(live, off, cw);
+                for (int x = 0; x < cw; x++) if (!old[x].Equals(now[x])) { I[w] = off + x; O[w] = old[x]; N[w] = now[x]; w++; }
             }
         });
         idx = I; olds = O; news = N;
@@ -94,8 +107,8 @@ public partial class Main
     {
         var st = _stkH;
         if (!st.On) return false;
-        if (_sculptTouched == null || !ReferenceEquals(st.Owner, _sculptTouched) || st.Snap.Length != _heightRaw.Length) { st.Reset(); return false; }
-        int res = _heightRes; var live = _heightRaw; var snap = st.Snap;
+        if (_sculptTouched == null || !ReferenceEquals(st.Owner, _sculptTouched) || st.Length != _heightRaw.Length) { st.Reset(); return false; }
+        int res = _heightRes; var live = _heightRaw; var snap = st;
         if (_sculptTouched.Count > 0)   // another writer used the dictionary in this stroke: hand the snapshot's texels to it
         {
             for (int i = st.R0; i <= st.R1; i++) for (int j = st.C0; j <= st.C1; j++) { int k = i * res + j; if (snap[k] != live[k]) _sculptTouched.TryAdd(k, snap[k]); }
@@ -138,8 +151,8 @@ public partial class Main
     {
         var st = _stkSplat;
         if (!st.On) return false;
-        if (_paintTouched == null || !ReferenceEquals(st.Owner, _paintTouched) || _splat == null || st.Snap.Length != _splat.Length) { st.Reset(); return false; }
-        int sr = _splatRes, plane = sr * sr; var live = _splat; var snap = st.Snap;
+        if (_paintTouched == null || !ReferenceEquals(st.Owner, _paintTouched) || _splat == null || st.Length != _splat.Length) { st.Reset(); return false; }
+        int sr = _splatRes, plane = sr * sr; var live = _splat; var snap = st;
         if (_paintTouched.Count > 0)
         {
             for (int p = 0; p < 8; p++) for (int i = st.R0; i <= st.R1; i++) for (int j = st.C0; j <= st.C1; j++) { int k = p * plane + i * sr + j; if (snap[k] != live[k]) _paintTouched.TryAdd(k, snap[k]); }
@@ -156,7 +169,7 @@ public partial class Main
         if (_realTerrainTex)
         {
             float mpsS = _splatSize / (float)sr, h0 = _heightSize * 0.5f;
-            RebakeAlbedoRect(-h0 + minc * mpsS, -h0 + (maxc + 1) * mpsS, -h0 + minr * mpsS, -h0 + (maxr + 1) * mpsS);
+            RebakeAlbedoRect(-h0 + minc * mpsS, -h0 + (maxc + 1) * mpsS, -h0 + minr * mpsS, -h0 + (maxr + 1) * mpsS, 1);
         }
         return true;
     }
@@ -172,8 +185,8 @@ public partial class Main
     {
         var st = _stkPlane;
         if (!st.On) return false;
-        if (touched == null || md?.data == null || !ReferenceEquals(st.Owner, touched) || st.Snap.Length != md.data.Length || st.Res != res) { st.Reset(); return false; }
-        var live = md.data; var snap = st.Snap; int plane = res * res;
+        if (touched == null || md?.data == null || !ReferenceEquals(st.Owner, touched) || st.Length != md.data.Length || st.Res != res) { st.Reset(); return false; }
+        var live = md.data; var snap = st; int plane = res * res;
         if (touched.Count > 0)
         {
             for (int p = 0; p < st.Planes; p++) for (int i = st.R0; i <= st.R1; i++) for (int j = st.C0; j <= st.C1; j++) { int k = p * plane + i * res + j; if (snap[k] != live[k]) touched.TryAdd(k, snap[k]); }
@@ -184,10 +197,10 @@ public partial class Main
         _paintTouched = null;
         if (n == 0) return true;
         Push(new PlanePaintOp(this, md, label, idxs, olds, news, res));
-        if (md == _alphaMap && res >= 2 && (_terrainSplatMat != null || (_realTerrainTex && _albedoTex != null)))   // as CommitPlanePaint: holes show live
+        if ((md == _alphaMap || md == _biomeMap) && res >= 2 && (_terrainSplatMat != null || (_realTerrainTex && _albedoTex != null)))   // as CommitPlanePaint: holes show live
         {
             float amps = _heightSize / (float)res, h0 = _heightSize * 0.5f;
-            RebakeAlbedoRect(-h0 + minc * amps, -h0 + (maxc + 1) * amps, -h0 + minr * amps, -h0 + (maxr + 1) * amps);
+            RebakeAlbedoRect(-h0 + minc * amps, -h0 + (maxc + 1) * amps, -h0 + minr * amps, -h0 + (maxr + 1) * amps, md == _alphaMap ? 4 : 2);
         }
         return true;
     }
@@ -197,8 +210,8 @@ public partial class Main
     {
         var st = _stkTopo;
         if (!st.On) return false;
-        if (_topoTouched == null || _topo == null || !ReferenceEquals(st.Owner, _topoTouched) || st.Snap.Length != _topo.Length) { st.Reset(); return false; }
-        var live = _topo; var snap = st.Snap; int res = st.Res;
+        if (_topoTouched == null || _topo == null || !ReferenceEquals(st.Owner, _topoTouched) || st.Length != _topo.Length) { st.Reset(); return false; }
+        var live = _topo; var snap = st; int res = st.Res;
         if (_topoTouched.Count > 0)
         {
             for (int i = st.R0; i <= st.R1; i++) for (int j = st.C0; j <= st.C1; j++) { int k = i * res + j; if (snap[k] != live[k]) _topoTouched.TryAdd(k, snap[k]); }
@@ -209,7 +222,7 @@ public partial class Main
         _topoTouched = null;
         if (n == 0) return true;
         Push(new TopoPaintOp(this, idxs, olds, news));
-        if (TopoTouchesWater(olds, news)) BuildWaterMesh();   // as CommitTopoPaint
+        if (TopoTouchesWater(olds, news)) BuildWaterMeshSoon();   // as CommitTopoPaint
         return true;
     }
 

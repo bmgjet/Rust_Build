@@ -218,6 +218,7 @@ public partial class Main
             {
                 JsonObject cam = null;
                 if (a.Has("x") || a.Has("look_at") || a.Bool("top_down", false) || a.Has("heading") || a.Has("pitch")) cam = McpCamera(a);
+                WaterFlush();   // WaterBuild.cs: no picture of water that is still being worked out
                 if (a.Has("image_height") || a.Has("aspect") || a.Has("fov")) return await McpScreenshotOffscreen(a);   // McpToolsShot.cs
                 var img = await McpWithGameDistances(McpShotGameDistances(a), () => McpCaptureView(!a.Bool("include_ui", false)));   // McpToolsShot.cs
                 if (img == null) return McpResult.Err("capture failed");

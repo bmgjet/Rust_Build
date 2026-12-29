@@ -31,12 +31,16 @@ public partial class Main
     void TerrLodQueue(int cx, int cz, ArrayMesh made = null, Godot.Collections.Array arrays = null)
     {
         if (!_tlodOff && arrays != null) _tlodArr[(cx, cz)] = (made, arrays);
+        _chunkPatched.Remove((cx, cz));   // TerrainStrokeMesh.cs: a whole mesh again
+        TerrLodTouched(cx, cz);
+        if (!_tlodOff) _tlodDirty.Add((cx, cz));
+    }
+    void TerrLodTouched(int cx, int cz)
+    {
         _ikTerrGen++;
         TerrainLayerHeightDirty();   // TerrainLayerMat.cs
         PathTerrainDirty(cx, cz);   // PathTerrainFollow.cs
         TerrainDetailDirty();   // TerrainDetail.cs
-        if (_tlodOff) return;
-        _tlodDirty.Add((cx, cz));
         _tlodEditMs = Time.GetTicksMsec();
     }
 
@@ -47,6 +51,7 @@ public partial class Main
         TerrainLayerHeightTick(); PtkSub("perf.TerrainLayerHeight");   // TerrainLayerMat.cs
         PathTerrainTick(); PtkSub("perf.PathTerrain");   // PathTerrainFollow.cs
         TerrainDetailTick(); PtkSub("perf.TerrainDetail");   // TerrainDetail.cs
+        ChunkPatchSettle();   // TerrainStrokeMesh.cs
         if (_tlodTask != null)
         {
             if (!_tlodTask.IsCompleted) return;
@@ -56,7 +61,7 @@ public partial class Main
                 {
                     if (lods == null || _chunks == null || cx >= _chunks.GetLength(0) || cz >= _chunks.GetLength(1)) continue;
                     var mi = _chunks[cx, cz];
-                    if (mi == null || !GodotObject.IsInstanceValid(mi) || mi.Mesh != am || am.GetSurfaceCount() != 1) continue;   // rebuilt meanwhile: queued again
+                    if (mi == null || !GodotObject.IsInstanceValid(mi) || mi.Mesh != am || am.GetSurfaceCount() != 1 || _chunkPatched.ContainsKey((cx, cz))) continue;   // rebuilt meanwhile: queued again
                     am.ClearSurfaces();
                     am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, lods);
                     _tlodApplied++;

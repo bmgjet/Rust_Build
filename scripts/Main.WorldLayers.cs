@@ -44,6 +44,7 @@ public partial class Main
         if (_customTopo.Count > 0) GD.Print($"[custop] loaded {_customTopo.Count} custom topology layer(s): {string.Join(", ", _customTopo.Select(c => c.name))}");
     }
 
+    readonly StrokeSnap<int> _stkCustom = new();
     void PaintCustomTopoAt(float wx, float wz)
     {
         if (_activeCustomTopo < 0 || _activeCustomTopo >= _customTopo.Count) return;
@@ -58,9 +59,9 @@ public partial class Main
         bool erase = _paintTool == 1 || StrokeInvert;   // Erase tool or Alt
         bool clearOthers = _clearOtherTopo && !erase;
         int bit = 1 << System.Math.Min(_paintLayer, 30);   // _paintLayer = the bit index (paint panel layer dropdown)
-        for (int row = cr - r; row <= cr + r; row++)
+        if (_customTopoTouched != null) _stkCustom.Capture(L.grid, tr, 1, _customTopoTouched, cr - r, cr + r, cc - r, cc + r);   // TerrainFast.cs: stroke undo snapshot
+        System.Threading.Tasks.Parallel.For(System.Math.Max(0, cr - r), System.Math.Min(tr - 1, cr + r) + 1, row =>
         {
-            if (row < 0 || row >= tr) continue;
             for (int col = cc - r; col <= cc + r; col++)
             {
                 if (col < 0 || col >= tr) continue;
@@ -72,18 +73,27 @@ public partial class Main
                 int cur = L.grid[idx];
                 int nv = erase ? cur & ~bit : clearOthers ? bit : cur | bit;
                 if (nv == cur) continue;
-                if (_customTopoTouched != null && !_customTopoTouched.ContainsKey(idx)) _customTopoTouched[idx] = cur;
                 L.grid[idx] = nv;
             }
-        }
+        });
         _customTopoDirty = true;
+        OverlayTouched(cr - r, cr + r, cc - r, cc + r);   // LayerOverlay.cs
     }
 
     void CommitCustomTopo()
     {
-        if (_customTopoTouched == null || _customTopoTouched.Count == 0) { _customTopoTouched = null; return; }
+        if (_customTopoTouched == null) return;
         int li = _activeCustomTopo;
-        if (li < 0 || li >= _customTopo.Count) { _customTopoTouched = null; return; }
+        var st = _stkCustom; bool snap = st.On && ReferenceEquals(st.Owner, _customTopoTouched) && li >= 0 && li < _customTopo.Count && st.Length == _customTopo[li].grid?.Length;
+        if (snap && _customTopoTouched.Count == 0)
+        {
+            var G = _customTopo[li]; int m = StkDiff(st, G.grid, out var ix, out var ol, out var nw, out _, out _, out _, out _);
+            st.Reset(); _customTopoTouched = null;
+            if (m > 0) Push(new CustomTopoOp($"paint custom topo '{G.name}'", this, _customTopo, li, ix, ol, nw));
+            return;
+        }
+        st.Reset();
+        if (_customTopoTouched.Count == 0 || li < 0 || li >= _customTopo.Count) { _customTopoTouched = null; return; }
         var L = _customTopo[li];
         var idxs = new int[_customTopoTouched.Count]; var olds = new int[idxs.Length]; var news = new int[idxs.Length];
         int n = 0; foreach (var kv in _customTopoTouched) { idxs[n] = kv.Key; olds[n] = kv.Value; news[n] = L.grid[kv.Key]; n++; }

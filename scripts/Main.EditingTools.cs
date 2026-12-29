@@ -323,11 +323,11 @@ public partial class Main
         foreach (var e in es)
         {
             string old = e.oldIsNew ? e.oldNewPath : pool.TryGet(e.oldId);
-            vol |= IsTriggerVolume(e.newPath) || IsTriggerVolume(old);
+            vol |= WaterPrefab(e.newPath) || WaterPrefab(old);
             sel |= e.ins == _selected || _selection.Contains(e.ins);
             if (IsMonumentMarker(e.ins.IsNew ? e.ins.NewPath : pool.TryGet(e.ins.Id))) SyncMarkerViz(e.ins);
         }
-        if (vol) { RebuildWaterCullVolumes(); BuildWaterMesh(); }
+        if (vol) { RebuildWaterCullVolumes(); BuildWaterMeshSoon(); }
         if (!sel || _selected == null) return;
         var keep = new List<Inst>(_selection);
         Select(_selected);

@@ -172,15 +172,15 @@ public partial class Main
     {
         if (_terrainSplatMat == null) return null;
         var bad = new List<string>();
-        void Cmp(string name, Texture2D t, byte[] want, int res, int bpp)
+        void Cmp(string name, LiveTex t)
         {
-            if (t == null || want == null || want.Length != res * res * bpp) return;
-            var (rows, first, bytes) = TexCheckCompare(want, TexCheckRead(t, bpp == 4 ? Image.Format.Rgba8 : Image.Format.L8), res, res, bpp);
-            if (rows > 0) bad.Add($"{name} ({res}²): {rows} rows wrong from row {first}, {bytes} bytes");
+            if (t?.Tex == null) return;
+            var (rows, first, bytes) = TexCheckCompare(t.Want(), t.Read(), t.Res, t.Res, t.Bpp);
+            if (rows > 0) bad.Add($"{name} ({t.Res}²): {rows} rows wrong from row {first}, {bytes} bytes");
         }
-        Cmp("control map 1", _splatTex0, _shSplat0, _splatRes, 4);
-        Cmp("control map 2", _splatTex1, _shSplat1, _splatRes, 4);
-        Cmp("biome map", _biomeTex, _shBiome, _biomeRes, 4);
+        Cmp("control map 1", _splatTex0);
+        Cmp("control map 2", _splatTex1);
+        Cmp("biome map", _biomeTex);
         for (int j = 0; j < 8; j++)
         {
             var t = _texCheckLayerTex[j]; int sz = _texCheckLayerSize[j];

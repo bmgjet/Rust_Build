@@ -2,6 +2,13 @@
 
 ## Next version
 
+- <b>Ice lakes are ice again</b>: no water is drawn over the frozen lakes any more. Placing, moving, copying or deleting an ice lake updates the water around it.
+- <b>No pause after painting water topology</b>: letting go of the mouse after painting Lake, River or Ocean topology stopped the editor for up to two seconds on big maps. The water is now worked out in the background, several times faster, and only when water topology really changed.
+- <b>Terrain Painter</b>: painting is much smoother on every layer, on big maps and with big brushes too. Only the painted patch is sent to the graphics card, where every step of a stroke used to send the whole map. Undo and redo of a stroke are immediate.
+- <b>Terrain Painter</b>: conditional painting and the replace, blend and custom topology brushes use all processor cores.
+- <b>Terrain Tool</b>: a stroke changes the drawn ground where the brush is, where it used to build whole pieces of it anew on every frame.
+- <b>Undo of biome painting</b> puts the colour of the ground back at once.
+- <b>Less memory</b>: on the Ferrite client a map with 86,000 prefabs needs about 2.5 GB less, and a brush stroke no longer keeps copies of the whole map in memory.
 - <b>Scene Creator (Rust Royale)</b>: <b>Tools ▸ Entities ▸ Scene Creator</b> makes cut scenes for Rust Royale and plays them on the open map. Pick the actors and their clothes, click their paths on the map, give them voice clips with lip sync, expressions, looks, moves and things to shoot at, and set cameras, machines, explosions, weather and titles on a timeline. New scenes no longer need changes in the game.
 - <b>AI assistant</b>: five new commands (scene_open, scene_get, scene_set, scene_preview, scene_save) write and show cut scenes.
 

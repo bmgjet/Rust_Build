@@ -20,7 +20,7 @@ public partial class Main
     int _tdI0 = int.MinValue, _tdJ0 = int.MinValue, _tdI1, _tdJ1;
     bool _tdDirty, _tdShown;
     ulong _tdBuiltMs;
-    Task<Godot.Collections.Array> _tdTask; int _tdTaskI0, _tdTaskJ0, _tdTaskI1, _tdTaskJ1;
+    Task<TdOut> _tdTask; int _tdTaskI0, _tdTaskJ0, _tdTaskI1, _tdTaskJ1;
     public bool TerrainDetailEnabled = true;
 
     const string TerrainDetailGlsl = @"
@@ -56,14 +56,18 @@ bool detail_cut(vec3 p) { return detail_self < 0.5 && p.x > detail_rect.x && p.x
         {
             if (!_tdTask.IsCompleted) return;
             var t = _tdTask; _tdTask = null;
-            if (t.IsCompletedSuccessfully && t.Result != null) TdApply(t.Result, mat);
+            if (t.IsCompletedSuccessfully && t.Result != null && !(t.Result.Patch && TdPatch(t.Result)))
+            {
+                if (t.Result.Arr != null) TdApply(t.Result.Arr, mat); else { _tdPos = null; _tdI0 = int.MinValue; }   // TerrainStrokeMesh.cs
+            }
         }
         bool moved = i0 != _tdI0 || j0 != _tdJ0 || i1 != _tdI1 || j1 != _tdJ1;
-        if (!moved && !(_tdDirty && Time.GetTicksMsec() - _tdBuiltMs > 150)) { if (!_tdShown) TdShow(mat); return; }
+        if (!moved && !(_tdDirty && Time.GetTicksMsec() - _tdBuiltMs > 80)) { if (!_tdShown) TdShow(mat); return; }
         _tdDirty = false; _tdBuiltMs = Time.GetTicksMsec();
         _tdTaskI0 = i0; _tdTaskJ0 = j0; _tdTaskI1 = i1; _tdTaskJ1 = j1;
         _tdI0 = i0; _tdJ0 = j0; _tdI1 = i1; _tdJ1 = j1;
-        _tdTask = Task.Run(() => TdBuild(i0, j0, i1, j1));
+        bool patch = !moved && _tdMesh?.Mesh != null && _smFmtOk >= 0 && !StrokeMeshOff;
+        _tdTask = Task.Run(() => TdMake(i0, j0, i1, j1, patch));
     }
 
     // Hook in TerrLodQueue (chunk rebuilt = terrain edited).

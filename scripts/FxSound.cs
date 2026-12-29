@@ -78,7 +78,7 @@ public partial class Main
         {
             if (live >= MaxFxSounds) break;   // big monuments: dozens of lamp hums / sentries
             s.Pending = new();
-            if (s.FBlob != null) FxSoundDefsFerrite(s);   // FerriteFx.cs: ferrite markers read defs from the cooked graph
+            if (s.FBlob != null) { FxSoundDefsFerrite(s); FerriteMarkerBlobDone(s.FBlob); }   // FerriteFx.cs: ferrite markers read defs from the cooked graph
             else foreach (var (ac, vol) in FxSoundDefsFor(s))
                 if (FxClip(ac) is { } t) s.Pending.Add((t, vol));
             live += s.Pending.Count;

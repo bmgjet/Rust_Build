@@ -468,8 +468,7 @@ partial class Main
         PinnedBlob pin = null;
         if (_ferrite.TryFindPath(path, out var pack, out int entry))
         {
-            byte[] blob = _ferrite.ReadBlob(pack, entry);
-            if (blob != null) pin = _ferrite.Pin(blob);
+            pin = _ferrite.PinEntry(pack, entry);
         }
         _fMsBlob += System.Environment.TickCount64 - t0;
         _fMissBlob++;
@@ -489,8 +488,7 @@ partial class Main
         if (_ferrite.TryFindById(new AssetId(guid, 0L), out var pack, out int entry)
             || _ferrite.TryFindByGuidOnly(guid, out pack, out entry))
         {
-            byte[] blob = _ferrite.ReadBlob(pack, entry);
-            if (blob != null) pin = _ferrite.Pin(blob);
+            pin = _ferrite.PinEntry(pack, entry);
         }
         _fMsBlob += System.Environment.TickCount64 - t0;
         _fMissBlob++;
@@ -515,10 +513,9 @@ partial class Main
                 if (kind == CookedKind.Mesh || kind == CookedKind.Clip || kind == CookedKind.GpuTexture
                     || kind == CookedKind.RenderMaterial || kind == CookedKind.AudioClip || kind == CookedKind.Text)
                 {
-                    byte[] blob = _ferrite.ReadBlob(pack, entry);
-                    if (blob != null)
+                    var pin = _ferrite.PinEntry(pack, entry);
+                    if (pin != null)
                     {
-                        var pin = _ferrite.Pin(blob);
                         _ferriteAssets[subKey] = pin;
                         _fMsBlob += System.Environment.TickCount64 - t0;
                         _fMissBlob++;
@@ -899,7 +896,7 @@ partial class Main
             if (am != null && skinRenderer && am.GetSurfaceCount() > 0) am = FerriteSkinnedPoseMesh(ca, goIndex, rendererObj, meshGuid, meshFileId, am);   // FerriteSkinPose.cs
         }
 
-        Node3D node;
+        Node3D node, leaf = null; long leafStamp = 0;   // LoadMem.cs: empty transform nodes are dropped, as on Unity
         if (am != null && am.GetSurfaceCount() > 0)
         {
             var mi = new MeshInstance3D { Name = string.IsNullOrEmpty(name) ? (am.ResourceName.Length > 0 ? "go_" + am.ResourceName : "go") : name, Mesh = am };
@@ -920,7 +917,7 @@ partial class Main
             var n3 = new Node3D { Name = name };
             n3.Transform = lt;
             parent.AddChild(n3);
-            node = n3;
+            node = leaf = n3; leafStamp = FerriteLeafStamp();
         }
         else node = (Node3D)parent;   // root without mesh: children hang off the existing root
         if (!isRoot && node is not MeshInstance3D && _nestedProxyDepth == 0 && FerriteNestedEntityPath(ca, comps, name) is string nestedPath) _ferriteNestedQ.Add((node, nestedPath, nestedPath == HumanNpcSuit(name)));
@@ -939,28 +936,8 @@ partial class Main
                 _fxMarkers.Add(new FxMarker { Node = node, IsRoot = isRoot, FBlob = blob, FPSIdx = psObj, FPSRIdx = psrObj });
         }
 
-        // script name meta (MonoBehaviour -> ScriptIndex path), best effort
-        if (node != null && _ferriteSi != null)
-        {
-            var si = FerriteSiView();
-            if (si.IsValid)
-            {
-                for (int c = 0; c < comps.Length; c++)
-                {
-                    int co = comps[c];
-                    var ob = ca.Object(co);
-                    if (ob.ClassId != ClMonoBehaviour || ob.Script < 0 || !ca.TryGetScript(co, out var scriptGuid)) continue;
-                    if (si.TryGetScript(scriptGuid, out var scriptPath, out _))
-                    {
-                        node.SetMeta("script", Encoding.UTF8.GetString(scriptPath.ToArray()));
-                        break;
-                    }
-                }
-            }
-        }
-
         var kids = ca.ChildrenOf(goIndex);
-        if (kids.Length == 0) return;
+        if (kids.Length == 0) { if (leaf != null) PruneFerriteLeaf(leaf, leafStamp); return; }
         // Rust stacks foo_LOD0/_LOD1/… at one transform: keep LOD0. An LOD set with no LOD0 sibling (the
         // game swaps its base level in at runtime) keeps its lowest level instead — OrphanLodKeep parity.
         var kidNames = new string[kids.Length];
@@ -1007,7 +984,12 @@ partial class Main
             }
             FerriteBuildGo(ca, blob, fx, child, node, false, ref budget);
         }
+        if (leaf != null) PruneFerriteLeaf(leaf, leafStamp);
     }
+
+    // Registered by nothing and nothing below it (an 8 km map with 86,000 prefabs kept 875,000 of these).
+    long FerriteLeafStamp() => LeafStamp() + _ferriteNestedQ.Count + _simTagged.Count + _specTags.Count;
+    void PruneFerriteLeaf(Node3D n, long stamp) { if (FerriteLeafStamp() == stamp) PruneLeaf(n, LeafStamp()); }
 
     // Index/base/level helpers for the LOD stack rules above (LodTokenAt is MissingPrefabFallbacks.cs's).
     static string LodBase(string n)

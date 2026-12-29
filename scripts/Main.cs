@@ -2001,7 +2001,7 @@ public partial class Main : Node3D
         LoMapReset(); SpMapReset();   // SpawnLoadout.cs / SpawnPopulations.cs: spawn loadout + populations belong to the map
         DemoMapReset();   // DemoPlayer.cs: a demo plays over one map
         _layerAlbedo = null; _albedoBake = null; _albedoTex = null; _realTerrainTex = false; _bakeRes = 0;
-        _terrainSplatMat = null; _splatTex0 = null; _splatTex1 = null; _biomeTex = null; _alphaTex = null;
+        _terrainSplatMat = null; LiveTexturesDrop();
         _layerNormal = null; _normalBake = null; _normalTex = null; _realTerrainNrm = false;
         _layerMask = null; _maskBake = null; _maskTex = null; _realTerrainMask = false;
         _biomeMap = _alphaMap = _topoMap = null; _topo = null; _topoTouched = null; _paintTouchedType = 0; _paintLayerType = 0; // re-derived by BuildTerrain

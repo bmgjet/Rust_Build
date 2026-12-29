@@ -90,7 +90,7 @@ public partial class Main
         try { a(); }
         finally
         {
-            if (--_waterDefer == 0 && _waterPending) { _waterPending = false; RebuildWaterCullVolumes(); BuildWaterMesh(); }
+            if (--_waterDefer == 0 && _waterPending) { _waterPending = false; RebuildWaterCullVolumes(); BuildWaterMeshSoon(); }
         }
     }
 

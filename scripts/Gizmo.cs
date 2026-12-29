@@ -649,12 +649,12 @@ public partial class Main
             var ins = kv.Key;
             if (ins.Node == null || !ins.Node.IsInsideTree()) continue;
             var cur = ins.Node.GlobalTransform;
-            if (cur != kv.Value) { ops.Add(new TransformOp(this, ins, kv.Value, cur)); if (IsTriggerVolume(PathOf(ins))) trig = true; }
+            if (cur != kv.Value) { ops.Add(new TransformOp(this, ins, kv.Value, cur)); if (WaterPrefab(PathOf(ins))) trig = true; }
         }
         string label = _gzMode == GzMode.Move ? "move" : _gzMode == GzMode.Rotate ? "rotate" : "scale";
         if (ops.Count == 1) Push(ops[0]);
         else if (ops.Count > 1) Push(new CompositeOp(label, ops));
-        if (trig) { RebuildWaterCullVolumes(); BuildWaterMesh(); }
+        if (trig) { RebuildWaterCullVolumes(); BuildWaterMeshSoon(); }
         if (ops.Count > 0) GD.Print($"[gizmo] {label} {_gzDrag} {_gzReadoutText} ({ops.Count} prefab(s))");
         _gzBefore.Clear();
         _gzDrag = GzPart.None; _gzReadoutText = "";

@@ -173,6 +173,7 @@ public partial class Main
                             if (node != null && CountMeshes(node) == 0) AddPrefabGizmo(node, path);   // mesh-less prefabs copy too, as Duplicate does
                             if (node == null || CountMeshes(node) == 0) { node?.QueueFree(); errs.Add((JsonNode)$"{NetIdOf(s)}: {path} has no model to place"); continue; }
                         }
+                        if (IceLakePath(path)) vol = true;   // WaterBuild.cs
                         node.Transform = xf;
                         world.AddChild(node);
                         var ins = new Inst { Node = node, Id = s.Id != 0 ? s.Id : pool.TryGetId(path) ?? 0u, MapIndex = -1, IsNew = true, NewPath = path, Modified = true };

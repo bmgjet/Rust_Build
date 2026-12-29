@@ -214,7 +214,7 @@ public partial class Main
                 nd[r * want + c] = od[sr * or + sc];
             }
         var md = _alphaMap;
-        void Set(byte[] d, int r) { md.data = d; _alphaRes = r; _alphaTex = null; UpdateShaderTerrainTextures(); float h = _heightSize * 0.5f; if (_realTerrainTex) RebakeAlbedoRect(-h, h, -h, h); }
+        void Set(byte[] d, int r) { md.data = d; _alphaRes = r; UpdateShaderTerrainTextures(); float h = _heightSize * 0.5f; if (_realTerrainTex) RebakeAlbedoRect(-h, h, -h, h); }
         Set(nd, want);
         Push(new DelegateOp($"alpha resolution {or}→{want}", () => Set(od, or), () => Set(nd, want)));
     }

@@ -198,6 +198,7 @@ public partial class Main
     // Commit the current paint stroke into an undo op (captures old+new splat bytes + dirty chunk rect).
     void CommitPaint()
     {
+        _condCache = null;   // PainterExtras.cs
         switch (_paintTouchedType)
         {
             case 1: CommitPlanePaint(_paintTouched, _biomeMap, _biomeRes, "biome paint"); _paintTouched = null; break;
@@ -277,7 +278,7 @@ public partial class Main
         int n = 0;
         foreach (var kv in _topoTouched) { idxs[n] = kv.Key; olds[n] = kv.Value; news[n] = _topo[kv.Key]; n++; }
         Push(new TopoPaintOp(this, idxs, olds, news));
-        if (TopoTouchesWater(olds, news)) BuildWaterMesh();   // WaterFixes.cs (undo/redo already rebuild)
+        if (TopoTouchesWater(olds, news)) BuildWaterMeshSoon();   // WaterBuild.cs
         _topoTouched = null;
     }
 
@@ -511,8 +512,8 @@ public partial class Main
         readonly Main m; readonly int[] idx; readonly byte[] olds, news; readonly int imin, imax, jmin, jmax;
         public string Label => "paint";
         public PaintOp(Main m, int[] idx, byte[] olds, byte[] news, int imin, int imax, int jmin, int jmax) { this.m = m; this.idx = idx; this.olds = olds; this.news = news; this.imin = imin; this.imax = imax; this.jmin = jmin; this.jmax = jmax; }
-        public void DoUndo() { for (int k = 0; k < idx.Length; k++) m._splat[idx[k]] = olds[k]; m.RebuildChunkRect(imin, imax, jmin, jmax); m.RebakeChunkWorldRect(imin, imax, jmin, jmax); }
-        public void DoRedo() { for (int k = 0; k < idx.Length; k++) m._splat[idx[k]] = news[k]; m.RebuildChunkRect(imin, imax, jmin, jmax); m.RebakeChunkWorldRect(imin, imax, jmin, jmax); }
+        public void DoUndo() { for (int k = 0; k < idx.Length; k++) m._splat[idx[k]] = olds[k]; m.PaintedChunks(imin, imax, jmin, jmax); m.RebakeSplatCells(idx); }
+        public void DoRedo() { for (int k = 0; k < idx.Length; k++) m._splat[idx[k]] = news[k]; m.PaintedChunks(imin, imax, jmin, jmax); m.RebakeSplatCells(idx); }
     }
 
     // biome/alpha stroke: restore bytes inside a MapData blob (data-only; no visual mesh depends on them)
@@ -525,12 +526,12 @@ public partial class Main
         {
             for (int k = 0; k < idx.Length; k++) md.data[idx[k]] = src[k];
             // Alpha map drives terrain transparency (albedo alpha channel) — rebake the affected rect so holes appear/disappear live.
-            if (md == m._alphaMap && res >= 2 && idx.Length > 0 && (m._terrainSplatMat != null || (m._realTerrainTex && m._albedoTex != null)))
+            if ((md == m._alphaMap || md == m._biomeMap) && res >= 2 && idx.Length > 0 && (m._terrainSplatMat != null || (m._realTerrainTex && m._albedoTex != null)))
             {
                 int minc = int.MaxValue, maxc = int.MinValue, minr = int.MaxValue, maxr = int.MinValue;
-                foreach (int i in idx) { int row = i / res, col = i % res; if (col < minc) minc = col; if (col > maxc) maxc = col; if (row < minr) minr = row; if (row > maxr) maxr = row; }
+                foreach (int q in idx) { int i = q % (res * res), row = i / res, col = i % res; if (col < minc) minc = col; if (col > maxc) maxc = col; if (row < minr) minr = row; if (row > maxr) maxr = row; }
                 float amps = m._heightSize / (float)res, h0 = m._heightSize * 0.5f;
-                m.RebakeAlbedoRect(-h0 + minc * amps, -h0 + (maxc + 1) * amps, -h0 + minr * amps, -h0 + (maxr + 1) * amps);
+                m.RebakeAlbedoRect(-h0 + minc * amps, -h0 + (maxc + 1) * amps, -h0 + minr * amps, -h0 + (maxr + 1) * amps, md == m._alphaMap ? 4 : 2);
             }
         }
         public void DoUndo() => Apply(olds);
@@ -550,7 +551,7 @@ public partial class Main
                 m._topo[idx[k]] = src[k];
                 System.Buffer.BlockCopy(src, k * 4, m._topoMap.data, idx[k] * 4, 4);
             }
-            m.BuildWaterMesh();   // ocean mask follows painted topology
+            if (TopoTouchesWater(olds, news)) m.BuildWaterMeshSoon();   // ocean mask follows painted topology
         }
         public void DoUndo() => Apply(olds);
         public void DoRedo() => Apply(news);

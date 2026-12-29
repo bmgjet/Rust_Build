@@ -16,7 +16,6 @@ uniform sampler2D biome_tex : filter_linear;
 uniform sampler2D topo_tex : filter_nearest;
 uniform sampler2D ctopo_tex : filter_nearest;
 uniform int mode = 0;
-uniform int bit = 0;
 uniform float map_half = 2048.0;
 uniform float map_size = 4096.0;
 uniform vec4 arid_col : source_color = vec4(0.376, 0.071, 0.110, 1.0);
@@ -46,17 +45,15 @@ void fragment() {
 	} else {
 		ivec2 sz = textureSize(topo_tex, 0);
 		ivec2 p = clamp(ivec2(uv * vec2(sz)), ivec2(0), sz - ivec2(1));
-		vec4 t = texelFetch(topo_tex, p, 0);
-		int ch = bit / 8;
-		float v = ch == 0 ? t.r : (ch == 1 ? t.g : (ch == 2 ? t.b : t.a));
-		if (((int(round(v * 255.0)) >> (bit % 8)) & 1) == 0) discard;
+		if (texelFetch(topo_tex, p, 0).r < 0.5) discard;   // the selected topology alone
 		ALBEDO = topo_col.rgb;
 		ALPHA = opacity;
 	}
 }";
 
     ShaderMaterial _ovMat;
-    ImageTexture _ovBiomeTex, _ovTopoTex;
+    LiveTex _ovBiomeTex, _ovTopoTex;   // LiveTex.cs; the biome overlay shares the ground's own biome texture when there is one
+    int _ovR0 = int.MaxValue, _ovR1 = -1, _ovC0 = int.MaxValue, _ovC1 = -1; ulong _ovOffMs;
     int _ovMode, _ovBit = -1;       // applied state (0 off, 1 biome, 2 topology)
     MeshInstance3D[,] _ovChunks;
     bool _ovDirty = true;
@@ -65,6 +62,7 @@ void fragment() {
 
     void WaterViewsTick()
     {
+        WaterBuildTick();   // WaterBuild.cs
         UpdateLayerOverlay();
         VolumeViewsTick();
         WaterMapTick();   // WaterMapEditor.cs
@@ -73,6 +71,8 @@ void fragment() {
     }
 
     void MarkLayerOverlayDirty() => _ovDirty = true;
+    // A brush changed these topology cells: only they are sent to the overlay texture.
+    void OverlayTouched(int r0, int r1, int c0, int c1) { _ovR0 = System.Math.Min(_ovR0, r0); _ovR1 = System.Math.Max(_ovR1, r1); _ovC0 = System.Math.Min(_ovC0, c0); _ovC1 = System.Math.Max(_ovC1, c1); }
 
     int DesiredOverlayMode()
     {
@@ -92,13 +92,20 @@ void fragment() {
         int bit = mode >= 2 ? System.Math.Clamp(_paintLayer, 0, 30) : -1;
         if (mode == 0)
         {
-            if (_ovMode != 0) { ApplyOverlayToChunks(null); _ovMode = 0; GD.Print("[overlay] off"); }
+            if (_ovMode != 0) { ApplyOverlayToChunks(null); _ovMode = 0; _ovOffMs = Time.GetTicksMsec(); GD.Print("[overlay] off"); }
+            if ((_ovTopoTex != null || _ovBiomeTex != null || _ovCtTex != null) && Time.GetTicksMsec() - _ovOffMs > 20000)   // not used for a while: let go
+            { _ovTopoTex?.Drop(); _ovBiomeTex?.Drop(); _ovTopoTex = _ovBiomeTex = null; _ovCtTex = null; if (_ovMat != null) { DeferredFree.Keep(_ovMat); _ovMat = null; } _ovDirty = true; }
             OverlayDetailSync();
             return;
         }
         if (_undoTop != _ovUndoTop || _undoStack.Count != _ovUndoCount) { _ovUndoTop = _undoTop; _ovUndoCount = _undoStack.Count; _ovDirty = true; }
         double now = Time.GetTicksMsec() / 1000.0;
-        if (_painting && now >= _ovNextLive) { _ovNextLive = now + 0.12; _ovDirty = true; }
+        bool touched = _ovR0 <= _ovR1 && _ovC0 <= _ovC1;
+        if (touched && mode == 2 && !_ovDirty && _ovTopoTex != null && _ovTopoTex.Res == _topoRes && _ovBit == bit) _ovTopoTex.Update(_ovR0, _ovR1, _ovC0, _ovC1);
+        else if (touched && mode == 3 && now >= _ovNextLive) { _ovNextLive = now + 0.12; _ovDirty = true; }
+        else if (touched && mode == 3) touched = false;   // sent with the next one
+        if (touched) { _ovR0 = _ovC0 = int.MaxValue; _ovR1 = _ovC1 = -1; }
+        if (mode == 1 && _painting && _ovBiomeTex != null && now >= _ovNextLive) { _ovNextLive = now + 0.12; _ovDirty = true; }   // no ground texture to share
         if (mode == 3) { var sg = CustopOverlaySig(); if (sg != _ovCtSig) { _ovCtSig = sg; _ovDirty = true; } }
         if (mode == 5) { var sg = DigOverlaySig(); if (sg != _digOvSig) { _digOvSig = sg; _ovDirty = true; } }   // DigLoot.cs
         if (mode == 6) { var sg = BsOverlaySig(); if (sg != _bsOvSig) { _bsOvSig = sg; _ovDirty = true; } }   // BeachSpawnAreas.cs
@@ -116,7 +123,6 @@ void fragment() {
         if (changed)
         {
             _ovMat.SetShaderParameter("mode", mode);
-            _ovMat.SetShaderParameter("bit", System.Math.Max(0, bit));
             _ovMat.SetShaderParameter("opacity", mode == 1 ? 0.608f : 0.632f);
             ApplyOverlayToChunks(_ovMat);
             if (mode != _ovMode || bit != _ovBit) GD.Print($"[overlay] {(mode == 1 ? "biome" : "topology bit " + bit)}");
@@ -145,25 +151,27 @@ void fragment() {
 
     void RefreshOverlayBiome()
     {
-        int br = _biomeRes, bp = br * br, chans = System.Math.Min(4, _biomeChannels);
-        var data = _biomeMap.data;
-        if (data == null || data.Length < bp * chans) return;
-        var bd = new byte[bp * 4];
-        for (int c = 0; c < chans; c++) { int o = c * bp; for (int i = 0; i < bp; i++) bd[i * 4 + c] = data[o + i]; }
-        var img = Image.CreateFromData(br, br, false, Image.Format.Rgba8, bd);
-        if (_ovBiomeTex != null && _ovBiomeTex.GetWidth() == br) _ovBiomeTex.Update(img); else _ovBiomeTex = ImageTexture.CreateFromImage(img); img.Dispose();
-        _ovMat.SetShaderParameter("biome_tex", _ovBiomeTex);
+        if (_terrainSplatMat != null && _biomeTex?.Tex != null && _biomeTex.Res == _biomeRes) { _ovBiomeTex?.Drop(); _ovBiomeTex = null; _ovMat.SetShaderParameter("biome_tex", _biomeTex.Tex); return; }
+        if (_biomeMap.data == null || _biomeMap.data.Length < _biomeRes * _biomeRes * System.Math.Min(4, _biomeChannels)) return;
+        if (_ovBiomeTex != null && _ovBiomeTex.Res == _biomeRes) _ovBiomeTex.Update();
+        else { _ovBiomeTex?.Drop(); _ovBiomeTex = new LiveTex(_biomeRes, 4, (r, c0, c1, to) => PackPlanes(_biomeMap.data, _biomeRes, 0, System.Math.Min(4, _biomeChannels), r, c0, c1, to)); }
+        _ovMat.SetShaderParameter("biome_tex", _ovBiomeTex.Tex);
     }
 
     void RefreshOverlayTopo()
     {
         int tr = _topoRes;
         if (_topo == null || _topo.Length != tr * tr) return;
-        var bytes = new byte[tr * tr * 4];
-        System.Buffer.BlockCopy(_topo, 0, bytes, 0, bytes.Length);   // little-endian: R = bits 0-7, G = 8-15, B = 16-23, A = 24-31
-        var img = Image.CreateFromData(tr, tr, false, Image.Format.Rgba8, bytes);
-        if (_ovTopoTex != null && _ovTopoTex.GetWidth() == tr) _ovTopoTex.Update(img); else _ovTopoTex = ImageTexture.CreateFromImage(img); img.Dispose();
-        _ovMat.SetShaderParameter("topo_tex", _ovTopoTex);
+        if (_ovTopoTex != null && _ovTopoTex.Res == tr) _ovTopoTex.Update();
+        else
+        {
+            _ovTopoTex?.Drop();
+            _ovTopoTex = new LiveTex(tr, 1, (r, c0, c1, to) =>
+            {
+                int b = 1 << System.Math.Clamp(_paintLayer, 0, 30), o = r * _topoRes; var t = _topo;
+                for (int c = c0; c <= c1; c++) to[c - c0] = (t[o + c] & b) != 0 ? (byte)255 : (byte)0;
+            });
+        }
+        _ovMat.SetShaderParameter("topo_tex", _ovTopoTex.Tex);
     }
-
 }

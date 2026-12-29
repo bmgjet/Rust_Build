@@ -246,12 +246,22 @@ public partial class Main
     {
         _editRev++;
         int samples = _terrSamples, res = _heightRes;
-        for (int i = 0; i < samples; i++)
-        {
-            int srcRow = i * Step;
-            for (int j = 0; j < samples; j++)
-                _terrH[i * samples + j] = YOff + _heightRaw[srcRow * res + j * Step] / 32766f * MaxH;
-        }
+        RecomputeDecimatedRows(0, samples - 1, 0, samples - 1);
+        _terrHRev++;
+    }
+    void RecomputeDecimatedRows(int s0, int s1, int t0, int t1)
+    {
+        int samples = _terrSamples, res = _heightRes; var to = _terrH; var raw = _heightRaw;
+        void Row(int i) { int src = i * Step * res; for (int j = t0; j <= t1; j++) to[i * samples + j] = YOff + raw[src + j * Step] / 32766f * MaxH; }
+        if ((long)(s1 - s0 + 1) * (t1 - t0 + 1) < 65536) for (int i = s0; i <= s1; i++) Row(i);
+        else System.Threading.Tasks.Parallel.For(s0, s1 + 1, Row);
+    }
+    // A brush changed the heights i0..i1 × j0..j1 only.
+    void RecomputeDecimated(int i0, int i1, int j0, int j1)
+    {
+        int n = _terrSamples - 1;
+        _editRev++;
+        RecomputeDecimatedRows(System.Math.Clamp(i0 / Step, 0, n), System.Math.Clamp(i1 / Step + 1, 0, n), System.Math.Clamp(j0 / Step, 0, n), System.Math.Clamp(j1 / Step + 1, 0, n));
         _terrHRev++;
     }
     // Counts the height grid's rebuilds. Paint strokes rebuild chunk meshes too, without it: what depends on the heights alone
@@ -595,14 +605,7 @@ public partial class Main
             }
         });
         if (_skDefer) { SkDeferMark(ci, cj, r); return; }   // BrushStrokeGaps.cs: stroke dabs rebuild once per frame
-        RecomputeDecimated();
-        // dirty chunk rect from the brush footprint
-        int s = _terrSamples;
-        int jmin = System.Math.Max(0, (int)((cj - r - 3 * Step) / (Step * Chunk))), jmax = System.Math.Min(_chunksX - 1, (int)((cj + r + 3 * Step) / (Step * Chunk)));
-        int imin = System.Math.Max(0, (int)((ci - r - 3 * Step) / (Step * Chunk))), imax = System.Math.Min(_chunksX - 1, (int)((ci + r + 3 * Step) / (Step * Chunk)));
-        for (int cz = imin; cz <= imax; cz++)
-            for (int cx = jmin; cx <= jmax; cx++)
-                RebuildChunk(cx, cz);
+        SculptedRect(ci - r, ci + r, cj - r, cj + r);   // TerrainStrokeMesh.cs
     }
 
     // Bridge tool: lay a flat deck from _bridgeA(h _bridgeAh) to _bridgeB(h _bridgeBh). Each texel within
@@ -703,6 +706,7 @@ public partial class Main
                 vel *= 0.99f; if (vel < 1e-4f) break;
             }
         }
+        if (_sculptTouched != null) StkCaptureHeight(ci - r, ci + r, cj - r, cj + r);   // TerrainFast.cs
         for (int a = 0; a < 2 * r + 1; a++)
         {
             int ii = ci - r + a; if (ii < 0 || ii >= res) continue;
@@ -711,14 +715,10 @@ public partial class Main
                 int jj = cj - r + b; if (jj < 0 || jj >= res) continue;
                 short sv = (short)System.Math.Clamp((h[(a + off) * W + (b + off)] - YOff) / MaxH * 32766f, short.MinValue, short.MaxValue);
                 int idx = ii * res + jj;
-                if (_sculptTouched != null && !_sculptTouched.ContainsKey(idx)) _sculptTouched[idx] = _heightRaw[idx];
                 _heightRaw[idx] = sv;
             }
         }
-        RecomputeDecimated();
-        int jmin = System.Math.Max(0, (cj - r - 3 * Step) / (Step * Chunk)), jmax = System.Math.Min(_chunksX - 1, (cj + r + 3 * Step) / (Step * Chunk));
-        int imin = System.Math.Max(0, (ci - r - 3 * Step) / (Step * Chunk)), imax = System.Math.Min(_chunksX - 1, (ci + r + 3 * Step) / (Step * Chunk));
-        for (int cz = imin; cz <= imax; cz++) for (int cx = jmin; cx <= jmax; cx++) RebuildChunk(cx, cz);
+        SculptedRect(ci - r, ci + r, cj - r, cj + r);
     }
 
     static float SampleH(float[] h, int W, float x, float z)
@@ -800,9 +800,24 @@ public partial class Main
         if (_paintLayerType <= 2) MarkLivePaint(wx, wz, _paintRadius + 2f);
     }
 
+    // Painting changes the chunk meshes only while the ground is drawn from their vertex colours (no ground textures). It
+    // used to rebuild every chunk under the brush on every frame of a stroke, for every layer.
+    bool ChunkColours => _terrainSplatMat == null && !_realTerrainTex;
+    void PaintedChunks(int imin, int imax, int jmin, int jmax) { if (ChunkColours) RebuildChunkRect(imin, imax, jmin, jmax); }
+
+    // The ground texture under changed splat cells (undo / redo of a stroke).
+    void RebakeSplatCells(int[] idx)
+    {
+        if (idx.Length == 0 || !_realTerrainTex && _terrainSplatMat == null) return;
+        int sr = _splatRes, plane = sr * sr, c0 = sr, c1 = -1, r0 = sr, r1 = -1;
+        foreach (int q in idx) { int i = q % plane, r = i / sr, c = i - r * sr; if (c < c0) c0 = c; if (c > c1) c1 = c; if (r < r0) r0 = r; if (r > r1) r1 = r; }
+        float mps = _splatSize / (float)sr, h0 = _heightSize * 0.5f;
+        RebakeAlbedoRect(-h0 + c0 * mps, -h0 + (c1 + 1) * mps, -h0 + r0 * mps, -h0 + (r1 + 1) * mps, 1);
+    }
+
     void RebuildChunksAround(float wx, float wz)
     {
-        if (_psDefer) return;   // BrushStrokeGaps.cs: stroke dabs rebuild the segment once
+        if (_psDefer || !ChunkColours) return;   // BrushStrokeGaps.cs: stroke dabs rebuild the segment once
         // dirty chunk rect (correct tight span): world → full-res height index → chunk = idx/(Step*Chunk)
         float mpsH = _heightSize / (float)(_heightRes - 1);
         int cjh = (int)System.Math.Round((wx + _heightSize * 0.5f) / mpsH);
@@ -827,7 +842,7 @@ public partial class Main
         int r = (int)System.Math.Ceiling(rTex);
         int plane = sr * sr;
         if (_paintTouched != null) StkCaptureSplat(cr - r, cr + r, cc - r, cc + r);   // TerrainFast.cs: stroke undo snapshot (was a per-byte dictionary)
-        System.Threading.Tasks.Parallel.For(System.Math.Max(0, cr - r), System.Math.Min(sr - 1, cr + r) + 1, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = _condActive ? 1 : -1 }, row =>   // CondMask caches in a dictionary: one thread then
+        System.Threading.Tasks.Parallel.For(System.Math.Max(0, cr - r), System.Math.Min(sr - 1, cr + r) + 1, row =>   // CondMask caches in a dictionary: one thread then
         {
             Span<float> w = stackalloc float[8];   // per row (stack overflow on big brushes when inside the texel loop)
             for (int col = cc - r; col <= cc + r; col++)
@@ -949,9 +964,9 @@ public partial class Main
         int cr = (int)System.Math.Floor((wz + _splatSize * 0.5f) / mps);
         int r = (int)System.Math.Ceiling(rTex);
         int plane = sr * sr;
-        for (int row = cr - r; row <= cr + r; row++)
+        if (_paintTouched != null) StkCaptureSplat(cr - r, cr + r, cc - r, cc + r);   // TerrainFast.cs: stroke undo snapshot
+        System.Threading.Tasks.Parallel.For(System.Math.Max(0, cr - r), System.Math.Min(sr - 1, cr + r) + 1, row =>
         {
-            if (row < 0 || row >= sr) continue;
             for (int col = cc - r; col <= cc + r; col++)
             {
                 if (col < 0 || col >= sr) continue;
@@ -965,12 +980,10 @@ public partial class Main
                 float transfer = srcW * fall;
                 if (transfer <= 1e-5f) continue;
                 float tgtW = _splat[tgtAbs] / 255f;
-                if (_paintTouched != null && !_paintTouched.ContainsKey(srcAbs)) _paintTouched[srcAbs] = _splat[srcAbs];
-                if (_paintTouched != null && !_paintTouched.ContainsKey(tgtAbs)) _paintTouched[tgtAbs] = _splat[tgtAbs];
                 _splat[srcAbs] = (byte)System.Math.Clamp((srcW - transfer) * 255f, 0f, 255f);
                 _splat[tgtAbs] = (byte)System.Math.Clamp((tgtW + transfer) * 255f, 0f, 255f);
             }
-        }
+        });
     }
 
     // Replace-layer for biome (5 planar byte layers) — same source→target weight transfer as splat.
@@ -986,9 +999,9 @@ public partial class Main
         int cr = (int)System.Math.Floor((wz + _heightSize * 0.5f) / mps);
         int r = (int)System.Math.Ceiling(rTex);
         var data = _biomeMap.data;
-        for (int row = cr - r; row <= cr + r; row++)
+        if (_paintTouched != null) StkCapturePlane(data, br, _biomeChannels, cr - r, cr + r, cc - r, cc + r);   // TerrainFast.cs
+        System.Threading.Tasks.Parallel.For(System.Math.Max(0, cr - r), System.Math.Min(br - 1, cr + r) + 1, row =>
         {
-            if (row < 0 || row >= br) continue;
             for (int col = cc - r; col <= cc + r; col++)
             {
                 if (col < 0 || col >= br) continue;
@@ -1002,12 +1015,10 @@ public partial class Main
                 float transfer = srcW * fall;
                 if (transfer <= 1e-5f) continue;
                 float tgtW = data[tgtAbs] / 255f;
-                if (_paintTouched != null && !_paintTouched.ContainsKey(srcAbs)) _paintTouched[srcAbs] = data[srcAbs];
-                if (_paintTouched != null && !_paintTouched.ContainsKey(tgtAbs)) _paintTouched[tgtAbs] = data[tgtAbs];
                 data[srcAbs] = (byte)System.Math.Clamp((srcW - transfer) * 255f, 0f, 255f);
                 data[tgtAbs] = (byte)System.Math.Clamp((tgtW + transfer) * 255f, 0f, 255f);
             }
-        }
+        });
     }
 
     // Biome: 5 planar byte layers (Arid..Jungle) — same TargetPaint+TargetNormalize blend as splat.
@@ -1023,7 +1034,7 @@ public partial class Main
         int layer = System.Math.Min(_paintLayer, _biomeChannels - 1);
         var data = _biomeMap.data;
         if (_paintTouched != null) StkCapturePlane(data, br, _biomeChannels, cr - r, cr + r, cc - r, cc + r);   // TerrainFast.cs: stroke undo snapshot
-        System.Threading.Tasks.Parallel.For(System.Math.Max(0, cr - r), System.Math.Min(br - 1, cr + r) + 1, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = _condActive ? 1 : -1 }, row =>
+        System.Threading.Tasks.Parallel.For(System.Math.Max(0, cr - r), System.Math.Min(br - 1, cr + r) + 1, row =>
         {
             Span<float> w = stackalloc float[8];   // per row (stack overflow on big brushes when inside the texel loop)
             for (int col = cc - r; col <= cc + r; col++)
@@ -1070,7 +1081,7 @@ public partial class Main
         bool restore = _paintTool == 1 || StrokeInvert;   // Paint cuts the terrain away; Erase (or Alt) restores it
         var data = _alphaMap.data;
         if (_paintTouched != null) StkCapturePlane(data, ar, 1, cr - r, cr + r, cc - r, cc + r);   // TerrainFast.cs: stroke undo snapshot
-        System.Threading.Tasks.Parallel.For(System.Math.Max(0, cr - r), System.Math.Min(ar - 1, cr + r) + 1, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = _condActive ? 1 : -1 }, row =>
+        System.Threading.Tasks.Parallel.For(System.Math.Max(0, cr - r), System.Math.Min(ar - 1, cr + r) + 1, row =>
         {
             for (int col = cc - r; col <= cc + r; col++)
             {
@@ -1103,7 +1114,7 @@ public partial class Main
         bool clearOthers = _clearOtherTopo && !erase;
         int bit = 1 << System.Math.Min(_paintLayer, 30);
         if (_topoTouched != null) StkCaptureTopo(cr - r, cr + r, cc - r, cc + r);   // TerrainFast.cs: stroke undo snapshot
-        System.Threading.Tasks.Parallel.For(System.Math.Max(0, cr - r), System.Math.Min(tr - 1, cr + r) + 1, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = _condActive ? 1 : -1 }, row =>
+        System.Threading.Tasks.Parallel.For(System.Math.Max(0, cr - r), System.Math.Min(tr - 1, cr + r) + 1, row =>
         {
             for (int col = cc - r; col <= cc + r; col++)
             {
@@ -1121,6 +1132,7 @@ public partial class Main
             int c0 = System.Math.Max(0, cc - r), c1 = System.Math.Min(tr - 1, cc + r);
             if (c1 >= c0) System.Buffer.BlockCopy(_topo, (row * tr + c0) * 4, _topoMap.data, (row * tr + c0) * 4, (c1 - c0 + 1) * 4);   // keep MapData in sync for save
         });
+        OverlayTouched(cr - r, cr + r, cc - r, cc + r);   // LayerOverlay.cs
     }
 
     void PaintAtScreen(Vector2 mouse)
