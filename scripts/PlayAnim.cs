@@ -378,6 +378,7 @@ public partial class Main
         a.Pose.End();
         a.State = state; a.Frames++;
         PvpPoseOverlay(a, dt);   // CoopPvp.cs: attack / hit / death clips
+        ScePoseOverlay(a);   // SceneActors.cs: what somebody of a cut scene does
         ApplyAvatarPose(a);
         LookApply(a, inp, dt);   // CoopLook.cs: spine / neck / head / eyes towards the look direction
     }

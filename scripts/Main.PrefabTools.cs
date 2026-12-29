@@ -665,6 +665,7 @@ public partial class Main
         if (CpFixPickInput(e)) return;   // CustomPrefabsFixedPosition.cs: pick a fixed custom prefab spot
         if (CpeInput(e)) return;   // CustomPrefabEditor.cs: pick the anchor
         if (MisInput(e)) return;   // MissionCreator.cs: pick a mission point
+        if (SceInput(e)) return;   // SceneCreatorMap.cs: places, paths and handles of a cut scene
         if (NzPickInput(e)) return;   // IslandLinkDetection.cs: pick an island by clicking it
         if (DigInput(e)) return;   // DigLoot.cs: painting dig loot areas
         if (SprInput(e)) return;   // SprayDecals.cs

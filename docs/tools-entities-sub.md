@@ -14,6 +14,7 @@ NPC spawners, vehicle spawns, IO (electricity and industrial), the vending / loo
 - [Teleport doors](#te-tpdoor)
 - [AI zones](#te-aizones)
 - [Mission Creator](#te-missions)
+- [Scene Creator](#te-scenes)
 - [Dig loot areas](#te-dig)
 - [Spray decals](#te-sprays)
 - [Skin Creator](#tools-skineditor)
@@ -315,6 +316,51 @@ Makes mission files for Rust Royale's PVE mode (mission file format 1). A missio
 <img src="../help/img/mission_stages.webp" alt="A stage: its actions, the condition that ends it, and the menus that add them">
 
 <sub>A stage: its actions, the condition that ends it, and the menus that add them</sub>
+
+<a name="te-scenes"></a>
+
+## Scene Creator (Rust Royale cut scenes)
+
+<b>Tools</b> ▸ <b>Entities</b> ▸ <b>Scene Creator (Rust Royale)…</b>
+
+Makes cut scenes for Rust Royale, and plays them on the open map while you work. A scene is one JSON file: a cast, named places on the map, and a list of shots. A shot has a camera, people with their paths, faces, looks and moves, machines, things, lights, animals, zombies, and a list of what happens and when. Nothing in the game has to change for a new scene.
+
+1. Fly to where the scene plays and look at the spot. Open <b>Tools ▸ Entities ▸ Scene Creator (Rust Royale)…</b>. <b>New ▾</b> starts an empty scene there, or one that is ready to change: two people talking, a jump, a flight, or a gun fight on a space station.
+2. <b>Cast</b> in the tree on the left: give everybody a name, clothes, a gun and a look (head, hair, beard). Every part you select shows its settings on the right; <b>Add ▾</b> adds a part to it.
+3. Select a shot and click <b>+ Person</b>. With the person selected, <b>Click its path on the map</b> and click the points where they go; &#91;kbd&#93;Esc&#91;/kbd&#93; ends it. <b>Path clicks</b> sets how fast they go, which gives each point its second. Drag a point to move it, with &#91;kbd&#93;Shift&#91;/kbd&#93; to move it up or down.
+4. <b>+ Voice</b>: choose a .wav, .ogg or .mp3 and write out its <b>Words</b>. The lips follow the sound and the words, and the words are the subtitle.
+5. <b>+ Face</b>, <b>+ Look</b>, <b>+ Move</b> and <b>+ Hand</b> set the expression, where eyes and head turn, what the body does and what a hand reaches for, each from a second on. <b>+ Shooting</b> makes them shoot at a person, a thing or a spot.
+6. <b>+ Voice / action</b> on the shot adds anything else that happens: explosions, fire, somebody dies, a title, music, the weather or the hour. <b>Waits for</b> starts it when something else has happened, such as <code>dead:ben</code> or <code>broken:barrel</code>.
+7. <b>+ Camera key</b> adds where the camera is and what it looks at. <b>Camera rides on</b> lets it go along with somebody or a machine; <b>Sharp</b> keeps one of them sharp and the rest soft.
+8. Press <b>Play</b>. <b>Through the camera</b> shows what the film shows; without it you fly round the scene. Drag the bars and points in the timeline to change when things happen.
+9. The button at the top right says <b>OK</b>, or how many problems there are; click it for the list. <b>Save</b> writes the scene and copies its sounds beside it. Drop the file on the game's <code>play&#95;cutscene.bat</code> to play it.
+
+| Control | What it does |
+| --- | --- |
+| ⌖ | flies to the stage of the shot |
+| Place | where a shot plays. All positions in the shot are metres from it: forward, right, up |
+| Scenery sets | a group of things (walls, floors, crates) that several shots use |
+| Sky | the game's sky, or space with stars and a planet |
+| Sits in / Goes with | puts somebody in a seat of a machine, or lets them move along with somebody or something |
+| All shots | goes on with the next shot instead of repeating this one |
+
+> **Tip:** A scene can be anywhere: give the place a height and build the floor out of boxes in a scenery set. The space station does that.
+
+> **Tip:** The preview shows at most 12 zombies and simple effects. The game shows all of them, its own explosions and its own sound.
+
+> **Tip:** The scene is not part of the map. It has its own undo buttons, and stays open when you open another map.
+
+> **Tip:** A new scene needs a version of Rust Royale that knows free scenes; its cutscene.md describes every word of the file.
+
+> **Tip:** An AI assistant can write scenes too: <code>scene&#95;open</code>, <code>scene&#95;get</code>, <code>scene&#95;set</code>, <code>scene&#95;preview</code>, <code>scene&#95;save</code>.
+
+<img src="../help/img/scene_creator.webp" alt="Two people talking: the cast and shots on the left, the selected person on the right, the timeline below">
+
+<sub>Two people talking: the cast and shots on the left, the selected person on the right, the timeline below</sub>
+
+<img src="../help/img/scene_faces.webp" alt="Through the camera: the lips follow the voice clip and its words">
+
+<sub>Through the camera: the lips follow the voice clip and its words</sub>
 
 <a name="te-dig"></a>
 

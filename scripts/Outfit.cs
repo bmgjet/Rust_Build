@@ -766,6 +766,7 @@ void fragment() {
                 string tattooSlot = s == null ? null : !u.Hair && m.SkinType != 1 && u.Part.Path == s.Head ? "head"
                     : !u.Hair && (u.Part.Path == s.Torso || u.Part.Path == s.Legs || u.Part.Path == s.Feet || u.Part.Path == s.Hands) ? "body" : null;
                 if (tattooSlot != null) mi.SetMeta("tattoo_slot", tattooSlot);
+                if (u.Hair || tattooSlot == "head") mi.SetMeta("face", 1);   // SceneFaceRig.cs: what moves with the face
                 for (int k = 0; k < mats.Length; k++) mi.SetSurfaceOverrideMaterial(k, mats[k]);
                 if (m.Static)
                 {

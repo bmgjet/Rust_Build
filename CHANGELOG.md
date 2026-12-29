@@ -1,5 +1,10 @@
 # Change log
 
+## Next version
+
+- <b>Scene Creator (Rust Royale)</b>: <b>Tools ▸ Entities ▸ Scene Creator</b> makes cut scenes for Rust Royale and plays them on the open map. Pick the actors and their clothes, click their paths on the map, give them voice clips with lip sync, expressions, looks, moves and things to shoot at, and set cameras, machines, explosions, weather and titles on a timeline. New scenes no longer need changes in the game.
+- <b>AI assistant</b>: five new commands (scene_open, scene_get, scene_set, scene_preview, scene_save) write and show cut scenes.
+
 ## 1.0.3
 
 - <b>Updating from 0.x</b>: a lot of the rendering has changed. If anything doesn't look right, use <b>Help ▸ Clear All Data and Settings…</b> once. It deletes the settings and cached files and restarts Rust Build like a first start; your saved maps, presets and custom prefabs stay.
