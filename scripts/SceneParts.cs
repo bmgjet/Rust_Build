@@ -98,6 +98,8 @@ public sealed class CutAnimal { public string Name { get; set; } = ""; public st
 /// <summary>What the format knows by name, for whoever checks or edits a scene.</summary>
 public static class CutWords
 {
+    /// <summary>A voice that needs nobody in the shot: over the radio, over the picture.</summary>
+    public static bool OffScreen(CutAct a) => a.What == "say" && (a.How is "radio" or "over" or "flat");
     public static readonly string[] Heights = { "", "ground", "stage", "sea" }, Shapes = { "box", "ball", "cylinder", "plane" }, Breaks = { "boom", "vanish", "fall" }, Hands = { "right", "left", "both" };
     /// <summary>What an action can wait for: "dead:ana", "broken:generator", "hit:tank:5" (so many shots), "near:ana:ben:3" (metres), "said:ana" (they finished their line), "zombies:10" (so many killed).</summary>
     public static readonly string[] When = { "dead", "broken", "hit", "near", "said", "zombies" };

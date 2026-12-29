@@ -308,7 +308,7 @@ public partial class Main
         IEnumerable<SceMan> Who() => SceManOf(a.Who) is { } one ? _sceMen.Where(m => ReferenceEquals(m.A, one.A)) : Enumerable.Empty<SceMan>(); Vector3 at; if (a.On.Length > 0 && a.What is not ("finisher" or "caught") && SceFrame(a.On, out var fr)) at = fr.Orthonormalized() * SceIn(a.HasWhere ? a.Where : new float[3]); else { at = SceTo(a.Where); if (a.Spread > 0) { float up = a.Where.Length > 2 ? a.Where[2] : 0; at += new Vector3(_sceRnd.NextSingle() * 2 - 1, 0, _sceRnd.NextSingle() * 2 - 1) * a.Spread; at.Y = SceLevel(at.X, at.Z) + up; } }
         switch (a.What)
         {
-            case "say": if (SceManOf(a.Who) is { } sp) SceTalk(sp, a, quiet); else if (a.Text.Length > 0 && a.About != "no subtitle") SceLineOf(a.Text, SceVoice(a.Item, a.Text, a.Secs == 3f ? 0f : a.Secs).lips.Seconds + 0.6f); break;
+            case "say": if (SceManOf(a.Who) is { } sp) SceTalk(sp, a, quiet); else if (Scene.CutWords.OffScreen(a)) SceTalkOff(a, quiet); else if (a.Text.Length > 0 && a.About != "no subtitle") SceLineOf(a.Text, SceVoice(a.Item, a.Text, a.Secs == 3f ? 0f : a.Secs).lips.Seconds + 0.6f); break;
             case "shoot": foreach (var m in Who()) m.Shoot.Add(new CutShoot { At = _sceSim, Until = a.Secs == 3f ? 1e6f : _sceSim + a.Secs, To = a.On, Where = a.On.Length == 0 ? a.Where : Array.Empty<float>(), Hits = a.Reach is > 0 and <= 1 ? a.Reach : 0.7f, Kills = a.Power >= 1f ? 0.15f : a.Power }); break;
             case "stop": foreach (var m in Who()) { foreach (var x in m.Shoot) if (x.Until > _sceSim && x.At <= _sceSim) m.Shoot.Remove(x); break; } foreach (var m in Who()) { m.Shoot.RemoveAll(x => x.At <= _sceSim); SceHush(m); m.Lips = null; } break;
             case "hold": foreach (var m in Who()) m.Gun = a.Item; break; case "feel": foreach (var m in Who()) m.Feel.Add(new CutFeel { At = _sceSim, How = a.How.Length > 0 ? a.How : "neutral", Power = a.Power }); break;
@@ -365,6 +365,13 @@ public partial class Main
     {
         SceHush(m); var (_, lips) = SceVoice(a.Item, a.Text, a.Secs == 3f ? 0f : a.Secs); m.LipsAt = _sceSim; m.Saying = a; m.Lips = a.How == "over" ? null : lips; if (a.Text.Length > 0 && a.About != "no subtitle") SceLineOf(a.Text, lips.Seconds + 0.6f); string who = m.A.Who; _sceSpoken.RemoveAll(x => x.who == who); _sceSpoken.Add((who, _sceSim + lips.Seconds)); if (!quiet) SceVoiceOn(m);
     }
+    readonly Dictionary<string, AudioStreamPlayer> _sceOff = new();   // voices of nobody in the shot: a narrator, somebody on the radio
+    void SceTalkOff(CutAct a, bool quiet)
+    {
+        SceHushOff(a.Who); var (st, lips) = SceVoice(a.Item, a.Text, a.Secs == 3f ? 0f : a.Secs); if (a.Text.Length > 0 && a.About != "no subtitle") SceLineOf(a.Text, lips.Seconds + 0.6f); _sceSpoken.RemoveAll(x => x.who == a.Who); _sceSpoken.Add((a.Who, _sceSim + lips.Seconds));
+        if (quiet || st == null) return; var p = new AudioStreamPlayer { Stream = st, VolumeDb = Mathf.LinearToDb(Mathf.Max(0.02f, a.Power)) }; AddChild(p); p.Play(); _sceOff[a.Who] = p;
+    }
+    void SceHushOff(string who) { if (_sceOff.Remove(who, out var p) && IsInstanceValid(p)) p.QueueFree(); }
     void SceVoiceOn(SceMan m)
     {
         if (m.Saying is not { } a || m.Dead || m.Voice != null && IsInstanceValid(m.Voice)) return; var (st, lips) = SceVoice(a.Item, a.Text, a.Secs == 3f ? 0f : a.Secs); float into = _sceSim - m.LipsAt; if (st == null || into > st.GetLength() - 0.05) return; float db = Mathf.LinearToDb(Mathf.Max(0.02f, a.Power));
@@ -372,7 +379,7 @@ public partial class Main
     }
     void SceVoicesOn() { foreach (var m in _sceMen) SceVoiceOn(m); }
     void SceHush(SceMan m) { if (m.Voice != null && IsInstanceValid(m.Voice)) m.Voice.QueueFree(); m.Voice = null; }
-    void SceStopVoices(bool all = true) { foreach (var m in _sceMen) if (all || m.Voice is AudioStreamPlayer3D) SceHush(m); if (all && _sceListen != null && IsInstanceValid(_sceListen)) _sceListen.Stop(); }
+    void SceStopVoices(bool all = true) { foreach (var m in _sceMen) if (all || m.Voice is AudioStreamPlayer3D) SceHush(m); if (all) foreach (var k in _sceOff.Keys.ToList()) SceHushOff(k); if (all && _sceListen != null && IsInstanceValid(_sceListen)) _sceListen.Stop(); }
     void SceListen(string item, float power = 1f) { if (SceSoundPath(item) is not { } f) { if (item.Length > 0) SceSay($"There is no sound file \"{item}\".", true); return; } if (_sceListen == null || !IsInstanceValid(_sceListen)) { _sceListen = new AudioStreamPlayer(); AddChild(_sceListen); } _sceListen.Stream = SceLoadSound(f); _sceListen.VolumeDb = Mathf.LinearToDb(Mathf.Max(0.02f, power)); _sceListen.Play(); }
 
     // ================================================================ what is seen of it
