@@ -878,7 +878,7 @@ void fragment() {
         {
             var arr = new Godot.Collections.Array(); arr.Resize((int)Godot.Mesh.ArrayType.Max);
             arr[(int)Godot.Mesh.ArrayType.Vertex] = verts.ToArray(); arr[(int)Godot.Mesh.ArrayType.Color] = cols.ToArray();
-            am.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arr);
+            am.AddArrays(Godot.Mesh.PrimitiveType.Triangles, arr);
         }
         if (lines)
         {
@@ -910,7 +910,7 @@ void fragment() {
             {
                 var arr = new Godot.Collections.Array(); arr.Resize((int)Godot.Mesh.ArrayType.Max);
                 arr[(int)Godot.Mesh.ArrayType.Vertex] = lv.ToArray(); arr[(int)Godot.Mesh.ArrayType.Color] = lc.ToArray();
-                am.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Lines, arr);
+                am.AddArrays(Godot.Mesh.PrimitiveType.Lines, arr);
             }
         }
         return am.GetSurfaceCount() > 0 ? am : null;

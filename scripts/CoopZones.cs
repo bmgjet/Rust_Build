@@ -665,7 +665,7 @@ public partial class Main
         Mesh M(Mesh.PrimitiveType pt, List<Vector3> v)
         {
             var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max); arr[(int)Mesh.ArrayType.Vertex] = v.ToArray();
-            var m = new ArrayMesh(); m.AddSurfaceFromArrays(pt, arr); return m;
+            var m = new ArrayMesh(); m.AddArrays(pt, arr); return m;
         }
         if (wall.Count > 0)
             root.AddChild(new MeshInstance3D

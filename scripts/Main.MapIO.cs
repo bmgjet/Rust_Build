@@ -230,7 +230,7 @@ public partial class Main
         arr[(int)Mesh.ArrayType.Color] = cols.ToArray();
         arr[(int)Mesh.ArrayType.Index] = idx.ToArray();
         var am = new ArrayMesh();
-        am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        am.AddArrays(Mesh.PrimitiveType.Triangles, arr);
         _ioLineRoot.AddChild(new MeshInstance3D
         {
             Name = "Wires",
@@ -785,7 +785,7 @@ public partial class Main
         for (int i = 0; i < cl.Count - 1; i++) { int l0 = i * 2, r0 = i * 2 + 1, l1 = (i + 1) * 2, r1 = (i + 1) * 2 + 1; idx.Add(l0); idx.Add(l1); idx.Add(r1); idx.Add(l0); idx.Add(r1); idx.Add(r0); }
         var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max);
         arr[(int)Mesh.ArrayType.Vertex] = verts; arr[(int)Mesh.ArrayType.Index] = idx.ToArray();
-        var am = new ArrayMesh(); am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        var am = new ArrayMesh(); am.AddArrays(Mesh.PrimitiveType.Triangles, arr);
         bounds = new GAABB(lo, hi - lo);
         return am;
     }

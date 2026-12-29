@@ -38,7 +38,9 @@ public sealed class LiveTex
     {
         using var f = new RDTextureFormat { Width = (uint)w, Height = (uint)h, Format = Bpp == 4 ? RenderingDevice.DataFormat.R8G8B8A8Unorm : RenderingDevice.DataFormat.R8Unorm, UsageBits = use };
         using var v = new RDTextureView();
-        return rd.TextureCreate(f, v, new Godot.Collections.Array<byte[]> { data });
+        var layers = new Godot.Collections.Array<byte[]> { data }; var made = rd.TextureCreate(f, v, layers);
+        GC.KeepAlive(layers);   // MeshSurfaces.cs: not freed during the call
+        return made;
     }
 
     byte[] Pack(int r0, int r1, int c0, int c1)

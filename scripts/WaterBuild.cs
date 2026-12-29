@@ -194,7 +194,7 @@ public partial class Main
         var nrm = new Vector3[q.v.Length]; Array.Fill(nrm, Vector3.Up);
         var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max);
         arr[(int)Mesh.ArrayType.Vertex] = q.v; arr[(int)Mesh.ArrayType.Normal] = nrm; arr[(int)Mesh.ArrayType.Index] = q.i;
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        mesh.AddArrays(Mesh.PrimitiveType.Triangles, arr);
     }
 
     // ---- cells ------------------------------------------------------------------------------------------------------

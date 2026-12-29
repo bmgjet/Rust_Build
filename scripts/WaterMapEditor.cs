@@ -265,7 +265,7 @@ public partial class Main
             if (built[q].v == null) { if (mi != null) { mi.Mesh = null; old?.Dispose(); mi.QueueFree(); _wmTiles[k] = null; } continue; }
             var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max);
             arr[(int)Mesh.ArrayType.Vertex] = built[q].v; arr[(int)Mesh.ArrayType.Color] = built[q].c; arr[(int)Mesh.ArrayType.Index] = built[q].i;
-            var am = new ArrayMesh(); am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+            var am = new ArrayMesh(); am.AddArrays(Mesh.PrimitiveType.Triangles, arr);
             if (mi == null)
             {
                 _wmMat ??= new StandardMaterial3D

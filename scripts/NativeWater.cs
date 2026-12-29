@@ -503,7 +503,7 @@ public partial class Main
         arr[(int)Mesh.ArrayType.Normal] = Enumerable.Repeat(Vector3.Up, verts.Length).ToArray();
         arr[(int)Mesh.ArrayType.Index] = idx;
         var am = new ArrayMesh();
-        am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        am.AddArrays(Mesh.PrimitiveType.Triangles, arr);
         return am;
     }
 }

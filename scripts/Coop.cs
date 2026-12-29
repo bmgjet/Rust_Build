@@ -910,7 +910,7 @@ public partial class Main
             var v = new Vector3[e.Length];
             for (int k = 0; k < e.Length; k++) v[k] = c[e[k]];
             var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max); arr[(int)Mesh.ArrayType.Vertex] = v;
-            _coopBoxLines = new ArrayMesh(); _coopBoxLines.AddSurfaceFromArrays(Mesh.PrimitiveType.Lines, arr);
+            _coopBoxLines = new ArrayMesh(); _coopBoxLines.AddArrays(Mesh.PrimitiveType.Lines, arr);
         }
         var kids = root.GetChildren();
         int used = 0;

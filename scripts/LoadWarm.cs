@@ -348,7 +348,7 @@ public partial class Main
             if (s.uv2 != null) arrays[(int)Mesh.ArrayType.TexUV2] = s.uv2;
             if (s.idx != null) arrays[(int)Mesh.ArrayType.Index] = s.idx;
             var flags = MeshCompressOn && s.t != null ? Mesh.ArrayFormat.FlagCompressAttributes : 0;
-            am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, null, null, flags);
+            am.AddArrays(Mesh.PrimitiveType.Triangles, arrays, null, null, flags);
             MeshCpuNote(am, arrays);   // PlaceWarm.cs: foliage normals without a GPU read-back
         }
         _meshVertsIn += pm.VertsIn; _meshVertsOut += pm.VertsOut;

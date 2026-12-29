@@ -71,7 +71,7 @@ public partial class Main
         arr[(int)Mesh.ArrayType.Vertex] = verts.ToArray();
         arr[(int)Mesh.ArrayType.Color] = cols.ToArray();
         arr[(int)Mesh.ArrayType.Index] = idx.ToArray();
-        var am = new ArrayMesh(); am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        var am = new ArrayMesh(); am.AddArrays(Mesh.PrimitiveType.Triangles, arr);
         return am;
     }
 

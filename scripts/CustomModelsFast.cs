@@ -1006,7 +1006,7 @@ public partial class Main
             if (s.Uv != null) a[(int)Godot.Mesh.ArrayType.TexUV] = s.Uv;
             if (s.Col != null) a[(int)Godot.Mesh.ArrayType.Color] = s.Col;
             a[(int)Godot.Mesh.ArrayType.Index] = s.Idx;
-            _mesh.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, a);
+            _mesh.AddArrays(Godot.Mesh.PrimitiveType.Triangles, a);
             int idx = _mesh.GetSurfaceCount() - 1;
             _mesh.SurfaceSetMaterial(idx, _mat(s));
             _each?.Invoke(s, _mi, idx);

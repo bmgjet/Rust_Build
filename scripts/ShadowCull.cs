@@ -170,7 +170,7 @@ public partial class Main
                 am.ClearSurfaces();
                 foreach (var (arr, lods, fmt, mat, name) in surf)
                 {
-                    am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, lods, fmt & Mesh.ArrayFormat.FlagCompressAttributes);
+                    am.AddArrays(Mesh.PrimitiveType.Triangles, arr, null, lods, fmt & Mesh.ArrayFormat.FlagCompressAttributes);
                     int si = am.GetSurfaceCount() - 1;
                     if (mat != null) am.SurfaceSetMaterial(si, mat);
                     if (!string.IsNullOrEmpty(name)) am.SurfaceSetName(si, name);

@@ -169,7 +169,7 @@ public partial class Main
         arr[(int)Mesh.ArrayType.TexUV] = g.UV;
         arr[(int)Mesh.ArrayType.Index] = g.I;
         var am = new ArrayMesh();
-        am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        am.AddArrays(Mesh.PrimitiveType.Triangles, arr);
         bounds = g.Bounds;
         return am;
     }

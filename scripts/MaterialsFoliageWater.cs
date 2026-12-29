@@ -118,7 +118,7 @@ public partial class Main
                     arr[(int)Mesh.ArrayType.Index] = both;
                     arr[(int)Mesh.ArrayType.Tangent] = default;   // tangents of the reversed copy would be wrong; no normal maps on foliage cards
                 }
-                bent.AddSurfaceFromArrays(am.SurfaceGetPrimitiveType(s), arr);
+                bent.AddArrays(am.SurfaceGetPrimitiveType(s), arr);
                 bent.SurfaceSetMaterial(s, am.SurfaceGetMaterial(s));
             }
             bent.SetMeta("foliage_bent", true);

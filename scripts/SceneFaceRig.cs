@@ -107,7 +107,7 @@ public partial class Main
                 }
                 var sh = new Godot.Collections.Array(); sh.Resize((int)Mesh.ArrayType.Max); sh[(int)Mesh.ArrayType.Vertex] = q; sh[(int)Mesh.ArrayType.Normal] = nn; if (tan.Length > 0) sh[(int)Mesh.ArrayType.Tangent] = tan; shapes.Add(sh);
             }
-            am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, shapes); am.SurfaceSetMaterial(s, from.SurfaceGetMaterial(s));
+            am.AddArrays(Mesh.PrimitiveType.Triangles, ar, shapes); am.SurfaceSetMaterial(s, from.SurfaceGetMaterial(s));
         }
         return _faceMeshes[key] = am;
     }

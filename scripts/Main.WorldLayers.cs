@@ -481,7 +481,7 @@ public partial class Main
         arr[(int)Mesh.ArrayType.Vertex] = verts;
         arr[(int)Mesh.ArrayType.Index] = idx;
         var am = new ArrayMesh();
-        am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        am.AddArrays(Mesh.PrimitiveType.Triangles, arr);
         return am;
     }
 

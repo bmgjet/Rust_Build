@@ -205,7 +205,7 @@ public partial class Main
             }
         var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max);
         arr[(int)Mesh.ArrayType.Vertex] = verts; arr[(int)Mesh.ArrayType.Normal] = nrm; arr[(int)Mesh.ArrayType.TexUV] = uv; arr[(int)Mesh.ArrayType.Index] = idx;
-        var tm = new ArrayMesh(); tm.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        var tm = new ArrayMesh(); tm.AddArrays(Mesh.PrimitiveType.Triangles, arr);
         var albedo = TuneNoiseTex(512, false, 0x9E3779B9u); var normal = TuneNoiseTex(512, true, 0x85EBCA6Bu);
         t.TerrainMat = new StandardMaterial3D { AlbedoTexture = albedo, NormalTexture = normal, NormalEnabled = true, Uv1Scale = new Vector3(500, 500, 1), Roughness = 0.95f, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
         root.AddChild(new MeshInstance3D { Mesh = tm, MaterialOverride = t.TerrainMat });
@@ -234,7 +234,7 @@ public partial class Main
                 var nn = (Vector3[])a[(int)Mesh.ArrayType.Normal];
                 for (int i = 0; i < v.Length; i++) { v[i] = xf * v[i]; nn[i] = xf.Basis * nn[i]; }
                 a[(int)Mesh.ArrayType.Vertex] = v; a[(int)Mesh.ArrayType.Normal] = nn;
-                am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a);
+                am.AddArrays(Mesh.PrimitiveType.Triangles, a);
             }
             return am;
         }

@@ -16,6 +16,7 @@ The changes in the newest version.
 - <b>No pause after painting water topology</b>: the water is worked out in the background when you let go of the mouse.
 - <b>Terrain Painter and Terrain Tool</b> are much smoother, on big maps and with big brushes too, and undo of a stroke is immediate. Undo of biome painting puts the colour of the ground back at once.
 - <b>Less memory</b>: a map with 86,000 prefabs needs about 2.5 GB less on the Ferrite client.
+- <b>A rare crash</b> while a map was loading is fixed.
 
 All versions: <a href="../CHANGELOG.md">change log</a>.
 

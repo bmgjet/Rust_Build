@@ -550,7 +550,7 @@ void fragment() {
         arr[(int)Mesh.ArrayType.TexUV] = uvOut.ToArray();
         arr[(int)Mesh.ArrayType.Index] = idx.ToArray();
         var am = new ArrayMesh { ResourceName = "RBDecal_" + m.m_Name };
-        am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        am.AddArrays(Mesh.PrimitiveType.Triangles, arr);
         return am;
     }
 

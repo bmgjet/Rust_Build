@@ -22,8 +22,8 @@ public partial class Main
         if (ni < MeshLodMinTris * 3 || arrays[(int)Mesh.ArrayType.Bones].VariantType != Variant.Type.Nil) return null;
         long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
         using var im = new ImporterMesh();
-        im.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
-        im.GenerateLods(60f, 25f, new Godot.Collections.Array());
+        im.AddArrays(Mesh.PrimitiveType.Triangles, arrays);
+        im.MakeLods(60f, 25f);
         int n = im.GetSurfaceLodCount(0);
         Godot.Collections.Dictionary d = null;
         if (n > 0)

@@ -94,7 +94,7 @@ public partial class Main
             float e1 = Math.Max(c.E1, 1e-4f), e2 = Math.Max(c.E2, e1 * 1.01f);
             var lods = new Godot.Collections.Dictionary { [e1] = c.I1.ToArray(), [e2] = c.I2.ToArray() };
             var am = new ArrayMesh();
-            am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, lods);
+            am.AddArrays(Mesh.PrimitiveType.Triangles, arr, null, lods);
             root.AddChild(new MeshInstance3D { Name = $"Wires_{key.Item1}_{key.Item2}", Mesh = am, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
             n++;
         }

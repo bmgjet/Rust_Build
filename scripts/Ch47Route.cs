@@ -115,7 +115,7 @@ public partial class Main
         bounds = new Aabb(lo, hi - lo);
         var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max);
         arr[(int)Mesh.ArrayType.Vertex] = v.ToArray(); arr[(int)Mesh.ArrayType.Color] = c.ToArray(); arr[(int)Mesh.ArrayType.Index] = idx.ToArray();
-        var am = new ArrayMesh(); am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        var am = new ArrayMesh(); am.AddArrays(Mesh.PrimitiveType.Triangles, arr);
         return am;
     }
 

@@ -132,7 +132,7 @@ bool detail_cut(vec3 p) { return detail_self < 0.5 && p.x > detail_rect.x && p.x
             _terrainRoot.AddChild(_tdMesh);
         }
         var am = new ArrayMesh();
-        am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        am.AddArrays(Mesh.PrimitiveType.Triangles, arr);
         MeshSwap(_tdMesh, am);   // PathTerrainFollow.cs
         int res = _heightRes; float mps = _heightSize / (float)(res - 1), half = _heightSize * 0.5f;
         _tdRect = new Vector4(-half + _tdTaskJ0 * mps, -half + _tdTaskI0 * mps, -half + _tdTaskJ1 * mps, -half + _tdTaskI1 * mps);

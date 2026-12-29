@@ -10,6 +10,7 @@
 - <b>Terrain Tool</b>: a stroke changes the drawn ground where the brush is, where it used to build whole pieces of it anew on every frame.
 - <b>Undo of biome painting</b> puts the colour of the ground back at once.
 - <b>Less memory</b>: on the Ferrite client a map with 86,000 prefabs needs about 2.5 GB less, and a brush stroke no longer keeps copies of the whole map in memory.
+- <b>A rare crash is fixed</b>: the editor could close without a message while a map was loading or a mesh was being made.
 - <b>Scene Creator (Rust Royale)</b>: <b>Tools ▸ Entities ▸ Scene Creator</b> makes cut scenes for Rust Royale and plays them on the open map. Pick the actors and their clothes, click their paths on the map, give them voice clips with lip sync, expressions, looks, moves and things to shoot at, and set cameras, machines, explosions, weather and titles on a timeline. New scenes no longer need changes in the game.
 - <b>AI assistant</b>: five new commands (scene_open, scene_get, scene_set, scene_preview, scene_save) write and show cut scenes.
 

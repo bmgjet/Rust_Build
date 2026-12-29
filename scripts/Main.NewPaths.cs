@@ -307,7 +307,7 @@ public partial class Main
         arr[(int)Mesh.ArrayType.TexUV] = uvs;
         arr[(int)Mesh.ArrayType.Index] = idx;
         var am = new ArrayMesh();
-        am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        am.AddArrays(Mesh.PrimitiveType.Triangles, arr);
         if (_chunks[cx, cz] == null)
             _chunks[cx, cz] = new MeshInstance3D { MaterialOverride = (Godot.Material)_terrainSplatMat ?? _terrainMat, Name = $"TChunk_{cx}_{cz}" };
         MeshSwap(_chunks[cx, cz], am);

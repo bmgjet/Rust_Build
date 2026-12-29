@@ -211,7 +211,7 @@ public partial class Main
             _pfsRoot.AddChild(mmi);
             return mmi;
         }
-        Godot.Mesh Bake(PrimitiveMesh pm) { var am = new ArrayMesh(); am.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, pm.GetMeshArrays()); return am; }
+        Godot.Mesh Bake(PrimitiveMesh pm) { var am = new ArrayMesh(); am.AddArrays(Godot.Mesh.PrimitiveType.Triangles, pm.GetMeshArrays()); return am; }
         _pfsRing = Mm("Outline", Bake(new SphereMesh { Radius = 1f, Height = 2f, RadialSegments = 20, Rings = 10 }), 8);
         _pfsBall = Mm("Nodes", Bake(new SphereMesh { Radius = 1f, Height = 2f, RadialSegments = 20, Rings = 10 }), 10);
         _pfsCone = Mm("Facing", Bake(new CylinderMesh { TopRadius = 0f, BottomRadius = 0.55f, Height = 1.4f, RadialSegments = 12, Rings = 1 }), 9);

@@ -41,7 +41,7 @@ public partial class Main
         arr[(int)Mesh.ArrayType.Vertex] = q.v.ToArray();
         arr[(int)Mesh.ArrayType.Normal] = Enumerable.Repeat(Vector3.Up, q.v.Count).ToArray();
         arr[(int)Mesh.ArrayType.Index] = q.idx.ToArray();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        mesh.AddArrays(Mesh.PrimitiveType.Triangles, arr);
     }
 
     // ---- prefab WaterBody renderers -------------------------------------------------------------------------------

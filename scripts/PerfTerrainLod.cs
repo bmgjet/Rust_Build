@@ -63,7 +63,7 @@ public partial class Main
                     var mi = _chunks[cx, cz];
                     if (mi == null || !GodotObject.IsInstanceValid(mi) || mi.Mesh != am || am.GetSurfaceCount() != 1 || _chunkPatched.ContainsKey((cx, cz))) continue;   // rebuilt meanwhile: queued again
                     am.ClearSurfaces();
-                    am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, lods);
+                    am.AddArrays(Mesh.PrimitiveType.Triangles, arr, null, lods);
                     _tlodApplied++;
                 }
         }
@@ -100,7 +100,7 @@ public partial class Main
                 if (_chunks[cx, cz]?.Mesh is not ArrayMesh am || am.GetSurfaceCount() != 1) continue;
                 n++;
                 if (on) _tlodDirty.Add((cx, cz));
-                else if (TerrLodLevels(am) > 0) { var arr = am.SurfaceGetArrays(0); am.ClearSurfaces(); am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr); }
+                else if (TerrLodLevels(am) > 0) { var arr = am.SurfaceGetArrays(0); am.ClearSurfaces(); am.AddArrays(Mesh.PrimitiveType.Triangles, arr); }
             }
         if (on) { TerrLodTick(); _tlodTask?.Wait(); TerrLodTick(); }
         for (int cz = 0; cz < _chunks.GetLength(1); cz++)

@@ -501,7 +501,7 @@ public partial class Main
         if (v.Count == 0) return;
         var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max);
         arr[(int)Mesh.ArrayType.Vertex] = v.ToArray(); arr[(int)Mesh.ArrayType.Color] = col.ToArray();
-        var am = new ArrayMesh(); am.AddSurfaceFromArrays(Mesh.PrimitiveType.Lines, arr);
+        var am = new ArrayMesh(); am.AddArrays(Mesh.PrimitiveType.Lines, arr);
         var mat = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorUseAsAlbedo = true, NoDepthTest = false };
         _pdOverlay = new MeshInstance3D { Name = "ProtectedDataOverlay", Mesh = am, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         _pathsRoot.AddChild(_pdOverlay);

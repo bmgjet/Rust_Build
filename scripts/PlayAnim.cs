@@ -264,7 +264,7 @@ public partial class Main
             arrays[(int)Mesh.ArrayType.Bones] = b2;
             arrays[(int)Mesh.ArrayType.Weights] = w2;
             arrays[(int)Mesh.ArrayType.Index] = idx;
-            am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            am.AddArrays(Mesh.PrimitiveType.Triangles, arrays);
         }
         am.SetMeta("tattoo_uv2", hasUv1);
         return am;

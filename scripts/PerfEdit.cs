@@ -372,7 +372,7 @@ public partial class Main
             if (_v.Count == 0) return am;
             var arr = new Godot.Collections.Array(); arr.Resize((int)Godot.Mesh.ArrayType.Max);
             arr[(int)Godot.Mesh.ArrayType.Vertex] = _v.ToArray(); arr[(int)Godot.Mesh.ArrayType.Normal] = _n.ToArray();
-            am.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arr);
+            am.AddArrays(Godot.Mesh.PrimitiveType.Triangles, arr);
             return am;
         }
     }

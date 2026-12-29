@@ -213,7 +213,7 @@ public partial class Main
         arr[(int)Mesh.ArrayType.Vertex] = v; arr[(int)Mesh.ArrayType.TexUV] = uv;
         arr[(int)Mesh.ArrayType.Normal] = new[] { Vector3.Right, Vector3.Right, Vector3.Right, Vector3.Right };
         arr[(int)Mesh.ArrayType.Index] = new[] { 0, 1, 2, 0, 2, 3 };
-        var m = new ArrayMesh(); m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        var m = new ArrayMesh(); m.AddArrays(Mesh.PrimitiveType.Triangles, arr);
         return m;
     }
     static StandardMaterial3D SkDecalMat(Texture2D tex, float alpha = 1f) => new()

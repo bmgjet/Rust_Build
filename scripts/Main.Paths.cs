@@ -351,7 +351,7 @@ public partial class Main
         arr[(int)Mesh.ArrayType.TexUV] = uvs;
         arr[(int)Mesh.ArrayType.Index] = idx;
         var am = new ArrayMesh();
-        am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        am.AddArrays(Mesh.PrimitiveType.Triangles, arr);
         bounds = new GAABB(lo, hi - lo);
         return am;
     }
@@ -508,7 +508,7 @@ public partial class Main
             arr[(int)Mesh.ArrayType.Normal] = norms;
         }
         var am = new ArrayMesh();
-        am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        am.AddArrays(Mesh.PrimitiveType.Triangles, arr);
         bounds = new GAABB(lo, hi - lo);
         return am;
     }

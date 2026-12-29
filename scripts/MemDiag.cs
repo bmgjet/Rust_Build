@@ -165,7 +165,7 @@ public partial class Main
         _meshVertsOut += n;
         var arrays = MeshSurfaceArrays(verts, normals, tangents, uvs, idx, cols, uv2);
         var flags = MeshCompressOn && tangents != null ? Mesh.ArrayFormat.FlagCompressAttributes : 0;
-        am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, null, null, flags);
+        am.AddArrays(Mesh.PrimitiveType.Triangles, arrays, null, null, flags);
         MeshCpuNote(am, arrays);   // PlaceWarm.cs: foliage normals without a GPU read-back
     }
 

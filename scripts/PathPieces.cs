@@ -28,8 +28,8 @@ public partial class Main
             var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max);
             arr[(int)Mesh.ArrayType.Vertex] = t.V; arr[(int)Mesh.ArrayType.Normal] = t.N; arr[(int)Mesh.ArrayType.TexUV] = t.UV; arr[(int)Mesh.ArrayType.Index] = t.Tri;
             using var im = new ImporterMesh();
-            im.AddSurface(Mesh.PrimitiveType.Triangles, arr);
-            im.GenerateLods(60f, 25f, new Godot.Collections.Array());
+            im.AddArrays(Mesh.PrimitiveType.Triangles, arr);
+            im.MakeLods(60f, 25f);
             int last = t.Tri.Length;
             for (int l = 0; l < im.GetSurfaceLodCount(0) && res.Count < 4; l++)
             {
@@ -63,7 +63,7 @@ public partial class Main
             Godot.Collections.Dictionary far = null;
             if (lods.Count > 0) { far = new(); foreach (var (size, ix) in lods) far[size] = Repeat(ix); }
             var am = new ArrayMesh();
-            am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, far, Mesh.ArrayFormat.FlagCompressAttributes);   // half the memory; 2 mm steps over a piece
+            am.AddArrays(Mesh.PrimitiveType.Triangles, arr, null, far, Mesh.ArrayFormat.FlagCompressAttributes);   // half the memory; 2 mm steps over a piece
             var p = new MeshInstance3D { Name = $"{mi.Name}_p{n++}", Mesh = am, MaterialOverride = mi.MaterialOverride, CastShadow = mi.CastShadow };
             p.SetMeta(PathPieceMeta, true);
             mi.AddChild(p);

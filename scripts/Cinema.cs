@@ -652,7 +652,7 @@ void fragment() {
             }
             var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max);
             arr[(int)Mesh.ArrayType.Vertex] = verts; arr[(int)Mesh.ArrayType.TexUV] = uvs; arr[(int)Mesh.ArrayType.Color] = cols; arr[(int)Mesh.ArrayType.Index] = idx;
-            var am = new ArrayMesh(); am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+            var am = new ArrayMesh(); am.AddArrays(Mesh.PrimitiveType.Triangles, arr);
             _cinPrecipMat = new ShaderMaterial { Shader = new Godot.Shader { Code = CinPrecipShader } };
             _cinPrecip = new MeshInstance3D { Name = "CinemaPrecipitation", Mesh = am, MaterialOverride = _cinPrecipMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                 CustomAabb = new Aabb(new Vector3(-1e5f, -1e4f, -1e5f), new Vector3(2e5f, 2e4f, 2e5f)), ExtraCullMargin = 16384f };

@@ -532,7 +532,7 @@ public partial class Main
         rid = RenderingServer.MeshCreate();
         for (int i = 0; i < r.Mats.Length; i++)
         {
-            RenderingServer.MeshAddSurface(rid, RenderingServer.MeshGetSurface(r.Am.GetRid(), i));
+            MeshSurfaces.AddTo(rid, RenderingServer.MeshGetSurface(r.Am.GetRid(), i));
             RenderingServer.MeshSurfaceSetMaterial(rid, i, r.Mats[i].GetRid());
         }
         _savCopied.Add(rid);

@@ -478,7 +478,7 @@ public partial class Main
             var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max);
             arr[(int)Mesh.ArrayType.Vertex] = v.ToArray();
             arr[(int)Mesh.ArrayType.Normal] = Enumerable.Repeat(Vector3.Up, v.Count).ToArray();
-            var am = new ArrayMesh(); am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+            var am = new ArrayMesh(); am.AddArrays(Mesh.PrimitiveType.Triangles, arr);
             sea.Mesh = am;
         }
         BuildWaterMesh();

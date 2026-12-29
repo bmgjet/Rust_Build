@@ -174,7 +174,7 @@ public partial class Main
             var sarr = new Godot.Collections.Array(); sarr.Resize((int)Mesh.ArrayType.Max);
             sarr[(int)Mesh.ArrayType.Vertex] = v.ToArray();
             sarr[(int)Mesh.ArrayType.Normal] = Enumerable.Repeat(Vector3.Up, v.Count).ToArray();
-            var sm = new ArrayMesh(); sm.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, sarr);
+            var sm = new ArrayMesh(); sm.AddArrays(Mesh.PrimitiveType.Triangles, sarr);
             var skirtMat = MakeWaterMaterial(true).Duplicate() as Godot.Material;
             (skirtMat as ShaderMaterial)?.SetShaderParameter("outside_map", 1.0f);
             water.AddChild(new MeshInstance3D { Name = "OpenSea", Mesh = sm, MaterialOverride = skirtMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
@@ -448,7 +448,7 @@ public partial class Main
                     arr[(int)Mesh.ArrayType.Vertex] = verts.ToArray();
                     arr[(int)Mesh.ArrayType.Normal] = norms.ToArray();
                     arr[(int)Mesh.ArrayType.Index] = idx.ToArray();
-                    oceanMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+                    oceanMesh.AddArrays(Mesh.PrimitiveType.Triangles, arr);
                 }
                 _oceanTexels = oceanTexels;
                 GD.Print($"[water] ocean texels={oceanTexels} quads={idx.Count / 6} topoRes={tr} cell={mps:F1}m at y=0");
@@ -557,7 +557,7 @@ public partial class Main
                     arr[(int)Mesh.ArrayType.Vertex] = verts.ToArray();
                     arr[(int)Mesh.ArrayType.Normal] = norms.ToArray();
                     arr[(int)Mesh.ArrayType.Index] = idx.ToArray();
-                    inlandMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+                    inlandMesh.AddArrays(Mesh.PrimitiveType.Triangles, arr);
                 }
                 if (_waterSpreadDbg)
                 {
